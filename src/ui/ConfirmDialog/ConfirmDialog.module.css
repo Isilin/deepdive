@@ -1,0 +1,12 @@
+.text p {
+  margin: 0;
+}
+
+.text p + p {
+  margin-top: var(--space-2);
+}
+
+.error {
+  margin: var(--space-3) 0 0;
+  color: var(--danger);
+}

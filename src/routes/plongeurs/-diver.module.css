@@ -1,0 +1,6 @@
+.programs h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--type-title);
+  font-weight: 650;
+  line-height: 1.3;
+}

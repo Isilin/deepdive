@@ -14,16 +14,17 @@
   caret-color: var(--accent);
   color: var(--text-primary);
   background: var(--canvas);
-  font: 400 var(--type-body) / 1.5 var(--font);
-  font-variant-numeric: tabular-nums;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
 
+/* On the body: a font size on :root would change what 1rem means. */
 body {
   margin: 0;
+  font: 400 var(--type-body) / 1.5 var(--font);
+  font-variant-numeric: tabular-nums;
 }
 
 button,

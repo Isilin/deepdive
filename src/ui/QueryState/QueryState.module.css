@@ -1,0 +1,12 @@
+/* Late on purpose: a quick answer shows no flash of text. */
+.loading {
+  display: block;
+  color: var(--text-secondary);
+  animation: appear 200ms var(--ease-out) 250ms backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

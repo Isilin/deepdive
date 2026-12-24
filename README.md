@@ -6,7 +6,7 @@ L'outil des équipes de netrunners de [Dreadcast](https://dreadcast.net) : prép
 - L'interface : [DESIGN.md](DESIGN.md)
 - Le plan et le modèle de données : [docs/brief-deepdive.md](docs/brief-deepdive.md)
 
-**État** : étape 1 sur 6, le socle. La connexion, le menu et les états d'erreur fonctionnent ; les quatre rubriques sont encore vides.
+**État** : étape 2 sur 6. Les fiches de plongeurs et les programmes (catalogue, versions, diffusion, auteurs) fonctionnent ; les plongées et les équipes types sont encore vides.
 
 ## Lancer en local
 
@@ -42,7 +42,7 @@ src/ui/              composants communs
 src/routes/          une page par fichier
 server/feature/      routes et accès aux données
 server/platform/     connexion, configuration, erreurs, santé
-server/db/           schéma, migrations, comptes de test
+server/db/           schéma, migrations, programmes importés, données de test
 e2e/                 tests de bout en bout
 ```
 
@@ -70,7 +70,7 @@ Chaque requête d'un joueur s'exécute sous un rôle limité (`withUser`, `withA
 | `DC_AUTH_SECRET`        | Chiffre le cookie de connexion, 32 caractères au moins |
 | `APP_ORIGIN`            | Production seulement : `https://deepdive.isilinbn.fr`  |
 
-Les comptes de test n'existent que sur les previews et en local. La reconstruction de la base refuse tout autre hôte que Neon.
+Les comptes de test, leurs fiches et les 59 programmes importés n'existent que sur les previews et en local. L'import (`server/db/imported-programs/`) se relance sans doublon ; il ne tourne pas en production tant que les auteurs n'ont pas donné leur accord. La reconstruction de la base refuse tout autre hôte que Neon.
 
 ### Mise en route de la preview
 

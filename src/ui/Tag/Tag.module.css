@@ -1,0 +1,21 @@
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  color: var(--text-primary);
+  background: var(--border-subtle);
+  font-size: var(--type-caption);
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+
+  &[data-tone='warning'] {
+    color: var(--warning);
+    background: var(--warning-surface);
+  }
+
+  &[data-tone='success'] {
+    color: var(--success);
+    background: var(--success-surface);
+  }
+}

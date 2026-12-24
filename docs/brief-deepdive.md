@@ -54,6 +54,11 @@ visibles en haut.
 | `dive_program`                      | Programme embarqué ou stocké, actif ou non, CPU engagé                                 |
 | `dive_event`                        | Journal horodaté                                                                       |
 
+Un administrateur corrige les programmes du catalogue libre et rattache leurs auteurs ; il ne voit pas les
+programmes persos des autres, et seul un auteur retire un programme du catalogue. L'import garde les textes
+du tableur tels quels ; NEON EDGE (V2, classe III) et Neon Edge (classe II), comme SQRL et SQRL 2.0, y sont des
+lignes distinctes et le restent.
+
 Au démarrage, le nom, la classe et la version des programmes sont figés dans la plongée : modifier une
 fiche ensuite ne change ni la plongée en cours, ni les anciennes.
 
@@ -75,7 +80,7 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 
 1. **Socle** (fait et en preview depuis le 2026-12-24). Projet sur la stack de DC Simulator, base et migrations, connexion dc-auth, comptes de
    test, coque de l'interface (menu, mobile, états d'erreur), CI et preview Vercel.
-2. **Plongeurs et programmes.** Fiche de plongeur avec stockage et CPU calculés, catalogue, fiche de
+2. **Plongeurs et programmes** (fait le 2026-12-24). Fiche de plongeur avec stockage et CPU calculés, catalogue, fiche de
    programme, versions, diffusion, import des 59 programmes, rattachement par un administrateur.
 3. **Préparation.** Plongées, équipe et postes, chargement embarqué et stocké, équipes types.
 4. **Direct.** Timer, activations, PV, échanges, journal, vues par poste, perte de connexion.
@@ -87,6 +92,7 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 
 - **Étape 1** : dépôt GitHub `Isilin/deepdive`, projet Vercel et base Neon, client `deepdive-dev`
   créé avec la CLI de dc-auth sur forge. L'app tourne en local sans eux.
-- **Étape 2** : accord des auteurs avant de verser leurs programmes au catalogue libre.
+- **Étape 2** : rien. Les 59 programmes importés restent sur les previews, fermées au public.
+- **Avant l'étape 6** : accord des auteurs pour verser leurs programmes au catalogue libre.
 - **Étape 6** : base, secrets et application Coolify, DNS, client `deepdive`, PR sur dc-auth pour le
   thème.

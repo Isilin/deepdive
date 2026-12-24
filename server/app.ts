@@ -4,6 +4,8 @@ import { HTTPException } from 'hono/http-exception';
 import { registerDocs } from './api.docs.js';
 import type { Deps } from './deps.js';
 import { authRoutes } from './feature/auth/auth.routes.js';
+import { diverRoutes } from './feature/diver/diver.routes.js';
+import { programRoutes } from './feature/program/program.routes.js';
 import { isDbError } from './platform/db-error.js';
 import { healthRoutes } from './platform/health.js';
 import { isHttpError } from './platform/http-errors.js';
@@ -19,6 +21,8 @@ export const createApp = (deps: Deps) => {
 
   const api = new OpenAPIHono()
     .route('/', authRoutes(auth))
+    .route('/', diverRoutes(auth, deps.diversOf))
+    .route('/', programRoutes(auth, deps.programsOf))
     .route('/', healthRoutes(deps.checkDatabase));
 
   // The account switcher's routes go first: they take over the sign-out of
