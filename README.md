@@ -75,7 +75,7 @@ Les comptes de test n'existent que sur les previews et en local. La reconstructi
 ### Mise en route de la preview
 
 1. Créer le dépôt GitHub `Isilin/deepdive`, branche par défaut `develop`.
-2. Créer le projet Vercel et y ajouter l'intégration Neon, avec une branche de base par déploiement.
+2. Donner à l'application GitHub de Vercel l'accès au dépôt (réglages GitHub, « Applications »), créer le projet Vercel relié au dépôt, puis y ajouter l'intégration Neon pour Preview et Development, avec une branche de base par déploiement.
 3. Créer le client dc-auth sur le serveur, dans le conteneur de dc-auth :
 
    ```sh
@@ -86,6 +86,7 @@ Les comptes de test n'existent que sur les previews et en local. La reconstructi
      --post-logout http://localhost:5173/
    ```
 
-4. Renseigner les trois variables `DC_AUTH_*` dans l'environnement Preview de Vercel.
+4. Renseigner les trois variables `DC_AUTH_*` dans l'environnement Preview de Vercel. `DC_AUTH_CLIENT_ID` est l'identifiant aléatoire affiché par la commande, pas le nom `deepdive-dev`.
+5. Sur GitHub, renseigner la variable `NEON_PROJECT_ID` et le secret `NEON_API_KEY` : `neon-cleanup.yml` supprime alors les bases des branches effacées.
 
 Les releases restent éteintes tant que la variable GitHub `RELEASES_ENABLED` ne vaut pas `true` (étape 6).

@@ -73,7 +73,7 @@ auteur, et chez les autres en une à deux secondes.
 
 Chaque étape se termine par une version utilisable en preview, avec ses tests.
 
-1. **Socle** (fait en local le 2026-12-24 ; reste la mise en ligne de la preview). Projet sur la stack de DC Simulator, base et migrations, connexion dc-auth, comptes de
+1. **Socle** (fait et en preview depuis le 2026-12-24). Projet sur la stack de DC Simulator, base et migrations, connexion dc-auth, comptes de
    test, coque de l'interface (menu, mobile, états d'erreur), CI et preview Vercel.
 2. **Plongeurs et programmes.** Fiche de plongeur avec stockage et CPU calculés, catalogue, fiche de
    programme, versions, diffusion, import des 59 programmes, rattachement par un administrateur.
