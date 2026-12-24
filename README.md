@@ -89,4 +89,44 @@ Les comptes de test, leurs fiches, leur plongée d'essai et les 59 programmes im
 4. Renseigner les trois variables `DC_AUTH_*` dans l'environnement Preview de Vercel. `DC_AUTH_CLIENT_ID` est l'identifiant aléatoire affiché par la commande, pas le nom `deepdive-dev`.
 5. Sur GitHub, renseigner la variable `NEON_PROJECT_ID` et le secret `NEON_API_KEY` : `neon-cleanup.yml` supprime alors les bases des branches effacées.
 
-Les releases restent éteintes tant que la variable GitHub `RELEASES_ENABLED` ne vaut pas `true` (étape 6).
+### Mise en route de la production
+
+L'application tourne sur forge, dans le projet Coolify `deepdive` : image `ghcr.io/isilin/deepdive:latest`, port 3000, contrôle de santé sur `/api/health`, 256 Mo. L'image est construite par GitHub Actions, jamais sur forge ; le paquet est public, pour que forge le récupère sans jeton.
+
+1. **Base**, dans `forge-pg`. Les rôles `anon` et `authenticated` y existent déjà, partagés avec les autres apps. Le rôle de l'app n'est pas superuser : un superuser ignore les règles d'accès.
+
+   ```sql
+   CREATE ROLE deepdive_app LOGIN PASSWORD '...';
+   GRANT anon, authenticated TO deepdive_app;
+   CREATE DATABASE deepdive OWNER deepdive_app
+     LOCALE_PROVIDER icu ICU_LOCALE 'en-US' LOCALE 'en_US.utf8'
+     TEMPLATE template0;
+   REVOKE CONNECT ON DATABASE deepdive FROM PUBLIC;
+   ```
+
+   Ajouter ensuite `deepdive` à la liste des bases sauvegardées chaque nuit par Coolify.
+
+2. **Client dc-auth**, dans le conteneur de dc-auth :
+
+   ```sh
+   node dist/cli.js client:create deepdive \
+     --redirect https://deepdive.isilinbn.fr/api/auth/callback \
+     --post-logout https://deepdive.isilinbn.fr/ \
+     --backchannel https://deepdive.isilinbn.fr/api/auth/backchannel-logout
+   ```
+
+3. **Variables** de l'application Coolify : `DATABASE_URL`, `APP_ORIGIN` et les trois `DC_AUTH_*`.
+4. **Secrets GitHub** : `COOLIFY_URL`, `COOLIFY_TOKEN` (droit « deploy » seulement) et `COOLIFY_APP_UUID`.
+
+### Déployer
+
+- **Une version** : quand la variable GitHub `RELEASES_ENABLED` vaut `true`, fusionner la PR de release sur `develop` pose le tag, avance `main` et déploie.
+- **À la main, ou pour revenir en arrière** : Actions > Deploy prod, avec un tag ou une branche. Les migrations ne vont qu'en avant : elles doivent rester compatibles avec la version précédente.
+
+### Donner le rôle administrateur
+
+dc-auth ne le transmet pas. Après une première connexion du joueur, dans `psql -U postgres -d deepdive` :
+
+```sql
+UPDATE player SET role = 'admin' WHERE dreadcast_id = '<id>';
+```
