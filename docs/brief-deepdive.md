@@ -1,0 +1,92 @@
+# DC DeepDive : brief et plan de réalisation
+
+Le produit est décrit dans `../PRODUCT.md`. Ce document fixe la direction de l'interface, le modèle de
+données et l'ordre des travaux. État : validé le 2026-12-24.
+
+## Direction visuelle
+
+- **Choix (2026-12-24)** : le standard, une console sombre à panneaux. Esquisse de référence :
+  `ecran-direct.html` (écran du direct, vu par l'opérateur, plongée fictive).
+- **Univers** : la voix et un accent propre. L'interface reste standard ; les textes (états vides,
+  journal, messages) parlent comme un outil de netrunner, sans gêner la compréhension.
+- **Accent** : violet `#a98bff`, distinct du cyan de DC Simulator et de l'or de KNX, et des couleurs
+  d'état. Il marque l'action principale, l'élément actif et les jauges.
+- **États** : rouge pour les PV perdus et les dépassements, ambre pour un PV entamé, vert pour intact.
+  Toujours doublés d'un chiffre ou d'un mot.
+- **Niveau de finition attendu** : KNX, Oniria et DC Simulator.
+
+## Écrans
+
+| Écran                | Contenu                                                                                |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| Plongées             | À venir, en cours, terminées ; créer une plongée                                       |
+| Plongée, préparation | Date, briefing, équipe et postes, chargement de chacun avec stockage calculé en direct |
+| Plongée, direct      | Timer, PV, CPU, programmes, échanges, journal                                          |
+| Plongée, terminée    | Compte rendu, journal relisible, lien de partage                                       |
+| Équipes types        | Compositions enregistrées, à recharger                                                 |
+| Programmes           | Catalogue libre et catalogue perso, filtres par type, classe, portée et auteur         |
+| Fiche de programme   | Tous les champs, versions, diffusion (perso, donné à, libre)                           |
+| Plongeurs            | Recherche par nom ou persona ; fiche publique ; édition de la sienne                   |
+
+**Le direct selon le poste.** L'opérateur et le chef voient l'équipe entière, comme dans l'esquisse. Un
+plongeur voit d'abord son propre panneau en grand (programmes, CPU restant, PV), puis l'équipe en
+résumé. Une bascule donne accès à l'autre vue.
+
+**Mobile.** Le menu passe en bas, les panneaux s'empilent, le timer et l'état de l'équipe restent
+visibles en haut.
+
+**États à couvrir.** Aucun plongeur, chargement vide, dépassement de stockage, dépassement de CPU,
+0 PV, connexion perdue pendant le direct, lecture seule, équipe de plus de quatre plongeurs.
+
+## Modèle de données
+
+| Table                               | Rôle                                                                                   |
+| ----------------------------------- | -------------------------------------------------------------------------------------- |
+| `player`                            | Compte dc-auth (id de personnage, nom, rôle)                                           |
+| `diver`                             | Fiche : persona, avatar, spécialités, UBA naturels, bonus d'équipement                 |
+| `program`                           | Fiche de programme, diffusion perso ou libre, CPU variable ou non                      |
+| `program_version`                   | Historique des versions                                                                |
+| `program_author`                    | Auteurs : un compte, ou un simple nom pour les programmes importés                     |
+| `program_grant`                     | Plongeurs à qui un programme perso est donné                                           |
+| `crew_preset`, `crew_preset_member` | Équipes types : plongeurs et postes                                                    |
+| `dive`                              | Plongée : date, briefing, statut, début, fin, compte rendu, jeton de partage, révision |
+| `dive_member`                       | Participant : postes, PV, stockage et CPU figés au démarrage                           |
+| `dive_program`                      | Programme embarqué ou stocké, actif ou non, CPU engagé                                 |
+| `dive_event`                        | Journal horodaté                                                                       |
+
+Au démarrage, le nom, la classe et la version des programmes sont figés dans la plongée : modifier une
+fiche ensuite ne change ni la plongée en cours, ni les anciennes.
+
+## Temps réel
+
+Proposition : l'écran demande les changements au serveur toutes les secondes, avec le numéro de la
+dernière révision reçue ; sans changement, la réponse est vide. Une action s'affiche aussitôt chez son
+auteur, et chez les autres en une à deux secondes.
+
+- Même code sur Vercel et dans le conteneur, sans service supplémentaire.
+- Un flux poussé par le serveur (SSE) serait plus immédiat, mais une fonction Vercel coupe les
+  connexions longues. L'ajouter plus tard ne changerait pas les écrans.
+- Les actions sont des ordres précis (« activer ce programme », « retirer 1 PV »), jamais l'envoi de
+  tout l'état : deux personnes peuvent agir en même temps sans s'écraser.
+
+## Plan
+
+Chaque étape se termine par une version utilisable en preview, avec ses tests.
+
+1. **Socle** (fait en local le 2026-12-24 ; reste la mise en ligne de la preview). Projet sur la stack de DC Simulator, base et migrations, connexion dc-auth, comptes de
+   test, coque de l'interface (menu, mobile, états d'erreur), CI et preview Vercel.
+2. **Plongeurs et programmes.** Fiche de plongeur avec stockage et CPU calculés, catalogue, fiche de
+   programme, versions, diffusion, import des 59 programmes, rattachement par un administrateur.
+3. **Préparation.** Plongées, équipe et postes, chargement embarqué et stocké, équipes types.
+4. **Direct.** Timer, activations, PV, échanges, journal, vues par poste, perte de connexion.
+5. **Après la plongée.** Clôture, compte rendu, journal relisible, partage par lien.
+6. **Production.** Base sur `forge-pg`, Coolify, `deepdive.isilinbn.fr`, client dc-auth de prod, thème
+   DeepDive sur la page de connexion de dc-auth.
+
+### Ce qui demandera l'accord ou l'intervention d'Isilin
+
+- **Étape 1** : dépôt GitHub `Isilin/deepdive`, projet Vercel et base Neon, client `deepdive-dev`
+  créé avec la CLI de dc-auth sur forge. L'app tourne en local sans eux.
+- **Étape 2** : accord des auteurs avant de verser leurs programmes au catalogue libre.
+- **Étape 6** : base, secrets et application Coolify, DNS, client `deepdive`, PR sur dc-auth pour le
+  thème.

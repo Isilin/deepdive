@@ -1,0 +1,36 @@
+.panel {
+  max-width: 720px;
+  padding: var(--space-5);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--type-title);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.text {
+  max-width: 65ch;
+  margin-top: var(--space-2);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+
+  & p {
+    margin: 0;
+  }
+
+  & p + p {
+    margin-top: var(--space-2);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}

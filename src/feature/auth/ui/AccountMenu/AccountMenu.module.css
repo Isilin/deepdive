@@ -1,0 +1,105 @@
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--small-radius);
+  color: var(--text-primary);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+
+  &:hover,
+  &[data-popup-open] {
+    background: var(--surface-interactive);
+  }
+}
+
+.name {
+  overflow: hidden;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.positioner {
+  z-index: var(--z-popup);
+}
+
+.popup {
+  min-width: 220px;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  outline: none;
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  box-shadow: var(--elevation);
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 140ms var(--ease-out),
+    transform 140ms var(--ease-out);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+.identity {
+  margin: 0 0 var(--space-1);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  font-size: var(--type-caption);
+}
+
+.fullName {
+  display: block;
+  color: var(--text-primary);
+  font-size: var(--type-body);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--small-radius);
+  outline: none;
+  color: var(--text-primary);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+
+  &[data-highlighted] {
+    color: var(--text-strong);
+    background: var(--border-strong);
+  }
+
+  &[data-disabled] {
+    color: var(--text-secondary);
+    cursor: progress;
+  }
+}
+
+@media (max-width: 760px) {
+  .trigger {
+    max-width: 45vw;
+    padding: 0 var(--space-2);
+  }
+}

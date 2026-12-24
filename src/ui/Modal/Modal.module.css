@@ -1,0 +1,159 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  /* Same veil in both themes: the app theme, not the OS one, sets the rest. */
+  /* Dark enough for the dialog to stand apart in the dark theme too. */
+  background: rgb(5 6 8 / 72%);
+  transition: opacity 150ms cubic-bezier(0.45, 1.005, 0, 1.005);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+}
+
+/* Sized to its content: a two-line confirmation no longer spans 980px. */
+.popup {
+  --modal-width: 640px;
+
+  box-sizing: border-box;
+  position: fixed;
+  z-index: var(--z-modal);
+  top: 50%;
+  left: 50%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: min(var(--modal-width), calc(100vw - 2 * var(--space-4)));
+  max-height: min(48rem, calc(100dvh - 2 * var(--space-4)));
+  border-radius: var(--radius);
+  outline: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  background-color: var(--surface-raised);
+  box-shadow: var(--elevation);
+  transform: translate(-50%, -50%);
+  transition:
+    transform 150ms,
+    opacity 150ms;
+
+  &[data-size='sm'] {
+    --modal-width: 480px;
+  }
+
+  &[data-size='lg'] {
+    --modal-width: 980px;
+  }
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+
+@media (max-width: 640px) {
+  .popup {
+    top: 0;
+    left: 0;
+    width: 100vw;
+    max-height: 100dvh;
+    border-radius: 0;
+    transform: none;
+  }
+
+  .popup[data-starting-style],
+  .popup[data-ending-style] {
+    transform: none;
+  }
+}
+
+.header,
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+
+.header {
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.title {
+  flex: 1;
+  margin: 0;
+  font: 700 18px/1.3 var(--font);
+  text-wrap: balance;
+}
+
+/* × of the header: closes every dialog, actions or not. */
+.dismiss {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--small-radius);
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+    background: var(--surface-interactive);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.footer {
+  justify-content: flex-end;
+  border-top: 1px solid var(--border-strong);
+}
+
+.content {
+  overflow-y: auto;
+  padding: var(--space-4);
+  color: var(--text-primary);
+  font: 400 var(--type-body)/1.5 var(--font);
+}
+
+/* Secondary button of the footer, in the same family as the app's. */
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--small-radius);
+  color: var(--text-primary);
+  background: transparent;
+  font: 600 var(--type-caption)/1 var(--font);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    border-color 0.12s ease,
+    background-color 0.12s ease;
+
+  &:hover:not(:disabled) {
+    border-color: var(--action-primary);
+    background: var(--surface-interactive);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}

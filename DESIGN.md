@@ -1,0 +1,133 @@
+---
+name: DC DeepDive
+description: Console sombre à panneaux pour préparer et suivre des plongées dans la Matrice
+colors:
+  menu-ground: '#0b0d10'
+  canvas: '#101317'
+  panel: '#161a20'
+  active-entry: '#1b2129'
+  raised: '#1e242c'
+  border-subtle: '#252b33'
+  border-strong: '#3a434e'
+  border-control: '#6b7785'
+  text-primary: '#e4e8ed'
+  text-strong: '#ffffff'
+  text-secondary: '#9aa5b1'
+  accent-violet: '#a98bff'
+  action-violet: '#7c5ce0'
+  action-violet-hover: '#6b4bd0'
+  link-violet: '#b9a2ff'
+  danger: '#ff8f8f'
+  danger-surface: '#421d20'
+  warning: '#f3c14f'
+  warning-surface: '#3b2f14'
+  success: '#5fdc9f'
+  success-surface: '#17362a'
+typography:
+  gate-title:
+    fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
+    fontSize: '1.5rem'
+    fontWeight: 650
+    lineHeight: 1.25
+  page-title:
+    fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
+    fontSize: '1.25rem'
+    fontWeight: 650
+    lineHeight: 1.3
+  panel-title:
+    fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
+    fontSize: '1.0625rem'
+    fontWeight: 650
+    lineHeight: 1.3
+  body:
+    fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
+    fontSize: '0.875rem'
+    fontWeight: 400
+    lineHeight: 1.5
+    fontFeature: 'tnum'
+  caption:
+    fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
+    fontSize: '0.8125rem'
+    fontWeight: 400
+    lineHeight: 1.5
+rounded:
+  control: '6px'
+  panel: '8px'
+spacing:
+  '1': '4px'
+  '2': '8px'
+  '3': '12px'
+  '4': '16px'
+  '5': '24px'
+  '6': '40px'
+components:
+  button-primary:
+    backgroundColor: '{colors.action-violet}'
+    textColor: '{colors.text-strong}'
+    rounded: '{rounded.control}'
+    padding: '0 16px'
+    height: '38px'
+  button-primary-hover:
+    backgroundColor: '{colors.action-violet-hover}'
+  button-secondary:
+    textColor: '{colors.text-primary}'
+    rounded: '{rounded.control}'
+    padding: '0 16px'
+    height: '38px'
+  panel:
+    backgroundColor: '{colors.panel}'
+    rounded: '{rounded.panel}'
+    padding: '24px'
+  menu-entry-active:
+    backgroundColor: '{colors.active-entry}'
+    textColor: '{colors.text-strong}'
+    rounded: '{rounded.control}'
+---
+
+## Overview
+
+Une console qui s'efface devant la plongée : un menu étroit et calme, une zone de travail qui prend l'écran. Elle sert le plus souvent sur un second écran, à côté du jeu, dans une pièce sombre : d'où un thème sombre unique. L'interface est standard ; ce sont les mots qui parlent comme un outil de netrunner (« Liaison coupée », « Aucun nœud à cette adresse »), sans jamais gêner la compréhension.
+
+L'outil refuse le terminal vert ou néon des interfaces de pirate.
+
+Les valeurs vivent dans `src/styles/theme.css`.
+
+## Colors
+
+- **Fonds** : du plus profond au plus proche, le menu, la page, le panneau, l'entrée active, puis ce qui flotte (menus, dialogues).
+- **Violet** : `accent-violet` pour la marque, les jauges et l'icône active ; `action-violet` pour l'action principale ; `link-violet` pour les liens et l'anneau de focus. C'est le seul accent, distinct du cyan de DC Simulator et de l'or de KNX.
+- **Rouge, ambre, vert** : réservés aux états d'une plongée et aux erreurs, toujours doublés d'un chiffre ou d'un mot.
+- Le texte secondaire reste au-dessus de 4,5:1 sur tous les fonds.
+
+## Typography
+
+Inter seule, servie par l'app. Les titres montent en graisse (650) plus qu'en taille. Les chiffres sont tabulaires partout : le timer, les PV et le CPU changent sans faire bouger la ligne. Un texte ne dépasse pas 65 caractères de large.
+
+## Layout
+
+- **Ordinateur** : menu de 200px à gauche, compte en bas du menu ; en-tête de page de 80px, titre à gauche et action principale à droite ; panneaux espacés de 16px.
+- **Téléphone** (760px et moins) : la marque et le compte passent en haut, les quatre entrées dans une barre basse avec leur icône, les panneaux s'empilent. Les contrôles passent de 38 à 44px.
+
+## Elevation & Depth
+
+La profondeur vient des fonds et d'une bordure de 1px. Seul ce qui flotte (menu du compte, dialogue) porte une ombre, décalée et douce. Ni halo coloré, ni verre.
+
+## Shapes
+
+8px pour les panneaux, 6px pour les contrôles et les entrées de menu. Marque : trois chevrons vers le bas, de plus en plus étroits. Icônes dessinées dans une boîte de 24px, trait de 1,75, bouts ronds (`src/ui/Icon`).
+
+## Components
+
+- **Button** : une action principale par écran, les autres en secondaire. Pendant l'attente, le bouton se désactive et son texte dit ce qui se passe.
+- **PageHeader, PageBody** : ouvrent chaque page ; le titre nomme aussi l'onglet du navigateur.
+- **StatePanel** : un panneau qui parle à la place des données (vide, en erreur, introuvable), avec l'action qui en sort.
+- **Modal** : seulement pour ce qui mérite d'interrompre ; plein écran sur téléphone.
+- **AppShell** : le menu et la zone de travail. **SessionGate** : tout ce qu'on voit avant d'être connecté.
+
+## Do's and Don'ts
+
+- Nommer un bouton par son action, une erreur par son problème et par sa sortie.
+- Distinguer un serveur muet d'une déconnexion : ce ne sont pas les mêmes gestes.
+- Garder le menu quand une page échoue ou n'existe pas.
+- Pas de surtitre au-dessus d'un titre, pas de barre de couleur sur un seul côté d'un panneau, pas d'emoji en guise d'icône.
+- Pas de panneau dans un panneau.

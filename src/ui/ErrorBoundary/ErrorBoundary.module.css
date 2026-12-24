@@ -1,0 +1,6 @@
+.page {
+  display: grid;
+  min-height: 100dvh;
+  padding: var(--space-4);
+  place-items: center;
+}

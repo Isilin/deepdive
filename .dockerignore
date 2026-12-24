@@ -1,0 +1,19 @@
+# Rebuilt inside the image.
+node_modules
+dist
+dist-server
+
+# Never sent to the build context.
+.env*
+.vercel
+backups
+
+# Tooling and local state.
+.git
+.github
+.claude
+.vscode
+.idea
+coverage
+*.log
+screenshots

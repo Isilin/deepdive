@@ -1,0 +1,60 @@
+.page {
+  display: grid;
+  min-height: 100dvh;
+  padding: var(--space-5) var(--space-4);
+  place-items: center;
+}
+
+.panel {
+  width: min(100%, 440px);
+  padding: var(--space-5);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--surface);
+
+  & p {
+    margin: var(--space-2) 0 0;
+    color: var(--text-secondary);
+  }
+}
+
+.panel .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 var(--space-6);
+  color: var(--text-strong);
+  font-size: var(--type-title);
+  font-weight: 700;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  text-align: center;
+}
+
+/* A quick answer shows nothing: no flash at each page load. */
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--text-secondary);
+  animation: appear 200ms 400ms var(--ease-out) backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

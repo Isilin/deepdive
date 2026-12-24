@@ -1,0 +1,93 @@
+.trigger {
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--small-radius);
+  color: var(--link);
+  background: transparent;
+  text-align: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover,
+  &[data-popup-open] {
+    background: var(--surface-interactive);
+  }
+}
+
+.short {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+}
+
+.note {
+  margin: 0 0 var(--space-4);
+  color: var(--text-secondary);
+}
+
+/* The names line up with the text above. */
+.list {
+  display: grid;
+  margin: 0 calc(-1 * var(--space-3));
+  padding: 0;
+  list-style: none;
+
+  & li + li {
+    border-top: 1px solid var(--border-strong);
+  }
+}
+
+.account {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--small-radius);
+  color: var(--text-primary);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--border-strong);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &[aria-current='true'] .name {
+    color: var(--link);
+  }
+}
+
+.name {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-weight: 600;
+}
+
+.id {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.description {
+  color: var(--text-secondary);
+}
+
+.error {
+  margin: var(--space-4) 0 0;
+  color: var(--danger);
+}

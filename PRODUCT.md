@@ -1,0 +1,147 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+Même stack que DC Simulator (demande du 2026-12-24) : React 19, TypeScript, Vite+ (`vp`), TanStack
+Router et Query, Zustand, CSS Modules ; API Hono (`server/`), Drizzle, PostgreSQL ; tests Vitest,
+Playwright et PGlite.
+
+- **Dev** : previews Vercel, base Neon par branche.
+- **Prod** : Coolify personnel (forge), base sur `forge-pg`, domaine `deepdive.isilinbn.fr`.
+- **Connexion** : dc-auth par `@isilin/dc-auth-client`, avec deux clients OIDC (prod et dev).
+
+## Users
+
+Les joueurs de Dreadcast qui plongent dans la Matrice (netrunners). L'app est ouverte à tout joueur
+ayant un compte dc-auth, sans groupe ni espace au-dessus des plongées.
+
+- **Plongeur** : tient sa fiche et ses programmes, prépare son chargement, agit pour lui-même pendant
+  la plongée.
+- **Opérateur** : reste hors de la Matrice. Il prépare les chargements avec les plongeurs, échange
+  les programmes embarqués et stockés, et peut agir pour tout le monde en direct.
+- **Chef de plongée** : plongeur qui administre la plongée avec le créateur et l'opérateur.
+- **Administrateur** : rattache les programmes importés au compte de leur auteur.
+
+## Product Purpose
+
+DC DeepDive remplace le tableur « Tableau de bord plongées » : composer une équipe, répartir les
+postes et les programmes dans les limites de chacun, puis conduire la plongée en direct sur un écran
+partagé.
+
+## Capabilities and Constraints
+
+### Fiche de plongeur
+
+- Une fiche par compte dc-auth, créée et modifiée par le joueur seul.
+- Nom, persona (pseudo dans la Matrice), avatar, spécialités habituelles, catalogue de programmes.
+- UBA naturels et bonus d'équipement saisis à la main. L'app calcule le reste, avec les paliers de
+  DC Simulator (`src/feature/stats/model/dive.rules.ts`), identiques à ceux du tableur :
+
+| Stockage (UBA équipés) | Classes |     | CPU (UBA naturels) | Classes actives |
+| ---------------------- | ------- | --- | ------------------ | --------------- |
+| moins de 150           | 0       |     | moins de 150       | 0               |
+| 150 à 200              | 3       |     | 150 à 179          | 1               |
+| 201 à 250              | 4       |     | 180 à 224          | 2               |
+| 251 à 300              | 5       |     | 225 à 258          | 3               |
+| 301 à 350              | 6       |     | 259 et plus        | 4               |
+| 351 à 400              | 7       |     |                    |                 |
+| 401 à 450              | 8       |     |                    |                 |
+| 451 à 500              | 9       |     |                    |                 |
+| 501 et plus            | 10      |     |                    |                 |
+
+- Toute la fiche est lisible par tous les joueurs connectés.
+
+### Programmes
+
+- Un programme a un auteur (ou plusieurs), qui le garde **perso** ou le verse au **catalogue libre**.
+- Libre : tout plongeur peut l'embarquer. Perso : seulement l'auteur et les plongeurs à qui il le
+  donne ; il apparaît alors dans leur catalogue.
+- Fiche : nom, type, classe, auteurs, description, effet, mode d'emploi, portée (soi, cible, groupe,
+  zone), image, versions, lien source, validation par le compilateur.
+- La validation est déclarée par l'auteur. Un programme non validé est signalé, pas interdit.
+- Le coût d'un programme est fixe, pour le stockage comme pour le CPU. Une plage de classes (I-III)
+  n'est qu'indicative. Exception : la fiche peut déclarer un **CPU variable**, choisi à l'activation
+  (WHOOSH ! : 1 CPU = x2, 2 = x4, 3 = x6) ; son stockage reste fixe (classe 2 pour WHOOSH !).
+- Types : Analyseur, Blaster, Booster, Brouilleur, Cloak, Conditionner,
+  Crippler, Curatif, Databomb, Décrypteur, Killer, Leurre, Mirror, Modulaire, Pavlov, Purge, Ripper,
+  Shield, Sonde, Utilitaire. TRAUMA_DUMP est un Ripper.
+
+### Plongée
+
+- L'équipe se compose à chaque plongée. Une composition (plongeurs et postes) s'enregistre comme
+  **équipe type**, à recharger puis ajuster.
+- Les plongeurs inscrits dans l'app sont ajoutés directement, sans invitation à accepter ; un plongeur
+  peut se retirer d'une plongée.
+- Postes choisis à chaque plongée dans une liste fixe : Chef de plongée, Opérateur, Éclaireur,
+  Offensif, Défensif, Soutien, Mobilité. Un participant peut en cumuler deux. Les spécialités de la
+  fiche sont proposées par défaut. L'opérateur est un poste sans programmes embarqués.
+- Chaque plongeur a des programmes **embarqués** (chargés dans l'implant, comptés dans le stockage)
+  et des programmes **stockés** (hors implant, non comptés).
+- Le plongeur et l'opérateur choisissent le chargement.
+- Fiche de plongée : date et heure prévues, objectif et briefing, équipe, compte rendu, journal.
+- Créateur, chef et opérateur administrent la plongée : équipe, postes, timer, clôture.
+- Aucun maximum fixe de plongeurs, de programmes embarqués ou de programmes stockés.
+- Un dépassement de stockage ou de CPU est signalé, jamais bloqué.
+- Visible des participants seulement ; un responsable peut la partager par un lien en lecture seule.
+
+### Direct
+
+- Écran partagé en temps réel par tous les participants : timer, programmes actifs, CPU utilisé, PV
+  sur 3.
+- Un plongeur agit sur ses programmes et ses PV ; l'opérateur agit pour tous.
+- Seul l'opérateur échange un programme embarqué avec un programme stocké. Échanger un programme actif
+  le désactive.
+- Activations, PV et échanges sont horodatés dans le journal.
+
+- Affiché le plus souvent sur un second écran, à côté du jeu.
+- L'ordre dépend du poste : un plongeur voit d'abord ses programmes et son CPU, l'opérateur et le chef
+  voient d'abord toute l'équipe.
+
+### Accès
+
+- Gratuit, compte dc-auth requis. Sans compte, seules les plongées partagées par lien sont lisibles.
+
+### Hors périmètre
+
+- Don de CPU entre plongeurs.
+- Import des UBA depuis un build DC Simulator.
+- Abonnement.
+
+### Points ouverts
+
+- Transport du temps réel : il doit marcher sur les fonctions Vercel (dev) et dans le conteneur Node
+  (prod).
+
+## Brand Commitments
+
+- **Nom** : DC DeepDive.
+- **La voix et un accent propre** (2026-12-24) : interface standard, textes écrits comme un outil de
+  netrunner, avec une couleur et un logo distincts de ceux de DC Simulator.
+- **Convention assumée** : la console sombre à panneaux a été préférée à deux directions plus
+  marquées.
+- **Produits de référence** pour la finition : KNX, Oniria, DC Simulator.
+- Le jeu s'écrit « Dreadcast ». Projet communautaire non officiel.
+
+## Evidence on Hand
+
+- Tableur source : le tableau de bord des plongées, tenu par Isilin (lien non publié ici).
+- 59 programmes à importer au catalogue libre avec le nom de leur auteur (`Data_prog`), plus une ligne
+  incomplète, « Perce-Defense ». Plusieurs descriptions sont vides ; ne pas les inventer.
+- Les 17 fiches de plongeur du tableur ne sont pas importées.
+
+## Accessibility & Inclusion
+
+Mobile et ordinateur ont la même priorité. Interface en français uniquement.
+
+## Product Principles
+
+1. **La plongée d'abord.** L'écran du direct se lit et se manipule sous pression, en peu de gestes.
+2. **Signaler, ne pas interdire.** L'app montre les dépassements et laisse l'équipe décider.
+3. **L'auteur garde la main** sur la diffusion de ses programmes.
+4. **Un seul état pour toute l'équipe.** Ce que voit l'opérateur est ce que voient les plongeurs.

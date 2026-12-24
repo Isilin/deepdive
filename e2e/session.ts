@@ -1,0 +1,28 @@
+import type { BrowserContext, APIRequestContext } from '@playwright/test';
+
+const API = 'http://localhost:3101';
+
+/** Signs the browser in as a player of its own (server/local-pglite.ts). */
+export const signInAsNewPlayer = async (
+  context: BrowserContext,
+  request: APIRequestContext,
+): Promise<{ dreadcastId: string; name: string }> => {
+  const response = await request.post(`${API}/__local/accounts`);
+  const { dreadcastId, name, token } = (await response.json()) as {
+    dreadcastId: string;
+    name: string;
+    token: string;
+  };
+  await context.addCookies([
+    {
+      name: 'dc_session',
+      value: token,
+      domain: 'localhost',
+      path: '/api',
+      httpOnly: true,
+      secure: true,
+      sameSite: 'Lax',
+    },
+  ]);
+  return { dreadcastId, name };
+};

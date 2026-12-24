@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" />
+  <title>Standard</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+    html,
+    body {
+      width: 1440px;
+      height: 900px;
+      overflow: hidden;
+    }
+    body {
+      font-variant-numeric: tabular-nums;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: none;
+      text-align: left;
+      cursor: pointer;
+    }
+    body {
+      background: #101317;
+      color: #e4e8ed;
+      font:
+        14px/1.4 'Inter',
+        sans-serif;
+    }
+    nav {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 200px;
+      height: 900px;
+      background: #0b0d10;
+      border-right: 1px solid #252b33;
+      padding: 20px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: #9aa5b1;
+    }
+    .logo {
+      font-size: 17px;
+      color: #fff;
+      padding: 0 12px 18px;
+    }
+    nav a {
+      padding: 9px 12px;
+      border-radius: 6px;
+    }
+    nav .on {
+      background: #1b2129;
+      color: #fff;
+      font-weight: 600;
+    }
+    .me {
+      margin-top: auto;
+      padding: 12px;
+    }
+    header {
+      margin-left: 200px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 0 24px;
+      border-bottom: 1px solid #252b33;
+    }
+    h1 {
+      font-size: 20px;
+      font-weight: 650;
+    }
+    header p {
+      color: #9aa5b1;
+    }
+    .t {
+      margin-left: auto;
+      font-size: 34px;
+      font-weight: 600;
+    }
+    .btn {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 6px;
+      border: 1px solid #3a434e;
+      font-weight: 600;
+    }
+    main {
+      margin-left: 200px;
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 268px;
+      grid-template-rows: 380px 380px;
+      gap: 16px;
+    }
+    section,
+    aside {
+      background: #161a20;
+      border: 1px solid #252b33;
+      border-radius: 8px;
+      padding: 16px;
+    }
+    aside {
+      grid-column: 3;
+      grid-row: 1/3;
+    }
+    .h {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+    }
+    h2 {
+      font-size: 17px;
+      font-weight: 650;
+    }
+    .ro {
+      color: #9aa5b1;
+    }
+    .pv {
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 12px;
+      background: #17362a;
+      color: #5fdc9f;
+    }
+    .pv2 {
+      background: #3b2f14;
+      color: #f3c14f;
+    }
+    .pv1 {
+      background: #421d20;
+      color: #ff8f8f;
+    }
+    .m {
+      display: grid;
+      grid-template-columns: 64px 1fr 44px;
+      gap: 10px;
+      align-items: center;
+      margin-top: 9px;
+      color: #9aa5b1;
+    }
+    .m div {
+      height: 6px;
+      border-radius: 3px;
+      background: #252b33;
+      overflow: hidden;
+    }
+    .m i {
+      display: block;
+      height: 6px;
+      background: #a98bff;
+    }
+    .m.o i {
+      background: #ff6b6b;
+    }
+    .m.o b {
+      color: #ff8f8f;
+    }
+    .m b {
+      color: #e4e8ed;
+      text-align: right;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 12px;
+    }
+    .pg {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 34px;
+      border-top: 1px solid #252b33;
+    }
+    .sw {
+      width: 30px;
+      height: 17px;
+      border-radius: 9px;
+      background: #39424d;
+      position: relative;
+    }
+    .sw:after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 11px;
+      height: 11px;
+      border-radius: 6px;
+      background: #aeb7c1;
+    }
+    .a .sw {
+      background: #7c5ce0;
+    }
+    .a .sw:after {
+      left: 16px;
+      background: #fff;
+    }
+    .pg span:last-child {
+      margin-left: auto;
+      color: #9aa5b1;
+    }
+    .a {
+      font-weight: 600;
+    }
+    .st {
+      color: #9aa5b1;
+      border-top: 1px solid #252b33;
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .st u {
+      color: #b9a2ff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    aside h2 {
+      margin-bottom: 8px;
+    }
+    aside li {
+      padding: 9px 0;
+      border-top: 1px solid #252b33;
+      display: flex;
+      gap: 10px;
+    }
+    aside time {
+      color: #9aa5b1;
+    }
+    .r {
+      color: #ff8f8f;
+    }
+  </style>
+  <nav>
+    <b class="logo" style="display: flex; gap: 10px; align-items: center"
+      ><svg
+        width="22"
+        height="22"
+        viewBox="0 0 22 22"
+        fill="none"
+        stroke="#a98bff"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M3 4l8 5 8-5M5 11l6 4 6-4M8 17.5l3 2 3-2" /></svg
+      >DC DeepDive</b
+    ><a class="on">Plongées</a><a>Équipes types</a><a>Programmes</a
+    ><a>Plongeurs</a><span class="me">v4r, opérateur</span>
+  </nav>
+  <header>
+    <div>
+      <h1>Infiltration du nœud Kessler</h1>
+      <p>En cours depuis 21:20, 4 plongeurs</p>
+    </div>
+    <div class="t">15:48</div>
+    <button class="btn">Clôturer</button>
+  </header>
+  <main>
+    <section>
+      <div class="h">
+        <div>
+          <h2>Faust</h2>
+          <div class="ro">Chef de plongée, Offensif</div>
+        </div>
+        <span class="pv pv3">3 / 3 PV</span>
+      </div>
+      <div class="m">
+        Stockage
+        <div><i style="width: 100%"></i></div>
+        <b>9 / 9</b>
+      </div>
+      <div class="m">
+        CPU
+        <div><i style="width: 100%"></i></div>
+        <b>4 / 4</b>
+      </div>
+      <ul>
+        <li class="pg a"><span class="sw"></span>Citadelle<span>III</span></li>
+        <li class="pg"><span class="sw"></span>Sanctuaire<span>IV</span></li>
+        <li class="pg a">
+          <span class="sw"></span>Ligate (grappin)<span>I</span>
+        </li>
+        <li class="pg"><span class="sw"></span>Purge Crippler<span>I</span></li>
+      </ul>
+      <div class="st">Stocké : Neon Edge<u>Échanger</u></div>
+    </section>
+    <section>
+      <div class="h">
+        <div>
+          <h2>001</h2>
+          <div class="ro">Éclaireur, Mobilité</div>
+        </div>
+        <span class="pv pv3">3 / 3 PV</span>
+      </div>
+      <div class="m">
+        Stockage
+        <div><i style="width: 100%"></i></div>
+        <b>8 / 8</b>
+      </div>
+      <div class="m">
+        CPU
+        <div><i style="width: 66.66666666666666%"></i></div>
+        <b>2 / 3</b>
+      </div>
+      <ul>
+        <li class="pg a"><span class="sw"></span>Raven<span>II</span></li>
+        <li class="pg"><span class="sw"></span>BLIP<span>I</span></li>
+        <li class="pg">
+          <span class="sw"></span>Flèche électrique<span>I</span>
+        </li>
+        <li class="pg"><span class="sw"></span>Restor<span>I</span></li>
+        <li class="pg"><span class="sw"></span>Citadelle<span>III</span></li>
+      </ul>
+      <div class="st">Stocké : Glaxion V1<u>Échanger</u></div>
+    </section>
+    <aside>
+      <h2>Journal</h2>
+      <ul>
+        <li><time>21:34</time><span>Charognard active Supranova</span></li>
+        <li><time>21:33</time><span>Faust active Ligate (grappin)</span></li>
+        <li><time>21:32</time><span>MORRIGAN active Restor</span></li>
+        <li>
+          <time>21:31</time><span class="r">Charognard tombe à 1 PV</span>
+        </li>
+        <li><time>21:31</time><span>Faust active Citadelle</span></li>
+        <li><time>21:30</time><span>MORRIGAN active Sanctuaire</span></li>
+        <li>
+          <time>21:29</time
+          ><span>v4r échange Glaxion V1 contre Citadelle pour 001</span>
+        </li>
+        <li><time>21:27</time><span class="r">MORRIGAN tombe à 2 PV</span></li>
+        <li>
+          <time>21:25</time><span class="r">Charognard tombe à 2 PV</span>
+        </li>
+      </ul>
+    </aside>
+    <section>
+      <div class="h">
+        <div>
+          <h2>MORRIGAN</h2>
+          <div class="ro">Soutien</div>
+        </div>
+        <span class="pv pv2">2 / 3 PV</span>
+      </div>
+      <div class="m">
+        Stockage
+        <div><i style="width: 88.88888888888889%"></i></div>
+        <b>8 / 9</b>
+      </div>
+      <div class="m o">
+        CPU
+        <div><i style="width: 100%"></i></div>
+        <b>5 / 4</b>
+      </div>
+      <ul>
+        <li class="pg a"><span class="sw"></span>Sanctuaire<span>IV</span></li>
+        <li class="pg"><span class="sw"></span>Dôme mobile<span>III</span></li>
+        <li class="pg a"><span class="sw"></span>Restor<span>I</span></li>
+      </ul>
+      <div class="st">Stocké : Titanya<u>Échanger</u></div>
+    </section>
+    <section>
+      <div class="h">
+        <div>
+          <h2>Charognard</h2>
+          <div class="ro">Défensif</div>
+        </div>
+        <span class="pv pv1">1 / 3 PV</span>
+      </div>
+      <div class="m">
+        Stockage
+        <div><i style="width: 85.71428571428571%"></i></div>
+        <b>6 / 7</b>
+      </div>
+      <div class="m">
+        CPU
+        <div><i style="width: 50%"></i></div>
+        <b>1 / 2</b>
+      </div>
+      <ul>
+        <li class="pg"><span class="sw"></span>SH-01 V1<span>IV</span></li>
+        <li class="pg a"><span class="sw"></span>Supranova<span>I</span></li>
+        <li class="pg"><span class="sw"></span>Ogon’<span>I</span></li>
+      </ul>
+      <div class="st">Aucun programme stocké</div>
+    </section>
+  </main>
+</html>

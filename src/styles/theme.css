@@ -1,0 +1,65 @@
+/* Tokens of DC DeepDive: one dark theme, used beside the game. */
+:root {
+  /* Ground, from the menu (deepest) to what floats above a panel. */
+  --surface-sunken: #0b0d10;
+  --canvas: #101317;
+  --surface: #161a20;
+  --surface-interactive: #1b2129;
+  --surface-raised: #1e242c;
+
+  --border-subtle: #252b33;
+  --border-strong: #3a434e;
+  /* Edge of a control: 3:1 on every ground. */
+  --border-control: #6b7785;
+
+  --text-primary: #e4e8ed;
+  --text-strong: #ffffff;
+  --text-secondary: #9aa5b1;
+
+  /* Accent: the main action, the active element, the gauges. */
+  --accent: #a98bff;
+  --action-primary: #7c5ce0;
+  --action-primary-hover: #6b4bd0;
+  --link: #b9a2ff;
+  --focus-ring: #b9a2ff;
+  --selection: #4a3a80;
+
+  /* States of a dive: always with a word or a figure. */
+  --danger: #ff8f8f;
+  --danger-surface: #421d20;
+  --warning: #f3c14f;
+  --warning-surface: #3b2f14;
+  --success: #5fdc9f;
+  --success-surface: #17362a;
+
+  --font: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --type-caption: 0.8125rem;
+  --type-body: 0.875rem;
+  --type-title: 1.0625rem;
+  --type-page: 1.25rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+
+  --radius: 8px;
+  --small-radius: 6px;
+  --control-height: 38px;
+  --elevation: 0 12px 32px -8px rgb(0 0 0 / 60%);
+
+  --z-nav: 10;
+  --z-popup: 20;
+  --z-modal: 30;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Thumbs: larger controls. */
+@media (max-width: 760px) {
+  :root {
+    --control-height: 44px;
+  }
+}
