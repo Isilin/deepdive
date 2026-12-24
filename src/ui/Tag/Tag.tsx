@@ -7,7 +7,7 @@ export const Tag = ({
   tone = 'neutral',
   children,
 }: {
-  tone?: 'neutral' | 'warning' | 'success';
+  tone?: 'neutral' | 'warning' | 'danger' | 'success';
   children: ReactNode;
 }) => (
   <span className={styles.tag} data-tone={tone}>

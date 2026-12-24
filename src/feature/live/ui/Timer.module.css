@@ -1,0 +1,13 @@
+.timer {
+  flex: none;
+  color: var(--text-strong);
+  font-size: var(--type-timer);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+@media (max-width: 760px) {
+  .timer {
+    font-size: 1.5rem;
+  }
+}

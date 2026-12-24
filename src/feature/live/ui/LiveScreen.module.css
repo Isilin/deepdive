@@ -1,0 +1,191 @@
+/* The clock and a lost connection stay in sight beside a long team. */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-nav);
+  background: var(--canvas);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+.wide {
+  display: flex;
+}
+
+.narrow {
+  display: none;
+}
+
+.lost {
+  display: block;
+  padding: var(--space-3) var(--space-5);
+  color: var(--danger);
+  background: var(--danger-surface);
+}
+
+.views {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+
+  & button {
+    min-height: calc(var(--control-height) - 8px);
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--small-radius);
+    color: var(--text-secondary);
+    background: transparent;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--text-primary);
+    }
+
+    &[aria-pressed='true'] {
+      color: var(--text-strong);
+      background: var(--border-strong);
+      font-weight: 600;
+    }
+  }
+}
+
+.screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.team {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.own {
+  min-width: 0;
+}
+
+.aside {
+  position: sticky;
+  top: 100px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  max-height: calc(100dvh - 120px);
+}
+
+.briefing {
+  flex: none;
+  max-height: 40dvh;
+  padding: var(--space-3) var(--space-4);
+  overflow-y: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+
+  & summary {
+    font-size: var(--type-title);
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  & p {
+    margin: var(--space-2) 0 0;
+    white-space: pre-line;
+  }
+}
+
+@media (max-width: 1040px) {
+  .screen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aside {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (max-width: 760px) {
+  /* The title leaves with the page, the bar stays under the menu. */
+  .top {
+    display: contents;
+  }
+
+  .bar {
+    position: sticky;
+    top: 56px;
+    z-index: calc(var(--z-nav) - 1);
+    background: var(--canvas);
+  }
+
+  .wide {
+    display: none;
+  }
+
+  .narrow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .lost {
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .teamBar {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & li,
+    & button {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      width: 100%;
+      min-width: 0;
+      min-height: 32px;
+    }
+
+    & button {
+      padding: 0;
+      border: 0;
+      color: inherit;
+      background: none;
+      text-align: left;
+    }
+
+    & :is(li, button) > span:first-child {
+      overflow: hidden;
+      min-width: 0;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .team {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

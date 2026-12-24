@@ -1,0 +1,221 @@
+import {
+  expect,
+  test,
+  type APIRequestContext,
+  type Browser,
+  type Page,
+} from '@playwright/test';
+
+import { signInAsNewPlayer } from './session';
+
+const heading = (page: Page, name: string) =>
+  page.getByRole('heading', { level: 1, name, exact: true });
+
+const joinAsAnother = async (browser: Browser, request: APIRequestContext) => {
+  const context = await browser.newContext();
+  const player = await signInAsNewPlayer(context, request);
+  return { page: await context.newPage(), player };
+};
+
+const keepSheet = async (page: Page, persona: string, specialty: string) => {
+  await page.goto('/plongeurs/ma-fiche');
+  await page.getByLabel('Persona').fill(persona);
+  await page.getByLabel(specialty).check();
+  // Storage 3, CPU 1.
+  await page.getByLabel('UBA naturels').fill('150');
+  await page.getByRole('button', { name: 'Enregistrer ma fiche' }).click();
+  await expect(heading(page, persona)).toBeVisible();
+};
+
+const panel = (page: Page, name: string) =>
+  page.getByRole('region', { name, exact: true });
+/** A phone shows its journal at the end of the page. */
+const journal = (page: Page) => page.getByRole('log', { name: 'Journal' });
+
+const expectNoOverflow = async (page: Page) =>
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
+
+const load = async (page: Page, name: string, place: string) => {
+  const catalogue = page.getByRole('region', { name: 'Catalogue' });
+  await catalogue.getByLabel('Chercher un programme').fill(name);
+  await catalogue
+    .getByRole('button', { name: `${place} ${name}`, exact: true })
+    .click();
+};
+
+test('a dive is lived by its operator and a diver', async ({
+  page,
+  context,
+  request,
+  browser,
+}) => {
+  test.slow();
+  await signInAsNewPlayer(context, request);
+  const diver = await joinAsAnother(browser, request);
+  const persona = `Raie ${diver.player.dreadcastId}`;
+  await keepSheet(page, 'Tour', 'Opérateur');
+  await keepSheet(diver.page, persona, 'Éclaireur');
+
+  await page.goto('/plongees/nouvelle');
+  await page.getByLabel('Nom', { exact: true }).fill('Descente');
+  await page.getByRole('button', { name: 'Créer la plongée' }).click();
+  await expect(heading(page, 'Descente')).toBeVisible();
+  const diveUrl = page.url();
+  await page.getByLabel('Ajouter un plongeur').fill(diver.player.name);
+  await page.getByRole('option', { name: diver.player.name }).click();
+  await expect(page.getByText(diver.player.name).first()).toBeVisible();
+
+  await diver.page.goto(diveUrl);
+  await diver.page
+    .getByRole('link', { name: 'Choisir les programmes' })
+    .click();
+  await load(diver.page, 'Neon Edge', 'Embarquer');
+  await load(diver.page, 'WHOOSH !', 'Embarquer');
+  await load(diver.page, 'Raven', 'Stocker');
+  await diver.page.getByRole('link', { name: 'Retour à la plongée' }).click();
+  // Only those who run the dive launch it.
+  await expect(
+    diver.page.getByRole('button', { name: 'Lancer la plongée' }),
+  ).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Lancer la plongée' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Lancer' })
+    .click();
+  await expect(page.getByRole('timer')).toHaveText(/^00:0\d$/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  // The diver's page follows, on their own panel.
+  const own = panel(diver.page, persona);
+  await expect(own).toBeVisible({ timeout: 10_000 });
+  await expect(
+    diver.page.getByRole('button', { name: 'Mon panneau' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    diver.page.getByRole('button', { name: 'Organiser' }),
+  ).toHaveCount(0);
+  await expect(own.getByText(/^Reste 1$/)).toBeVisible();
+  await expectNoOverflow(diver.page);
+
+  // Each sees what the other does.
+  const theirs = panel(page, persona);
+  await own.getByRole('switch', { name: /Neon Edge/ }).click();
+  await expect(own.getByText('Dépassé de 1').first()).toBeVisible();
+  await expect(theirs.getByRole('switch', { name: /Neon Edge/ })).toBeChecked();
+  await own
+    .getByRole('button', { name: 'Activer WHOOSH ! avec 3 CPU' })
+    .click();
+  await expect(theirs.getByText('5 sur 1')).toBeVisible();
+  await page.getByRole('button', { name: `Retirer 1 PV à ${persona}` }).click();
+  await page.getByRole('button', { name: `Retirer 1 PV à ${persona}` }).click();
+  await expect(own.getByText('1 / 3 PV')).toBeVisible();
+  await expect(
+    journal(diver.page).getByText(`${persona} tombe à 1 PV, noté par Tour`),
+  ).toBeVisible();
+
+  // Only the operator swaps; the active program stops.
+  await expect(
+    diver.page.getByRole('button', { name: /^Échanger/ }),
+  ).toHaveCount(0);
+  await page
+    .getByRole('button', { name: `Échanger Raven pour ${persona}` })
+    .click();
+  await expectNoOverflow(page);
+  await page.getByRole('menuitem', { name: /À la place de Neon Edge/ }).click();
+  await expect(own.getByRole('switch', { name: /Raven/ })).not.toBeChecked();
+  await expect(own.getByRole('switch', { name: /Neon Edge/ })).toHaveCount(0);
+  await expect(
+    journal(page).getByText(
+      `Tour échange Neon Edge contre Raven pour ${persona}`,
+    ),
+  ).toBeVisible();
+
+  // The other view, kept when the page is reloaded.
+  await diver.page.getByRole('button', { name: 'Équipe' }).click();
+  await diver.page.reload();
+  await expect(
+    diver.page.getByRole('button', { name: 'Équipe' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('button', { name: 'Organiser' }).click();
+  await page.getByRole('menuitem', { name: 'Remettre à zéro' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Remettre à zéro' })
+    .click();
+  await expect(
+    page.getByRole('button', { name: 'Lancer la plongée' }),
+  ).toBeVisible();
+  // Everyone is back to the preparation, with the loadout of before.
+  await expect(diver.page.getByRole('timer')).toHaveCount(0);
+  await expect(
+    diver.page.getByRole('button', { name: 'Embarquer Raven' }),
+  ).toBeVisible();
+  await diver.page.context().close();
+});
+
+test('a lost connection keeps the state and stops the orders', async ({
+  page,
+  context,
+  request,
+}) => {
+  const { name } = await signInAsNewPlayer(context, request);
+  await page.goto('/plongees/nouvelle');
+  await page.getByLabel('Nom', { exact: true }).fill('Coupure');
+  await page.getByRole('button', { name: 'Créer la plongée' }).click();
+  await page.getByRole('button', { name: 'Lancer la plongée' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Lancer' })
+    .click();
+  const wound = page.getByRole('button', { name: `Retirer 1 PV à ${name}` });
+  await wound.click();
+  await expect(panel(page, name).getByText('2 / 3 PV')).toBeVisible();
+  await expect(journal(page).getByText(/tombe à 2 PV/)).toBeVisible();
+
+  await context.setOffline(true);
+  await expect(page.getByText('Connexion perdue.')).toBeVisible();
+  await expect(panel(page, name).getByText('2 / 3 PV')).toBeVisible();
+  await expect(wound).toBeDisabled();
+  await expectNoOverflow(page);
+  // The clock goes on: the dive does too.
+  const before = await page.getByRole('timer').textContent();
+  await expect(page.getByRole('timer')).not.toHaveText(before ?? '');
+
+  await context.setOffline(false);
+  await expect(page.getByText('Connexion perdue.')).toHaveCount(0);
+  await wound.click();
+  await expect(journal(page).getByText(/tombe à 1 PV/)).toBeVisible();
+});
+
+test('a refused order is undone, and said', async ({
+  page,
+  context,
+  request,
+}) => {
+  const { name } = await signInAsNewPlayer(context, request);
+  await page.goto('/plongees/nouvelle');
+  await page.getByLabel('Nom', { exact: true }).fill('Refus');
+  await page.getByRole('button', { name: 'Créer la plongée' }).click();
+  await page.getByRole('button', { name: 'Lancer la plongée' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Lancer' })
+    .click();
+  await page.route('**/live/members/*/pv', (route) => route.abort());
+  await page.getByRole('button', { name: `Retirer 1 PV à ${name}` }).click();
+  await expect(page.getByRole('alert')).toContainText('n’a pas abouti');
+  await expect(panel(page, name).getByText('3 / 3 PV')).toBeVisible();
+
+  // The dive is under way in the list, whatever its date.
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'En cours' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Refus/ })).toContainText(
+    'Lancée à',
+  );
+});

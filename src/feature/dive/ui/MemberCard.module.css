@@ -70,12 +70,6 @@
   margin-top: 20px;
 }
 
-.error {
-  flex-basis: 100%;
-  margin: 0;
-  color: var(--danger);
-}
-
 @media (max-width: 760px) {
   .card {
     padding: var(--space-4);
@@ -89,9 +83,5 @@
       flex: 1 1 100%;
       order: 1;
     }
-  }
-
-  .error {
-    order: 2;
   }
 }

@@ -45,6 +45,12 @@ typography:
     fontWeight: 400
     lineHeight: 1.5
     fontFeature: 'tnum'
+  timer:
+    fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
+    fontSize: '2.125rem'
+    fontWeight: 600
+    lineHeight: 1.1
+    fontFeature: 'tnum'
   caption:
     fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
     fontSize: '0.8125rem'
@@ -129,6 +135,11 @@ La profondeur vient des fonds et d'une bordure de 1px. Seul ce qui flotte (menu 
 - **RoleSelects** : le poste et le second poste d'un joueur, côte à côte ou l'un sous l'autre selon la place.
 - **TextButton** : une petite action dans une ligne (« Stocker », « Retirer »), un mot souligné plutôt qu'une boîte ; elle agit aussitôt.
 - **Fiche de plongée** : le briefing et ce qu'il faut vérifier, sa propre carte puis celles des autres, enfin les réglages de l'équipe. Sur ordinateur, ces réglages passent sous le briefing.
+- **Écran de direct** : le timer (34px) et la connexion perdue restent en haut ; un panneau par plongeur, le journal à droite sur toute la hauteur. Un plongeur voit d'abord son panneau en grand, puis l'équipe en résumé ; une bascule donne l'autre vue. Sur téléphone, une barre garde le timer et les PV de chacun sous le menu.
+- **PV** : « 2 / 3 PV », vert, ambre puis rouge ; à 0, la pastille est pleine.
+- **Switch** : allume ou coupe aussitôt, violet quand c'est actif. Qui ne peut pas agir voit une pastille, pas un interrupteur grisé.
+- **MenuPopup** : quelques actions rares sous un bouton (« Organiser », « Échanger »).
+- **Journal** : le plus récent en haut, l'heure puis la phrase ; seules les blessures sont colorées.
 - **Tag** : un mot sur l'état (« Non validé »), jamais une couleur seule.
 - **Listes** : une ligne par élément, toute la ligne est le lien ; les colonnes se replient quand la liste manque de place, pas seulement l'écran.
 - **ConfirmDialog** : avant ce que d'autres verront ou ce qui ne se rattrape pas ; il dit la conséquence. **LeaveGuard** retient un formulaire modifié.

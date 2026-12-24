@@ -1,6 +1,7 @@
 import type { CrewRepo } from './feature/crew/crew.repo.js';
 import type { DiveRepo } from './feature/dive/dive.repo.js';
 import type { DiverRepo } from './feature/diver/diver.repo.js';
+import type { LiveRepo } from './feature/live/live.repo.js';
 import type { ProgramRepo } from './feature/program/program.repo.js';
 import type { Auth, User } from './platform/auth.js';
 import type { TestAccountsDeps } from './platform/test-accounts.js';
@@ -15,6 +16,7 @@ export interface Deps {
   readonly diversOf: (user: User) => DiverRepo;
   readonly programsOf: (user: User) => ProgramRepo;
   readonly divesOf: (user: User) => DiveRepo;
+  readonly livesOf: (user: User) => LiveRepo;
   readonly crewsOf: (user: User) => CrewRepo;
   /** Throws when the database is unreachable. */
   readonly checkDatabase: () => Promise<void>;

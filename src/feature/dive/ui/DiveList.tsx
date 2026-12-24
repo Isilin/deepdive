@@ -2,7 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
-import { diverName, formatDiveDate, groupDives } from '../model/dive.format';
+import {
+  diverName,
+  formatDiveDate,
+  formatHour,
+  groupDives,
+} from '../model/dive.format';
 import { divesQuery, type DiveSummary } from '../services/dive.api';
 import styles from './DiveList.module.css';
 
@@ -65,7 +70,9 @@ const DiveRow = ({ dive }: { dive: DiveSummary }) => {
           <span className={styles.objective}>{dive.objective}</span>
         </span>
         <span className={styles.date}>
-          {dive.scheduledAt === null ? '' : formatDiveDate(dive.scheduledAt)}
+          {dive.startedAt
+            ? `Lancée à ${formatHour(dive.startedAt)}`
+            : dive.scheduledAt && formatDiveDate(dive.scheduledAt)}
         </span>
         <span className={styles.team}>
           {dive.members.map(diverName).join(', ') || 'Équipe à réunir'}

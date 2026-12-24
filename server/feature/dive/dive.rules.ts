@@ -39,6 +39,22 @@ export const defaultRoles = (
     : free.filter((role) => role !== 'operateur').slice(0, MEMBER_ROLES_MAX);
 };
 
+/** Wounds a diver can take. */
+export const PV_MAX = 3;
+/** Highest CPU a program can take. */
+export const ACTIVE_CPU_MAX = 10;
+
+/**
+ * In the alphabetical order of a French reader: the database would put "Écran"
+ * after "Zone". Same names keep the order they come in.
+ */
+export const byName = <T extends { name: string }>(
+  programs: ReadonlyArray<T>,
+): T[] =>
+  [...programs].sort((a, b) =>
+    a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }),
+  );
+
 /** Classes taken in the implant: the stored programs do not count. */
 export const storageUsed = (
   programs: ReadonlyArray<{ location: ProgramLocation; class: number }>,
@@ -46,3 +62,29 @@ export const storageUsed = (
   programs
     .filter(({ location }) => location === 'embarque')
     .reduce((total, program) => total + program.class, 0);
+
+interface Runnable {
+  class: number;
+  classMin: number | null;
+  classMax: number | null;
+  variableCpu: boolean;
+}
+
+/**
+ * CPU a program may take once active: its class, or for a variable CPU each
+ * step of the range its author shows (up to the highest CPU of a diver
+ * without one).
+ */
+export const cpuChoices = (program: Runnable): number[] => {
+  if (!program.variableCpu) {
+    return [program.class];
+  }
+  const from = program.classMin ?? 1;
+  const to = program.classMax ?? Math.max(4, program.class);
+  return Array.from({ length: to - from + 1 }, (_, index) => from + index);
+};
+
+export const cpuUsed = (
+  programs: ReadonlyArray<{ activeCpu: number | null }>,
+): number =>
+  programs.reduce((total, { activeCpu }) => total + (activeCpu ?? 0), 0);

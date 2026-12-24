@@ -3,6 +3,9 @@
 }
 
 .text {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.35em;
   margin: 0;
   color: var(--text-secondary);
 
@@ -13,9 +16,9 @@
 }
 
 .over {
-  margin-left: var(--space-2);
   color: var(--warning);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .cells {
