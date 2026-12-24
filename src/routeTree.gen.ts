@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as EquipesIndexRouteImport } from './routes/equipes/index'
 import { Route as EquipesIdRouteImport } from './routes/equipes/$id'
 import { Route as EquipesNouvelleRouteImport } from './routes/equipes/nouvelle'
+import { Route as PartageTokenRouteImport } from './routes/partage/$token'
 import { Route as PlongeesIndexRouteImport } from './routes/plongees/index'
 import { Route as PlongeesNouvelleRouteImport } from './routes/plongees/nouvelle'
 import { Route as PlongeursIndexRouteImport } from './routes/plongeurs/index'
@@ -46,6 +47,11 @@ const EquipesIdRoute = EquipesIdRouteImport.update({
 const EquipesNouvelleRoute = EquipesNouvelleRouteImport.update({
   id: '/equipes/nouvelle',
   path: '/equipes/nouvelle',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartageTokenRoute = PartageTokenRouteImport.update({
+  id: '/partage/$token',
+  path: '/partage/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlongeesIndexRoute = PlongeesIndexRouteImport.update({
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/equipes/$id': typeof EquipesIdRoute
   '/equipes/nouvelle': typeof EquipesNouvelleRoute
+  '/partage/$token': typeof PartageTokenRoute
   '/plongees/nouvelle': typeof PlongeesNouvelleRoute
   '/plongeurs/$dreadcastId': typeof PlongeursDreadcastIdRoute
   '/plongeurs/ma-fiche': typeof PlongeursMaFicheRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/equipes/$id': typeof EquipesIdRoute
   '/equipes/nouvelle': typeof EquipesNouvelleRoute
+  '/partage/$token': typeof PartageTokenRoute
   '/plongees/nouvelle': typeof PlongeesNouvelleRoute
   '/plongeurs/$dreadcastId': typeof PlongeursDreadcastIdRoute
   '/plongeurs/ma-fiche': typeof PlongeursMaFicheRoute
@@ -165,6 +173,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/equipes/$id': typeof EquipesIdRoute
   '/equipes/nouvelle': typeof EquipesNouvelleRoute
+  '/partage/$token': typeof PartageTokenRoute
   '/plongees/nouvelle': typeof PlongeesNouvelleRoute
   '/plongeurs/$dreadcastId': typeof PlongeursDreadcastIdRoute
   '/plongeurs/ma-fiche': typeof PlongeursMaFicheRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/'
     | '/equipes/$id'
     | '/equipes/nouvelle'
+    | '/partage/$token'
     | '/plongees/nouvelle'
     | '/plongeurs/$dreadcastId'
     | '/plongeurs/ma-fiche'
@@ -207,6 +217,7 @@ export interface FileRouteTypes {
     | '/'
     | '/equipes/$id'
     | '/equipes/nouvelle'
+    | '/partage/$token'
     | '/plongees/nouvelle'
     | '/plongeurs/$dreadcastId'
     | '/plongeurs/ma-fiche'
@@ -227,6 +238,7 @@ export interface FileRouteTypes {
     | '/'
     | '/equipes/$id'
     | '/equipes/nouvelle'
+    | '/partage/$token'
     | '/plongees/nouvelle'
     | '/plongeurs/$dreadcastId'
     | '/plongeurs/ma-fiche'
@@ -248,6 +260,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EquipesIdRoute: typeof EquipesIdRoute
   EquipesNouvelleRoute: typeof EquipesNouvelleRoute
+  PartageTokenRoute: typeof PartageTokenRoute
   PlongeesNouvelleRoute: typeof PlongeesNouvelleRoute
   PlongeursDreadcastIdRoute: typeof PlongeursDreadcastIdRoute
   PlongeursMaFicheRoute: typeof PlongeursMaFicheRoute
@@ -293,6 +306,13 @@ declare module '@tanstack/react-router' {
       path: '/equipes/nouvelle'
       fullPath: '/equipes/nouvelle'
       preLoaderRoute: typeof EquipesNouvelleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partage/$token': {
+      id: '/partage/$token'
+      path: '/partage/$token'
+      fullPath: '/partage/$token'
+      preLoaderRoute: typeof PartageTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plongees/': {
@@ -400,6 +420,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EquipesIdRoute: EquipesIdRoute,
   EquipesNouvelleRoute: EquipesNouvelleRoute,
+  PartageTokenRoute: PartageTokenRoute,
   PlongeesNouvelleRoute: PlongeesNouvelleRoute,
   PlongeursDreadcastIdRoute: PlongeursDreadcastIdRoute,
   PlongeursMaFicheRoute: PlongeursMaFicheRoute,

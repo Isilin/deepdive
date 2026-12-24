@@ -9,6 +9,7 @@ import { diveRoutes } from './feature/dive/dive.routes.js';
 import { diverRoutes } from './feature/diver/diver.routes.js';
 import { liveRoutes } from './feature/live/live.routes.js';
 import { programRoutes } from './feature/program/program.routes.js';
+import { recordRoutes } from './feature/record/record.routes.js';
 import { isDbError } from './platform/db-error.js';
 import { healthRoutes } from './platform/health.js';
 import { isHttpError } from './platform/http-errors.js';
@@ -28,6 +29,7 @@ export const createApp = (deps: Deps) => {
     .route('/', programRoutes(auth, deps.programsOf))
     .route('/', diveRoutes(auth, deps.divesOf))
     .route('/', liveRoutes(auth, deps.livesOf))
+    .route('/', recordRoutes(auth, deps.records))
     .route('/', crewRoutes(auth, deps.crewsOf))
     .route('/', healthRoutes(deps.checkDatabase));
 

@@ -376,7 +376,7 @@ export const dive = pgTable(
     created_at: timestamptz()
       .default(sql`now()`)
       .notNull(),
-    /** Last change of the fields above, not of the team. */
+    /** Last change of the fields above or of the report, not of the team. */
     updated_at: timestamptz()
       .default(sql`now()`)
       .notNull(),
@@ -384,6 +384,12 @@ export const dive = pgTable(
     started_at: timestamptz(),
     /** Goes up with each change of the live dive: what a screen has seen. */
     revision: integer().default(0).notNull(),
+    /** null: not closed. Set by private.end_dive. */
+    ended_at: timestamptz(),
+    /** What the team keeps of it, written once it is closed. */
+    report: text().default('').notNull(),
+    /** Secret of the read-only link; null: only the team reads it. */
+    share_token: text().unique(),
   },
   (table) => [
     index('dive_created_by_idx').on(table.created_by),
@@ -419,6 +425,11 @@ export const dive = pgTable(
     check(
       'valid_dive_texts',
       sql`(char_length(objective) <= 200) AND (char_length(briefing) <= 4000)`,
+    ),
+    check('valid_dive_report', sql`char_length(report) <= 8000`),
+    check(
+      'valid_dive_end',
+      sql`(ended_at IS NULL OR started_at IS NOT NULL) AND (share_token IS NULL OR ended_at IS NOT NULL)`,
     ),
   ],
 );
@@ -568,8 +579,8 @@ export const live_member = pgTable(
       as: 'permissive',
       for: 'update',
       to: ['authenticated'],
-      using: sql`player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)`,
-      withCheck: sql`player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)`,
+      using: sql`(player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)) AND private.is_dive_live(dive_id)`,
+      withCheck: sql`(player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)) AND private.is_dive_live(dive_id)`,
     }),
     check('valid_live_pv', sql`pv BETWEEN 0 AND 3`),
   ],
@@ -617,8 +628,8 @@ export const live_program = pgTable(
       as: 'permissive',
       for: 'update',
       to: ['authenticated'],
-      using: sql`player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)`,
-      withCheck: sql`player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)`,
+      using: sql`(player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)) AND private.is_dive_live(dive_id)`,
+      withCheck: sql`(player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)) AND private.is_dive_live(dive_id)`,
     }),
     check(
       'valid_live_program_state',
@@ -668,7 +679,7 @@ export const dive_event = pgTable(
     }),
     check(
       'valid_dive_event_kind',
-      sql`kind = ANY (ARRAY['debut'::text, 'blessure'::text, 'soin'::text, 'active'::text, 'coupe'::text, 'echange'::text, 'poste'::text])`,
+      sql`kind = ANY (ARRAY['debut'::text, 'blessure'::text, 'soin'::text, 'active'::text, 'coupe'::text, 'echange'::text, 'poste'::text, 'fin'::text, 'reprise'::text])`,
     ),
   ],
 );

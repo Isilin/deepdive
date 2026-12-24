@@ -1,0 +1,86 @@
+.sheet {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+  max-width: 1200px;
+}
+
+.aside,
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.objective {
+  margin: var(--space-4) 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.heading {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--type-body);
+  font-weight: 650;
+}
+
+.team {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  & li:last-child {
+    padding-bottom: 0;
+  }
+
+  & b {
+    font-weight: 600;
+  }
+}
+
+.identity {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  & > span {
+    color: var(--text-secondary);
+    font-size: var(--type-caption);
+  }
+}
+
+/* What is read comes first, the long journal last. */
+@media (max-width: 1040px) {
+  .sheet {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .aside,
+  .main {
+    display: contents;
+  }
+
+  .report {
+    order: 1;
+  }
+
+  .tools {
+    order: 2;
+  }
+
+  .journal {
+    order: 3;
+  }
+}

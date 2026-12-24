@@ -1,5 +1,6 @@
 import { DIVE_ROLE_LABELS } from '@server/feature/diver/diver.rules';
 import type { LiveEvent, LiveMember } from '@server/feature/live/live.schema';
+import type { RecordEvent } from '@server/feature/record/record.schema';
 
 const twoDigits = (value: number) => String(value).padStart(2, '0');
 
@@ -22,12 +23,17 @@ export interface JournalLine {
   tone?: 'warning' | 'danger';
 }
 
+/** The live journal knows who acted by id, a record only that they did. */
+export const isOwnEvent = ({ actorId, memberId }: LiveEvent): boolean =>
+  actorId !== null && actorId === memberId;
+
 /** A line of the journal, as one would say it over the voice channel. */
-export const journalLine = (event: LiveEvent): JournalLine => {
-  const { actorName, value } = event;
+export const journalLine = (
+  event: Omit<RecordEvent, 'at' | 'memberKey'>,
+): JournalLine => {
+  const { actorName, value, isOwn } = event;
   const member = event.memberName ?? 'un plongeur';
   const program = event.programName ?? 'un programme';
-  const isOwn = event.actorId !== null && event.actorId === event.memberId;
   const forMember = isOwn ? '' : ` pour ${member}`;
   const noted = isOwn ? '' : `, noté par ${actorName}`;
 
@@ -57,5 +63,9 @@ export const journalLine = (event: LiveEvent): JournalLine => {
       return {
         text: `${actorName} change les postes de ${member}\u00A0: ${formatRoles({ roles: event.roles ?? [] })}`,
       };
+    case 'fin':
+      return { text: `${actorName} clôture la plongée` };
+    case 'reprise':
+      return { text: `${actorName} rouvre la plongée` };
   }
 };

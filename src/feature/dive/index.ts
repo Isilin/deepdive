@@ -2,8 +2,11 @@ export { formatDiveDate, formatHour, diverName } from './model/dive.format';
 export { isOperator, managesDive, teamAlerts } from './model/dive.team';
 export {
   diveQuery,
+  DIVES_KEY,
   divesQuery,
   liveKey,
+  useDeleteDive,
+  useDiveStep,
   type DiveDetail,
 } from './services/dive.api';
 export { DiveForm } from './ui/DiveForm';

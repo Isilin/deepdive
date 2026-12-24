@@ -8,6 +8,7 @@ import {
   type LiveView,
 } from '../model/live.view';
 import { useLive } from '../services/live.api';
+import { CloseButton } from './CloseButton';
 import { DiverPanel, panelId } from './DiverPanel';
 import { Journal } from './Journal';
 import { LiveMenu } from './LiveMenu';
@@ -36,7 +37,7 @@ export const LiveScreen = ({ id, name, view, onView }: LiveScreenProps) => {
   const queryClient = useQueryClient();
   const { query, live, isLost, receivedAt } = useLive(id);
 
-  // Someone took the dive back to its preparation, or deleted it.
+  // Someone closed the dive, took it back to its preparation or deleted it.
   const isOver = live === null;
   useEffect(() => {
     if (isOver) {
@@ -89,7 +90,12 @@ export const LiveScreen = ({ id, name, view, onView }: LiveScreenProps) => {
               <span className={styles.wide}>
                 <Timer live={live} />
               </span>
-              {live.access.manage ? <LiveMenu id={id} isLost={isLost} /> : null}
+              {live.access.manage ? (
+                <span className={styles.manage}>
+                  <LiveMenu id={id} isLost={isLost} />
+                  <CloseButton id={id} isLost={isLost} />
+                </span>
+              ) : null}
             </div>
           }
         />

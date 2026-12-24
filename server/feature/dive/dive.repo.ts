@@ -4,6 +4,7 @@ import type {
   CreateDivePayload,
   DiveDetail,
   DiveSummary,
+  ReportPayload,
   UpdateDivePayload,
 } from './dive.schema.js';
 
@@ -48,4 +49,16 @@ export interface DiveRepo {
     dreadcastId: string,
     programId: string,
   ) => Promise<DiveDetail>;
+  /** Stops the clock and freezes the journal. Managers only, as below. */
+  readonly end: (id: string) => Promise<DiveDetail>;
+  /** Undoes a closing made too soon; cuts the link. */
+  readonly reopen: (id: string) => Promise<DiveDetail>;
+  readonly saveReport: (
+    id: string,
+    payload: ReportPayload,
+  ) => Promise<DiveDetail>;
+  /** Opens the read-only link; the same one if there is one. */
+  readonly share: (id: string) => Promise<DiveDetail>;
+  /** The link stops working for good. */
+  readonly unshare: (id: string) => Promise<DiveDetail>;
 }

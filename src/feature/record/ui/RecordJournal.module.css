@@ -1,0 +1,46 @@
+.filter {
+  width: auto;
+  max-width: 220px;
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: flex;
+    gap: var(--space-4);
+    padding: 9px 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  & li:last-child {
+    padding-bottom: 0;
+  }
+
+  & time {
+    flex: none;
+    min-width: 3.5em;
+    color: var(--text-secondary);
+    text-align: right;
+  }
+
+  & span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  & [data-tone='warning'] {
+    color: var(--warning);
+  }
+
+  & [data-tone='danger'] {
+    color: var(--danger);
+  }
+}
+
+.empty {
+  margin: 0;
+  color: var(--text-secondary);
+}

@@ -1,0 +1,29 @@
+.share {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-3);
+
+  & > p {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  & > .error {
+    color: var(--danger);
+  }
+
+  & > div {
+    width: 100%;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.said:empty {
+  display: none;
+}

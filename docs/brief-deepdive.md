@@ -84,7 +84,7 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
    programme, versions, diffusion, import des 59 programmes, rattachement par un administrateur.
 3. **Préparation** (fait le 2026-12-24). Plongées, équipe et postes, chargement embarqué et stocké, équipes types.
 4. **Direct** (fait le 2026-12-24). Timer, activations, PV, échanges, journal, vues par poste, perte de connexion.
-5. **Après la plongée.** Clôture, compte rendu, journal relisible, partage par lien.
+5. **Après la plongée** (fait le 2026-12-24). Clôture, compte rendu, journal relisible, partage par lien.
 6. **Production.** Base sur `forge-pg`, Coolify, `deepdive.isilinbn.fr`, client dc-auth de prod, thème
    DeepDive sur la page de connexion de dc-auth.
 
@@ -120,3 +120,13 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 - Un programme à CPU variable propose chaque CPU de la plage de son auteur ; l'interrupteur prend le plus petit.
 - À 0 PV, l'app ne coupe rien : elle le montre.
 - Connexion perdue : le dernier état et le timer restent affichés, les commandes sont grisées, l'écran réessaie seul.
+
+## Règles fixées à l'étape 5
+
+- Le créateur, le chef et l'opérateur clôturent la plongée. Le timer s'arrête ; équipe, postes, PV, programmes et journal sont figés. Le nom, la date, l'objectif et le briefing restent corrigeables.
+- Une plongée clôturée ne se remet pas à zéro. Clôturée trop tôt, elle se rouvre : le direct reprend, le timer compte depuis le lancement comme s'il ne s'était pas arrêté, le compte rendu est gardé et le lien de partage est coupé. Le journal garde la clôture et la réouverture.
+- Le compte rendu s'écrit après la clôture, par les mêmes trois rôles ; toute l'équipe le lit. Un enregistrement est refusé si la plongée a changé entre-temps.
+- Le journal se relit en entier, dans l'ordre, au temps de la plongée (« 06:00 »), pour toute l'équipe ou pour un seul plongeur.
+- Le lien de partage n'existe que pour une plongée clôturée. Il montre le nom, l'objectif, le bilan, le compte rendu et le journal, donc les noms des plongeurs et de leurs programmes, même personnels ; jamais le briefing ni les identifiants des joueurs.
+- Le lien tient lieu de clé : il est impossible à deviner, ne s'affiche qu'à ceux qui organisent, et toute l'équipe sait qu'il existe. Coupé, il ne revient pas : le suivant a une autre adresse. Les moteurs de recherche sont priés de l'ignorer.
+- Dans la liste, « Terminées » réunit les plongées clôturées et « Jamais lancées » celles dont la date est passée sans lancement.

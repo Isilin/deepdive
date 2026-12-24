@@ -17,6 +17,11 @@
   display: flex;
 }
 
+.manage {
+  display: flex;
+  gap: var(--space-3);
+}
+
 .narrow {
   display: none;
 }
@@ -108,7 +113,8 @@
   }
 }
 
-@media (max-width: 1040px) {
+/* Where the header takes two lines: nothing may stick under it. */
+@media (max-width: 1100px) {
   .screen {
     grid-template-columns: minmax(0, 1fr);
   }

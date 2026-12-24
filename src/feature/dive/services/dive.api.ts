@@ -6,13 +6,14 @@ import {
 
 import { callApi, type ApiCallOptions } from '@/utils/api-client';
 import { createRepositoryErrorClass } from '@/utils/repository-error';
-import type { ProgramLocation } from '@server/feature/dive/dive.rules';
+import { phaseOf, type ProgramLocation } from '@server/feature/dive/dive.rules';
 import type {
   CreateDivePayload,
   DiveDetail,
   DiveMember,
   DiveProgram,
   DiveSummary,
+  ReportPayload,
   UpdateDivePayload,
 } from '@server/feature/dive/dive.schema';
 import type { DiveRole } from '@server/feature/diver/diver.rules';
@@ -79,9 +80,9 @@ export const diveQuery = (id: string) =>
         throw error;
       }
     },
-    // Once it has started, the live screen follows it (feature/live).
+    // While it is under way, the live screen follows it (feature/live).
     refetchInterval: ({ state }) =>
-      state.data?.startedAt ? false : TEAM_REFRESH,
+      state.data && phaseOf(state.data) === 'live' ? false : TEAM_REFRESH,
   });
 
 /** Ids of the programs a member can take, among those the player sees. */
@@ -175,6 +176,45 @@ export const useChangeDive = (id: string) => {
       // A read under way would bring back the state before the change.
       await queryClient.cancelQueries({ queryKey: diveQuery(id).queryKey });
       return send(id, change);
+    },
+    onSuccess: keep,
+  });
+};
+
+/** What happens to a dive once it has started: see DiveRepo. */
+export type DiveStep =
+  | { step: 'end' | 'reopen' | 'share' | 'unshare' }
+  | { step: 'report'; payload: ReportPayload };
+
+const take = async (id: string, order: DiveStep): Promise<DiveDetail> => {
+  const { dive } = await callApi((client) => {
+    const api = client.api.dives[':id'];
+    const param = { id };
+    switch (order.step) {
+      case 'end':
+        return api.end.$post({ param });
+      case 'reopen':
+        return api.end.$delete({ param });
+      case 'report':
+        return api.report.$put({ param, json: order.payload });
+      case 'share':
+        return api.share.$post({ param });
+      case 'unshare':
+        return api.share.$delete({ param });
+    }
+  }, WRITE);
+  return dive;
+};
+
+export const useDiveStep = (id: string) => {
+  const queryClient = useQueryClient();
+  const keep = useKeepDive();
+  return useMutation({
+    scope: { id: `dive-${id}` },
+    mutationFn: async (order: DiveStep) => {
+      // As useChangeDive.
+      await queryClient.cancelQueries({ queryKey: diveQuery(id).queryKey });
+      return take(id, order);
     },
     onSuccess: keep,
   });

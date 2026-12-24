@@ -57,6 +57,14 @@ export const DiveList = () => {
   );
 };
 
+const whenOf = ({ startedAt, endedAt, scheduledAt }: DiveSummary) => {
+  if (startedAt && !endedAt) {
+    return `Lancée à ${formatHour(startedAt)}`;
+  }
+  const at = startedAt ?? scheduledAt;
+  return at && formatDiveDate(at);
+};
+
 const DiveRow = ({ dive }: { dive: DiveSummary }) => {
   const user = useAuthUser();
   const own = dive.members.find(
@@ -69,11 +77,7 @@ const DiveRow = ({ dive }: { dive: DiveSummary }) => {
           <span className={styles.name}>{dive.name}</span>
           <span className={styles.objective}>{dive.objective}</span>
         </span>
-        <span className={styles.date}>
-          {dive.startedAt
-            ? `Lancée à ${formatHour(dive.startedAt)}`
-            : dive.scheduledAt && formatDiveDate(dive.scheduledAt)}
-        </span>
+        <span className={styles.date}>{whenOf(dive)}</span>
         <span className={styles.team}>
           {dive.members.map(diverName).join(', ') || 'Équipe à réunir'}
         </span>

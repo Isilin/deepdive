@@ -64,7 +64,7 @@
 }
 
 /* The page scrolls, not the journal. */
-@media (max-width: 1040px) {
+@media (max-width: 1100px) {
   .lines {
     overflow: visible;
   }

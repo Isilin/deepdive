@@ -70,6 +70,11 @@ app.get('*', (c) => {
     return c.notFound();
   }
   c.header('Cache-Control', REVALIDATE);
+  // As vercel.json: the address of a shared dive is its key.
+  if (c.req.path.startsWith('/partage/')) {
+    c.header('X-Robots-Tag', 'noindex');
+    c.header('Referrer-Policy', 'no-referrer');
+  }
   return c.html(indexHtml);
 });
 
