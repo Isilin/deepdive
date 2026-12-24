@@ -1,0 +1,135 @@
+import { describe, expect, it } from 'vite-plus/test';
+
+import { checkDiveDraft, toDiveDraft, toLocalInput } from './dive.draft';
+import { formatDiveDate, groupDives } from './dive.format';
+import { programAlerts, teamAlerts } from './dive.team';
+
+import type {
+  DiveMember,
+  DiveProgram,
+  DiveSummary,
+} from '@server/feature/dive/dive.schema';
+
+const summary = (id: string, scheduledAt: string | null): DiveSummary => ({
+  id,
+  name: id,
+  scheduledAt,
+  objective: '',
+  members: [],
+});
+
+const program = (change: Partial<DiveProgram> = {}): DiveProgram => ({
+  id: 'p',
+  location: 'embarque',
+  name: 'Lame',
+  type: 'Killer',
+  versionLabel: 'V1',
+  class: 2,
+  classMin: null,
+  classMax: null,
+  variableCpu: false,
+  scope: null,
+  validated: true,
+  usable: true,
+  readable: true,
+  ...change,
+});
+
+const member = (change: Partial<DiveMember> = {}): DiveMember => ({
+  dreadcastId: '10001',
+  name: 'Alice',
+  roles: ['soutien'],
+  // Storage 3, CPU 1.
+  diver: { persona: 'Aria', avatarUrl: null, naturalUba: 150, equipmentUba: 0 },
+  programs: [],
+  ...change,
+});
+
+describe('dates', () => {
+  it('go to the field and back', () => {
+    const at = '2027-01-02T20:30:00.000Z';
+    const result = checkDiveDraft({
+      ...toDiveDraft(),
+      name: 'Test',
+      date: toLocalInput(at),
+    });
+    expect(result).toMatchObject({ payload: { scheduledAt: at } });
+  });
+
+  it('may be left out', () => {
+    expect(checkDiveDraft({ ...toDiveDraft(), name: ' Test ' })).toEqual({
+      payload: { name: 'Test', objective: '', briefing: '', scheduledAt: null },
+    });
+    expect(formatDiveDate(null)).toBe('Date à fixer');
+  });
+
+  it('show the year when it is another one', () => {
+    const now = new Date('2026-12-24T12:00:00Z');
+    expect(formatDiveDate('2026-12-26T12:00:00Z', now)).toMatch(
+      /^samedi 26 décembre à/,
+    );
+    expect(formatDiveDate('2027-01-02T12:00:00Z', now)).toContain('2027');
+  });
+});
+
+it('refuses a dive without a name', () => {
+  expect(checkDiveDraft(toDiveDraft())).toMatchObject({
+    errors: { name: 'Nommez la plongée.' },
+  });
+});
+
+it('sorts the dives by when they happen', () => {
+  const now = Date.parse('2026-12-24T20:00:00Z');
+  const groups = groupDives(
+    [
+      summary('older', '2026-12-01T20:00:00Z'),
+      summary('undated', null),
+      summary('later', '2027-01-02T20:00:00Z'),
+      summary('past', '2026-12-20T20:00:00Z'),
+      summary('under way', '2026-12-24T18:00:00Z'),
+    ],
+    now,
+  );
+  expect(
+    groups.map(({ title, dives }) => [title, dives.map(({ id }) => id)]),
+  ).toEqual([
+    ['À venir', ['under way', 'later']],
+    ['Date à fixer', ['undated']],
+    ['Passées', ['past', 'older']],
+  ]);
+  expect(groupDives([], now)).toEqual([]);
+});
+
+describe('alerts', () => {
+  it('name the missing places, storages exceeded and missing sheets', () => {
+    expect(
+      teamAlerts([
+        member({ programs: [program(), program({ id: 'q' })] }),
+        member({ name: 'Bob', diver: null }),
+      ]),
+    ).toEqual([
+      'Aucun opérateur : personne ne pourra échanger de programme en plongée.',
+      'Aucun chef de plongée.',
+      'Aria dépasse son stockage de 1 classe.',
+      'Bob n’a pas de fiche : stockage inconnu.',
+    ]);
+  });
+
+  it('stay quiet for a team that is ready', () => {
+    expect(
+      teamAlerts([
+        member({ roles: ['chef'], programs: [program()] }),
+        member({ roles: ['operateur'], diver: null }),
+      ]),
+    ).toEqual([]);
+  });
+
+  it('flag a program the diver could never start', () => {
+    expect(programAlerts(program(), 1)).toEqual(['CPU insuffisant']);
+    expect(programAlerts(program({ variableCpu: true }), 1)).toEqual([]);
+    expect(programAlerts(program(), null)).toEqual([]);
+    expect(
+      programAlerts(program({ validated: false, usable: false }), 4),
+    ).toEqual(['Repris par son auteur', 'Non validé']);
+  });
+});

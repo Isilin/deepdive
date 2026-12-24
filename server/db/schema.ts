@@ -6,6 +6,7 @@ import { sql } from 'drizzle-orm';
 import {
   boolean,
   check,
+  foreignKey,
   index,
   integer,
   pgPolicy,
@@ -351,6 +352,244 @@ export const program_grant = pgTable(
       to: ['authenticated'],
       using: sql`private.is_program_author(program_id)`,
     }),
+  ],
+);
+
+const DIVE_ROLES_SQL = sql`ARRAY['chef'::text, 'operateur'::text, 'eclaireur'::text, 'offensif'::text, 'defensif'::text, 'soutien'::text, 'mobilite'::text]`;
+
+/**
+ * A dive being prepared: seen by its members and its creator. Creator,
+ * leader (chef) and operator run it.
+ */
+export const dive = pgTable(
+  'dive',
+  {
+    id: uuid().primaryKey().notNull(),
+    name: text().notNull(),
+    /** null: the date is still to be set. */
+    scheduled_at: timestamptz(),
+    objective: text().default('').notNull(),
+    briefing: text().default('').notNull(),
+    created_by: text().references(() => player.dreadcast_id, {
+      onDelete: 'set null',
+    }),
+    created_at: timestamptz()
+      .default(sql`now()`)
+      .notNull(),
+    /** Last change of the fields above, not of the team. */
+    updated_at: timestamptz()
+      .default(sql`now()`)
+      .notNull(),
+  },
+  (table) => [
+    index('dive_created_by_idx').on(table.created_by),
+    pgPolicy('Members and creator read a dive', {
+      as: 'permissive',
+      for: 'select',
+      to: ['authenticated'],
+      using: sql`created_by = (SELECT private.user_id()) OR private.can_read_dive(id)`,
+    }),
+    pgPolicy('Players create dives', {
+      as: 'permissive',
+      for: 'insert',
+      to: ['authenticated'],
+      withCheck: sql`created_by = (SELECT private.user_id())`,
+    }),
+    pgPolicy('Managers change a dive', {
+      as: 'permissive',
+      for: 'update',
+      to: ['authenticated'],
+      using: sql`private.is_dive_manager(id)`,
+      withCheck: sql`private.is_dive_manager(id)`,
+    }),
+    pgPolicy('Creators delete their dives', {
+      as: 'permissive',
+      for: 'delete',
+      to: ['authenticated'],
+      using: sql`created_by = (SELECT private.user_id())`,
+    }),
+    check(
+      'valid_dive_name',
+      sql`(char_length(btrim(name)) >= 1) AND (char_length(name) <= 80)`,
+    ),
+    check(
+      'valid_dive_texts',
+      sql`(char_length(objective) <= 200) AND (char_length(briefing) <= 4000)`,
+    ),
+  ],
+);
+
+/** A player in a dive, with up to two places. */
+export const dive_member = pgTable(
+  'dive_member',
+  {
+    dive_id: uuid()
+      .notNull()
+      .references(() => dive.id, { onDelete: 'cascade' }),
+    player_id: text()
+      .notNull()
+      .references(() => player.dreadcast_id, { onDelete: 'cascade' }),
+    roles: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    /** Order of arrival: the team is listed by it. */
+    arrival: integer().generatedAlwaysAsIdentity().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.dive_id, table.player_id] }),
+    index('dive_member_player_id_idx').on(table.player_id),
+    pgPolicy('Members and creator read the team', {
+      as: 'permissive',
+      for: 'select',
+      to: ['authenticated'],
+      using: sql`private.can_read_dive(dive_id)`,
+    }),
+    pgPolicy('Managers add members', {
+      as: 'permissive',
+      for: 'insert',
+      to: ['authenticated'],
+      withCheck: sql`private.is_dive_manager(dive_id)`,
+    }),
+    pgPolicy('Managers give places', {
+      as: 'permissive',
+      for: 'update',
+      to: ['authenticated'],
+      using: sql`private.is_dive_manager(dive_id)`,
+      withCheck: sql`private.is_dive_manager(dive_id)`,
+    }),
+    pgPolicy('Managers remove members, who may also leave', {
+      as: 'permissive',
+      for: 'delete',
+      to: ['authenticated'],
+      using: sql`player_id = (SELECT private.user_id()) OR private.is_dive_manager(dive_id)`,
+    }),
+    check(
+      'valid_dive_member_roles',
+      sql`(roles <@ ${DIVE_ROLES_SQL}) AND (cardinality(roles) <= 2) AND (cardinality(roles) < 2 OR roles[1] <> roles[2])`,
+    ),
+  ],
+);
+
+/**
+ * A program a member takes along: in the implant (embarque, counted in the
+ * storage) or beside it (stocke). Written by the diver and the operator.
+ */
+export const dive_program = pgTable(
+  'dive_program',
+  {
+    dive_id: uuid().notNull(),
+    player_id: text().notNull(),
+    program_id: uuid()
+      .notNull()
+      .references(() => program.id, { onDelete: 'cascade' }),
+    location: text().notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.dive_id, table.player_id, table.program_id],
+    }),
+    foreignKey({
+      name: 'dive_program_member_fk',
+      columns: [table.dive_id, table.player_id],
+      foreignColumns: [dive_member.dive_id, dive_member.player_id],
+    }).onDelete('cascade'),
+    index('dive_program_program_id_idx').on(table.program_id),
+    pgPolicy('Members and creator read the loadouts', {
+      as: 'permissive',
+      for: 'select',
+      to: ['authenticated'],
+      using: sql`private.can_read_dive(dive_id)`,
+    }),
+    // The caller must see the program too: an operator does not discover a
+    // diver's personal programs by trying them.
+    pgPolicy('Divers and operator load programs', {
+      as: 'permissive',
+      for: 'insert',
+      to: ['authenticated'],
+      withCheck: sql`(player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)) AND private.can_use_program(program_id, player_id) AND private.can_read_program(program_id)`,
+    }),
+    pgPolicy('Divers and operator move programs', {
+      as: 'permissive',
+      for: 'update',
+      to: ['authenticated'],
+      using: sql`player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)`,
+      withCheck: sql`player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)`,
+    }),
+    pgPolicy('Divers and operator unload programs', {
+      as: 'permissive',
+      for: 'delete',
+      to: ['authenticated'],
+      using: sql`player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)`,
+    }),
+    check(
+      'valid_dive_program_location',
+      sql`location = ANY (ARRAY['embarque'::text, 'stocke'::text])`,
+    ),
+  ],
+);
+
+/** A team kept from one dive to the next, for its owner alone. */
+export const crew_preset = pgTable(
+  'crew_preset',
+  {
+    id: uuid().primaryKey().notNull(),
+    owner_id: text()
+      .notNull()
+      .references(() => player.dreadcast_id, { onDelete: 'cascade' }),
+    name: text().notNull(),
+    created_at: timestamptz()
+      .default(sql`now()`)
+      .notNull(),
+    updated_at: timestamptz()
+      .default(sql`now()`)
+      .notNull(),
+  },
+  (table) => [
+    index('crew_preset_owner_id_idx').on(table.owner_id),
+    pgPolicy('Owners keep their crews', {
+      as: 'permissive',
+      for: 'all',
+      to: ['authenticated'],
+      using: sql`owner_id = (SELECT private.user_id())`,
+      withCheck: sql`owner_id = (SELECT private.user_id())`,
+    }),
+    check(
+      'valid_crew_name',
+      sql`(char_length(btrim(name)) >= 1) AND (char_length(name) <= 80)`,
+    ),
+  ],
+);
+
+export const crew_preset_member = pgTable(
+  'crew_preset_member',
+  {
+    crew_id: uuid()
+      .notNull()
+      .references(() => crew_preset.id, { onDelete: 'cascade' }),
+    player_id: text()
+      .notNull()
+      .references(() => player.dreadcast_id, { onDelete: 'cascade' }),
+    position: smallint().notNull(),
+    roles: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.crew_id, table.player_id] }),
+    index('crew_preset_member_player_id_idx').on(table.player_id),
+    pgPolicy('Owners fill their crews', {
+      as: 'permissive',
+      for: 'all',
+      to: ['authenticated'],
+      using: sql`EXISTS (SELECT FROM public.crew_preset c WHERE c.id = crew_id AND c.owner_id = (SELECT private.user_id()))`,
+      withCheck: sql`EXISTS (SELECT FROM public.crew_preset c WHERE c.id = crew_id AND c.owner_id = (SELECT private.user_id()))`,
+    }),
+    check(
+      'valid_crew_member_roles',
+      sql`(roles <@ ${DIVE_ROLES_SQL}) AND (cardinality(roles) <= 2) AND (cardinality(roles) < 2 OR roles[1] <> roles[2])`,
+    ),
   ],
 );
 

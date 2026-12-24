@@ -23,6 +23,18 @@ export const Button = ({
   />
 );
 
+/** A small action inside a line: a word, not a box. */
+export const TextButton = ({
+  className,
+  ...props
+}: Omit<ComponentProps<'button'>, 'type'>) => (
+  <button
+    type="button"
+    className={[styles.text, className].filter(Boolean).join(' ')}
+    {...props}
+  />
+);
+
 /** The look of a button, for a link that leads to a page. */
 export const buttonClass = (
   variant: ButtonVariant = 'secondary',

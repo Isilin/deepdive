@@ -4,6 +4,7 @@ export * from './Button';
 export * from './ConfirmDialog';
 export * from './ErrorBoundary';
 export * from './Field';
+export * from './Gauge';
 export * from './Icon';
 export * from './LeaveGuard';
 export * from './Modal';

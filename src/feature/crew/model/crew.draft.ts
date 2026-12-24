@@ -1,0 +1,48 @@
+import type { Crew } from '../services/crew.api';
+
+import type { CrewPayload } from '@server/feature/crew/crew.schema';
+import { DIVE_NAME_MAX } from '@server/feature/dive/dive.rules';
+
+export interface CrewDraft {
+  name: string;
+  members: Crew['members'];
+}
+
+export interface CrewErrors {
+  name?: string;
+  members?: string;
+}
+
+export const toCrewDraft = (crew?: Crew): CrewDraft => ({
+  name: crew?.name ?? '',
+  members: crew?.members ?? [],
+});
+
+/** Shared with the short form of a dive, which only asks for the name. */
+export const checkCrewName = (name: string): string | undefined => {
+  if (name.trim() === '') {
+    return 'Nommez l’équipe type.';
+  }
+  return name.trim().length > DIVE_NAME_MAX
+    ? `Raccourcissez : ${DIVE_NAME_MAX} caractères au plus.`
+    : undefined;
+};
+
+export const checkCrewDraft = ({ name, members }: CrewDraft): CrewErrors => {
+  const nameError = checkCrewName(name);
+  return {
+    ...(nameError && { name: nameError }),
+    ...(members.length === 0 && { members: 'Ajoutez au moins un plongeur.' }),
+  };
+};
+
+export const toCrewPayload = ({
+  name,
+  members,
+}: {
+  name: string;
+  members: ReadonlyArray<CrewPayload['members'][number]>;
+}): CrewPayload => ({
+  name: name.trim(),
+  members: members.map(({ dreadcastId, roles }) => ({ dreadcastId, roles })),
+});

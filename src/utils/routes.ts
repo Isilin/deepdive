@@ -1,7 +1,13 @@
 const Routes = {
   /** The dives: home page of the app. */
   dives: '/',
+  newDive: '/plongees/nouvelle',
+  dive: '/plongees/$id',
+  editDive: '/plongees/$id/modifier',
+  loadout: '/plongees/$id/chargement/$dreadcastId',
   crews: '/equipes',
+  newCrew: '/equipes/nouvelle',
+  crew: '/equipes/$id',
   programs: '/programmes',
   program: '/programmes/$id',
   newProgram: '/programmes/nouveau',
