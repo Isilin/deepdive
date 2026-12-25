@@ -82,7 +82,7 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
    test, coque de l'interface (menu, mobile, états d'erreur), CI et preview Vercel.
 2. **Plongeurs et programmes** (fait le 2026-12-24). Fiche de plongeur avec stockage et CPU calculés, catalogue, fiche de
    programme, versions, diffusion, import des 59 programmes, rattachement par un administrateur.
-3. **Préparation.** Plongées, équipe et postes, chargement embarqué et stocké, équipes types.
+3. **Préparation** (fait le 2026-12-24). Plongées, équipe et postes, chargement embarqué et stocké, équipes types.
 4. **Direct.** Timer, activations, PV, échanges, journal, vues par poste, perte de connexion.
 5. **Après la plongée.** Clôture, compte rendu, journal relisible, partage par lien.
 6. **Production.** Base sur `forge-pg`, Coolify, `deepdive.isilinbn.fr`, client dc-auth de prod, thème
@@ -96,3 +96,14 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 - **Avant l'étape 6** : accord des auteurs pour verser leurs programmes au catalogue libre.
 - **Étape 6** : base, secrets et application Coolify, DNS, client `deepdive`, PR sur dc-auth pour le
   thème.
+
+## Règles fixées à l'étape 3
+
+- Seul le créateur supprime une plongée. S'il quitte l'équipe, il continue de l'organiser.
+- L'opérateur ne voit et ne charge que les programmes ouverts à la fois au plongeur et à lui-même : sinon, ajouter un joueur suffirait à lister ses programmes personnels. Le plongeur charge donc lui-même ses programmes personnels.
+- Toute l'équipe voit le nom, le type et la classe des programmes chargés, même personnels.
+- Un programme repris par son auteur reste au chargement, signalé.
+- Le chargement d'un joueur qui devient opérateur est gardé de côté et revient avec un autre poste.
+- Charger une équipe type ajoute ses plongeurs et leur donne ses postes, sans retirer personne. Une plongée créée avec elle prend exactement cette équipe. Une équipe type n'est visible que de son propriétaire.
+- Un joueur sans fiche peut plonger : son stockage est dit inconnu.
+- La date et le briefing refusent d'écraser une correction faite entre-temps ; postes et chargements s'enregistrent un geste à la fois.

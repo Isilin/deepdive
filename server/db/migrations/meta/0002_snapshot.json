@@ -1,0 +1,1530 @@
+{
+  "id": "0bae551f-4b2f-4a3d-a24e-f14acc3c5542",
+  "prevId": "6cd8d700-1517-4228-b41f-e0fe703d59f3",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.crew_preset": {
+      "name": "crew_preset",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "crew_preset_owner_id_idx": {
+          "name": "crew_preset_owner_id_idx",
+          "columns": [
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "crew_preset_owner_id_player_dreadcast_id_fk": {
+          "name": "crew_preset_owner_id_player_dreadcast_id_fk",
+          "tableFrom": "crew_preset",
+          "tableTo": "player",
+          "columnsFrom": [
+            "owner_id"
+          ],
+          "columnsTo": [
+            "dreadcast_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "Owners keep their crews": {
+          "name": "Owners keep their crews",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "authenticated"
+          ],
+          "using": "owner_id = (SELECT private.user_id())",
+          "withCheck": "owner_id = (SELECT private.user_id())"
+        }
+      },
+      "checkConstraints": {
+        "valid_crew_name": {
+          "name": "valid_crew_name",
+          "value": "(char_length(btrim(name)) >= 1) AND (char_length(name) <= 80)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.crew_preset_member": {
+      "name": "crew_preset_member",
+      "schema": "",
+      "columns": {
+        "crew_id": {
+          "name": "crew_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "roles": {
+          "name": "roles",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        }
+      },
+      "indexes": {
+        "crew_preset_member_player_id_idx": {
+          "name": "crew_preset_member_player_id_idx",
+          "columns": [
+            {
+              "expression": "player_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "crew_preset_member_crew_id_crew_preset_id_fk": {
+          "name": "crew_preset_member_crew_id_crew_preset_id_fk",
+          "tableFrom": "crew_preset_member",
+          "tableTo": "crew_preset",
+          "columnsFrom": [
+            "crew_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "crew_preset_member_player_id_player_dreadcast_id_fk": {
+          "name": "crew_preset_member_player_id_player_dreadcast_id_fk",
+          "tableFrom": "crew_preset_member",
+          "tableTo": "player",
+          "columnsFrom": [
+            "player_id"
+          ],
+          "columnsTo": [
+            "dreadcast_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "crew_preset_member_crew_id_player_id_pk": {
+          "name": "crew_preset_member_crew_id_player_id_pk",
+          "columns": [
+            "crew_id",
+            "player_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "Owners fill their crews": {
+          "name": "Owners fill their crews",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "authenticated"
+          ],
+          "using": "EXISTS (SELECT FROM public.crew_preset c WHERE c.id = crew_id AND c.owner_id = (SELECT private.user_id()))",
+          "withCheck": "EXISTS (SELECT FROM public.crew_preset c WHERE c.id = crew_id AND c.owner_id = (SELECT private.user_id()))"
+        }
+      },
+      "checkConstraints": {
+        "valid_crew_member_roles": {
+          "name": "valid_crew_member_roles",
+          "value": "(roles <@ ARRAY['chef'::text, 'operateur'::text, 'eclaireur'::text, 'offensif'::text, 'defensif'::text, 'soutien'::text, 'mobilite'::text]) AND (cardinality(roles) <= 2) AND (cardinality(roles) < 2 OR roles[1] <> roles[2])"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.dive": {
+      "name": "dive",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scheduled_at": {
+          "name": "scheduled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "objective": {
+          "name": "objective",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "briefing": {
+          "name": "briefing",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "dive_created_by_idx": {
+          "name": "dive_created_by_idx",
+          "columns": [
+            {
+              "expression": "created_by",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "dive_created_by_player_dreadcast_id_fk": {
+          "name": "dive_created_by_player_dreadcast_id_fk",
+          "tableFrom": "dive",
+          "tableTo": "player",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "dreadcast_id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "Members and creator read a dive": {
+          "name": "Members and creator read a dive",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "created_by = (SELECT private.user_id()) OR private.can_read_dive(id)"
+        },
+        "Players create dives": {
+          "name": "Players create dives",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "created_by = (SELECT private.user_id())"
+        },
+        "Managers change a dive": {
+          "name": "Managers change a dive",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "private.is_dive_manager(id)",
+          "withCheck": "private.is_dive_manager(id)"
+        },
+        "Creators delete their dives": {
+          "name": "Creators delete their dives",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "created_by = (SELECT private.user_id())"
+        }
+      },
+      "checkConstraints": {
+        "valid_dive_name": {
+          "name": "valid_dive_name",
+          "value": "(char_length(btrim(name)) >= 1) AND (char_length(name) <= 80)"
+        },
+        "valid_dive_texts": {
+          "name": "valid_dive_texts",
+          "value": "(char_length(objective) <= 200) AND (char_length(briefing) <= 4000)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.dive_member": {
+      "name": "dive_member",
+      "schema": "",
+      "columns": {
+        "dive_id": {
+          "name": "dive_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "roles": {
+          "name": "roles",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "arrival": {
+          "name": "arrival",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "dive_member_arrival_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        }
+      },
+      "indexes": {
+        "dive_member_player_id_idx": {
+          "name": "dive_member_player_id_idx",
+          "columns": [
+            {
+              "expression": "player_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "dive_member_dive_id_dive_id_fk": {
+          "name": "dive_member_dive_id_dive_id_fk",
+          "tableFrom": "dive_member",
+          "tableTo": "dive",
+          "columnsFrom": [
+            "dive_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "dive_member_player_id_player_dreadcast_id_fk": {
+          "name": "dive_member_player_id_player_dreadcast_id_fk",
+          "tableFrom": "dive_member",
+          "tableTo": "player",
+          "columnsFrom": [
+            "player_id"
+          ],
+          "columnsTo": [
+            "dreadcast_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "dive_member_dive_id_player_id_pk": {
+          "name": "dive_member_dive_id_player_id_pk",
+          "columns": [
+            "dive_id",
+            "player_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "Members and creator read the team": {
+          "name": "Members and creator read the team",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "private.can_read_dive(dive_id)"
+        },
+        "Managers add members": {
+          "name": "Managers add members",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "private.is_dive_manager(dive_id)"
+        },
+        "Managers give places": {
+          "name": "Managers give places",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "private.is_dive_manager(dive_id)",
+          "withCheck": "private.is_dive_manager(dive_id)"
+        },
+        "Managers remove members, who may also leave": {
+          "name": "Managers remove members, who may also leave",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "player_id = (SELECT private.user_id()) OR private.is_dive_manager(dive_id)"
+        }
+      },
+      "checkConstraints": {
+        "valid_dive_member_roles": {
+          "name": "valid_dive_member_roles",
+          "value": "(roles <@ ARRAY['chef'::text, 'operateur'::text, 'eclaireur'::text, 'offensif'::text, 'defensif'::text, 'soutien'::text, 'mobilite'::text]) AND (cardinality(roles) <= 2) AND (cardinality(roles) < 2 OR roles[1] <> roles[2])"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.dive_program": {
+      "name": "dive_program",
+      "schema": "",
+      "columns": {
+        "dive_id": {
+          "name": "dive_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "program_id": {
+          "name": "program_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "location": {
+          "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "dive_program_program_id_idx": {
+          "name": "dive_program_program_id_idx",
+          "columns": [
+            {
+              "expression": "program_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "dive_program_program_id_program_id_fk": {
+          "name": "dive_program_program_id_program_id_fk",
+          "tableFrom": "dive_program",
+          "tableTo": "program",
+          "columnsFrom": [
+            "program_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "dive_program_member_fk": {
+          "name": "dive_program_member_fk",
+          "tableFrom": "dive_program",
+          "tableTo": "dive_member",
+          "columnsFrom": [
+            "dive_id",
+            "player_id"
+          ],
+          "columnsTo": [
+            "dive_id",
+            "player_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "dive_program_dive_id_player_id_program_id_pk": {
+          "name": "dive_program_dive_id_player_id_program_id_pk",
+          "columns": [
+            "dive_id",
+            "player_id",
+            "program_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "Members and creator read the loadouts": {
+          "name": "Members and creator read the loadouts",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "private.can_read_dive(dive_id)"
+        },
+        "Divers and operator load programs": {
+          "name": "Divers and operator load programs",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "(player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)) AND private.can_use_program(program_id, player_id) AND private.can_read_program(program_id)"
+        },
+        "Divers and operator move programs": {
+          "name": "Divers and operator move programs",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)",
+          "withCheck": "player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)"
+        },
+        "Divers and operator unload programs": {
+          "name": "Divers and operator unload programs",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)"
+        }
+      },
+      "checkConstraints": {
+        "valid_dive_program_location": {
+          "name": "valid_dive_program_location",
+          "value": "location = ANY (ARRAY['embarque'::text, 'stocke'::text])"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.diver": {
+      "name": "diver",
+      "schema": "",
+      "columns": {
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "persona": {
+          "name": "persona",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "avatar_url": {
+          "name": "avatar_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "specialties": {
+          "name": "specialties",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "natural_uba": {
+          "name": "natural_uba",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "equipment_uba": {
+          "name": "equipment_uba",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "diver_player_id_player_dreadcast_id_fk": {
+          "name": "diver_player_id_player_dreadcast_id_fk",
+          "tableFrom": "diver",
+          "tableTo": "player",
+          "columnsFrom": [
+            "player_id"
+          ],
+          "columnsTo": [
+            "dreadcast_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "Signed-in players read divers": {
+          "name": "Signed-in players read divers",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "true"
+        },
+        "Players create their own sheet": {
+          "name": "Players create their own sheet",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "player_id = (SELECT private.user_id())"
+        },
+        "Players change their own sheet": {
+          "name": "Players change their own sheet",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "player_id = (SELECT private.user_id())",
+          "withCheck": "player_id = (SELECT private.user_id())"
+        }
+      },
+      "checkConstraints": {
+        "valid_diver_persona": {
+          "name": "valid_diver_persona",
+          "value": "(char_length(btrim(persona)) >= 1) AND (char_length(persona) <= 60)"
+        },
+        "valid_diver_avatar_url": {
+          "name": "valid_diver_avatar_url",
+          "value": "avatar_url ~ '^https://'::text"
+        },
+        "valid_diver_specialties": {
+          "name": "valid_diver_specialties",
+          "value": "specialties <@ ARRAY['chef'::text, 'operateur'::text, 'eclaireur'::text, 'offensif'::text, 'defensif'::text, 'soutien'::text, 'mobilite'::text]"
+        },
+        "valid_diver_uba": {
+          "name": "valid_diver_uba",
+          "value": "(natural_uba BETWEEN 0 AND 2000) AND (equipment_uba BETWEEN 0 AND 2000)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.player": {
+      "name": "player",
+      "schema": "",
+      "columns": {
+        "dreadcast_id": {
+          "name": "dreadcast_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'user'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "last_seen_at": {
+          "name": "last_seen_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "Signed-in players read players": {
+          "name": "Signed-in players read players",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "true"
+        }
+      },
+      "checkConstraints": {
+        "valid_player_dreadcast_id": {
+          "name": "valid_player_dreadcast_id",
+          "value": "dreadcast_id ~ '^[0-9]{5}$'::text"
+        },
+        "valid_player_name": {
+          "name": "valid_player_name",
+          "value": "(char_length(btrim(name)) >= 1) AND (char_length(name) <= 80)"
+        },
+        "valid_player_role": {
+          "name": "valid_player_role",
+          "value": "role = ANY (ARRAY['admin'::text, 'user'::text])"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.program": {
+      "name": "program",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "visibility": {
+          "name": "visibility",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'perso'"
+        },
+        "image_url": {
+          "name": "image_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source_url": {
+          "name": "source_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "import_key": {
+          "name": "import_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "program_created_by_player_dreadcast_id_fk": {
+          "name": "program_created_by_player_dreadcast_id_fk",
+          "tableFrom": "program",
+          "tableTo": "player",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "columnsTo": [
+            "dreadcast_id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "program_import_key_unique": {
+          "name": "program_import_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "import_key"
+          ]
+        }
+      },
+      "policies": {
+        "Players read the programs they can use": {
+          "name": "Players read the programs they can use",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "visibility = 'libre' OR (SELECT private.can_read_program(id))"
+        },
+        "Players create programs": {
+          "name": "Players create programs",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "created_by = (SELECT private.user_id()) AND import_key IS NULL"
+        },
+        "Authors change their programs, admins the shared ones": {
+          "name": "Authors change their programs, admins the shared ones",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "(SELECT private.is_program_author(id)) OR (visibility = 'libre' AND (SELECT private.is_admin()))",
+          "withCheck": "(SELECT private.is_program_author(id)) OR (visibility = 'libre' AND (SELECT private.is_admin()))"
+        },
+        "Authors delete their programs, admins the shared ones": {
+          "name": "Authors delete their programs, admins the shared ones",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "(SELECT private.is_program_author(id)) OR (visibility = 'libre' AND (SELECT private.is_admin()))"
+        }
+      },
+      "checkConstraints": {
+        "valid_program_name": {
+          "name": "valid_program_name",
+          "value": "(char_length(btrim(name)) >= 1) AND (char_length(name) <= 80)"
+        },
+        "valid_program_type": {
+          "name": "valid_program_type",
+          "value": "type = ANY (ARRAY['Analyseur'::text, 'Blaster'::text, 'Booster'::text, 'Brouilleur'::text, 'Cloak'::text, 'Conditionner'::text, 'Crippler'::text, 'Curatif'::text, 'Databomb'::text, 'Décrypteur'::text, 'Killer'::text, 'Leurre'::text, 'Mirror'::text, 'Modulaire'::text, 'Pavlov'::text, 'Purge'::text, 'Ripper'::text, 'Shield'::text, 'Sonde'::text, 'Utilitaire'::text])"
+        },
+        "valid_program_visibility": {
+          "name": "valid_program_visibility",
+          "value": "visibility = ANY (ARRAY['perso'::text, 'libre'::text])"
+        },
+        "valid_program_image_url": {
+          "name": "valid_program_image_url",
+          "value": "image_url ~ '^https://'::text"
+        },
+        "valid_program_source_url": {
+          "name": "valid_program_source_url",
+          "value": "source_url ~ '^https://'::text"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.program_author": {
+      "name": "program_author",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "program_id": {
+          "name": "program_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "program_author_player_id_idx": {
+          "name": "program_author_player_id_idx",
+          "columns": [
+            {
+              "expression": "player_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "program_author_program_id_program_id_fk": {
+          "name": "program_author_program_id_program_id_fk",
+          "tableFrom": "program_author",
+          "tableTo": "program",
+          "columnsFrom": [
+            "program_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "program_author_player_id_player_dreadcast_id_fk": {
+          "name": "program_author_player_id_player_dreadcast_id_fk",
+          "tableFrom": "program_author",
+          "tableTo": "player",
+          "columnsFrom": [
+            "player_id"
+          ],
+          "columnsTo": [
+            "dreadcast_id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "program_author_player_key": {
+          "name": "program_author_player_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "program_id",
+            "player_id"
+          ]
+        }
+      },
+      "policies": {
+        "Players read the authors of the programs they can use": {
+          "name": "Players read the authors of the programs they can use",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "private.can_read_program(program_id)"
+        },
+        "Editors add authors": {
+          "name": "Editors add authors",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "private.can_edit_program(program_id) OR (private.is_own_new_program(program_id) AND player_id = private.user_id())"
+        },
+        "Editors change authors": {
+          "name": "Editors change authors",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "private.can_edit_program(program_id)",
+          "withCheck": "private.can_edit_program(program_id)"
+        },
+        "Editors remove authors": {
+          "name": "Editors remove authors",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "private.can_edit_program(program_id)"
+        }
+      },
+      "checkConstraints": {
+        "valid_author_name": {
+          "name": "valid_author_name",
+          "value": "(char_length(btrim(name)) >= 1) AND (char_length(name) <= 80)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.program_grant": {
+      "name": "program_grant",
+      "schema": "",
+      "columns": {
+        "program_id": {
+          "name": "program_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "program_grant_player_id_idx": {
+          "name": "program_grant_player_id_idx",
+          "columns": [
+            {
+              "expression": "player_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "program_grant_program_id_program_id_fk": {
+          "name": "program_grant_program_id_program_id_fk",
+          "tableFrom": "program_grant",
+          "tableTo": "program",
+          "columnsFrom": [
+            "program_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "program_grant_player_id_player_dreadcast_id_fk": {
+          "name": "program_grant_player_id_player_dreadcast_id_fk",
+          "tableFrom": "program_grant",
+          "tableTo": "player",
+          "columnsFrom": [
+            "player_id"
+          ],
+          "columnsTo": [
+            "dreadcast_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "program_grant_program_id_player_id_pk": {
+          "name": "program_grant_program_id_player_id_pk",
+          "columns": [
+            "program_id",
+            "player_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "Authors and receivers read grants": {
+          "name": "Authors and receivers read grants",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "player_id = (SELECT private.user_id()) OR private.is_program_author(program_id)"
+        },
+        "Authors give their programs": {
+          "name": "Authors give their programs",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "private.is_program_author(program_id)"
+        },
+        "Authors take their programs back": {
+          "name": "Authors take their programs back",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "private.is_program_author(program_id)"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.program_version": {
+      "name": "program_version",
+      "schema": "",
+      "columns": {
+        "program_id": {
+          "name": "program_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "number": {
+          "name": "number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "changes": {
+          "name": "changes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "class": {
+          "name": "class",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "class_min": {
+          "name": "class_min",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "class_max": {
+          "name": "class_max",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "variable_cpu": {
+          "name": "variable_cpu",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "effect": {
+          "name": "effect",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "usage": {
+          "name": "usage",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "validated": {
+          "name": "validated",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "program_version_program_id_program_id_fk": {
+          "name": "program_version_program_id_program_id_fk",
+          "tableFrom": "program_version",
+          "tableTo": "program",
+          "columnsFrom": [
+            "program_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "program_version_program_id_number_pk": {
+          "name": "program_version_program_id_number_pk",
+          "columns": [
+            "program_id",
+            "number"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "Players read the versions of the programs they can use": {
+          "name": "Players read the versions of the programs they can use",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "private.can_read_program(program_id)"
+        },
+        "Editors publish versions": {
+          "name": "Editors publish versions",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "private.can_edit_program(program_id) OR private.is_own_new_program(program_id)"
+        },
+        "Editors correct versions": {
+          "name": "Editors correct versions",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "private.can_edit_program(program_id)",
+          "withCheck": "private.can_edit_program(program_id)"
+        }
+      },
+      "checkConstraints": {
+        "valid_version_number": {
+          "name": "valid_version_number",
+          "value": "number >= 1"
+        },
+        "valid_version_label": {
+          "name": "valid_version_label",
+          "value": "(char_length(btrim(label)) >= 1) AND (char_length(label) <= 20)"
+        },
+        "valid_version_class": {
+          "name": "valid_version_class",
+          "value": "(class BETWEEN 1 AND 10) AND ((class_min IS NULL) = (class_max IS NULL)) AND (class_min IS NULL OR (class_min >= 1 AND class_min < class_max AND class_max <= 10))"
+        },
+        "valid_version_scope": {
+          "name": "valid_version_scope",
+          "value": "scope = ANY (ARRAY['soi'::text, 'cible'::text, 'groupe'::text, 'zone'::text])"
+        },
+        "valid_version_texts": {
+          "name": "valid_version_texts",
+          "value": "(char_length(changes) <= 4000) AND (char_length(description) <= 4000) AND (char_length(effect) <= 4000) AND (char_length(usage) <= 4000)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "private.session": {
+      "name": "session",
+      "schema": "private",
+      "columns": {
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject": {
+          "name": "subject",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id_token": {
+          "name": "id_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_seen_at": {
+          "name": "last_seen_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "session_subject_idx": {
+          "name": "session_subject_idx",
+          "columns": [
+            {
+              "expression": "subject",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "session_expires_at_idx": {
+          "name": "session_expires_at_idx",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "session_user_id_idx": {
+          "name": "session_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "session_user_id_player_dreadcast_id_fk": {
+          "name": "session_user_id_player_dreadcast_id_fk",
+          "tableFrom": "session",
+          "tableTo": "player",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "dreadcast_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {
+    "private": "private"
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

@@ -1,0 +1,41 @@
+.gauge {
+  min-width: 0;
+}
+
+.text {
+  margin: 0;
+  color: var(--text-secondary);
+
+  & b {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+}
+
+.over {
+  margin-left: var(--space-2);
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.cells {
+  display: flex;
+  gap: 3px;
+  margin-top: 6px;
+
+  & span {
+    flex: 0 1 24px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--border-strong);
+    transition: background-color 120ms ease;
+  }
+
+  & [data-state='used'] {
+    background: var(--accent);
+  }
+
+  & [data-state='over'] {
+    background: var(--warning);
+  }
+}

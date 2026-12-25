@@ -10,25 +10,52 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as EquipesRouteImport } from './routes/equipes'
+import { Route as EquipesIndexRouteImport } from './routes/equipes/index'
+import { Route as EquipesIdRouteImport } from './routes/equipes/$id'
+import { Route as EquipesNouvelleRouteImport } from './routes/equipes/nouvelle'
+import { Route as PlongeesIndexRouteImport } from './routes/plongees/index'
+import { Route as PlongeesNouvelleRouteImport } from './routes/plongees/nouvelle'
 import { Route as PlongeursIndexRouteImport } from './routes/plongeurs/index'
 import { Route as PlongeursDreadcastIdRouteImport } from './routes/plongeurs/$dreadcastId'
 import { Route as PlongeursMaFicheRouteImport } from './routes/plongeurs/ma-fiche'
 import { Route as ProgrammesIndexRouteImport } from './routes/programmes/index'
 import { Route as ProgrammesAuteursRouteImport } from './routes/programmes/auteurs'
 import { Route as ProgrammesNouveauRouteImport } from './routes/programmes/nouveau'
+import { Route as PlongeesIdIndexRouteImport } from './routes/plongees/$id/index'
+import { Route as PlongeesIdModifierRouteImport } from './routes/plongees/$id/modifier'
 import { Route as ProgrammesIdIndexRouteImport } from './routes/programmes/$id/index'
 import { Route as ProgrammesIdModifierRouteImport } from './routes/programmes/$id/modifier'
 import { Route as ProgrammesIdVersionRouteImport } from './routes/programmes/$id/version'
+import { Route as PlongeesIdChargementDreadcastIdRouteImport } from './routes/plongees/$id/chargement.$dreadcastId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EquipesRoute = EquipesRouteImport.update({
-  id: '/equipes',
-  path: '/equipes',
+const EquipesIndexRoute = EquipesIndexRouteImport.update({
+  id: '/equipes/',
+  path: '/equipes/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EquipesIdRoute = EquipesIdRouteImport.update({
+  id: '/equipes/$id',
+  path: '/equipes/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EquipesNouvelleRoute = EquipesNouvelleRouteImport.update({
+  id: '/equipes/nouvelle',
+  path: '/equipes/nouvelle',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlongeesIndexRoute = PlongeesIndexRouteImport.update({
+  id: '/plongees/',
+  path: '/plongees/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlongeesNouvelleRoute = PlongeesNouvelleRouteImport.update({
+  id: '/plongees/nouvelle',
+  path: '/plongees/nouvelle',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlongeursIndexRoute = PlongeursIndexRouteImport.update({
@@ -61,6 +88,16 @@ const ProgrammesNouveauRoute = ProgrammesNouveauRouteImport.update({
   path: '/programmes/nouveau',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlongeesIdIndexRoute = PlongeesIdIndexRouteImport.update({
+  id: '/plongees/$id/',
+  path: '/plongees/$id/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlongeesIdModifierRoute = PlongeesIdModifierRouteImport.update({
+  id: '/plongees/$id/modifier',
+  path: '/plongees/$id/modifier',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProgrammesIdIndexRoute = ProgrammesIdIndexRouteImport.update({
   id: '/programmes/$id/',
   path: '/programmes/$id/',
@@ -76,101 +113,156 @@ const ProgrammesIdVersionRoute = ProgrammesIdVersionRouteImport.update({
   path: '/programmes/$id/version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlongeesIdChargementDreadcastIdRoute =
+  PlongeesIdChargementDreadcastIdRouteImport.update({
+    id: '/plongees/$id/chargement/$dreadcastId',
+    path: '/plongees/$id/chargement/$dreadcastId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/equipes': typeof EquipesRoute
+  '/equipes/$id': typeof EquipesIdRoute
+  '/equipes/nouvelle': typeof EquipesNouvelleRoute
+  '/plongees/nouvelle': typeof PlongeesNouvelleRoute
   '/plongeurs/$dreadcastId': typeof PlongeursDreadcastIdRoute
   '/plongeurs/ma-fiche': typeof PlongeursMaFicheRoute
   '/programmes/auteurs': typeof ProgrammesAuteursRoute
   '/programmes/nouveau': typeof ProgrammesNouveauRoute
+  '/equipes/': typeof EquipesIndexRoute
+  '/plongees/': typeof PlongeesIndexRoute
   '/plongeurs/': typeof PlongeursIndexRoute
   '/programmes/': typeof ProgrammesIndexRoute
+  '/plongees/$id/modifier': typeof PlongeesIdModifierRoute
   '/programmes/$id/modifier': typeof ProgrammesIdModifierRoute
   '/programmes/$id/version': typeof ProgrammesIdVersionRoute
+  '/plongees/$id/': typeof PlongeesIdIndexRoute
   '/programmes/$id/': typeof ProgrammesIdIndexRoute
+  '/plongees/$id/chargement/$dreadcastId': typeof PlongeesIdChargementDreadcastIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/equipes': typeof EquipesRoute
+  '/equipes/$id': typeof EquipesIdRoute
+  '/equipes/nouvelle': typeof EquipesNouvelleRoute
+  '/plongees/nouvelle': typeof PlongeesNouvelleRoute
   '/plongeurs/$dreadcastId': typeof PlongeursDreadcastIdRoute
   '/plongeurs/ma-fiche': typeof PlongeursMaFicheRoute
   '/programmes/auteurs': typeof ProgrammesAuteursRoute
   '/programmes/nouveau': typeof ProgrammesNouveauRoute
+  '/equipes': typeof EquipesIndexRoute
+  '/plongees': typeof PlongeesIndexRoute
   '/plongeurs': typeof PlongeursIndexRoute
   '/programmes': typeof ProgrammesIndexRoute
+  '/plongees/$id/modifier': typeof PlongeesIdModifierRoute
   '/programmes/$id/modifier': typeof ProgrammesIdModifierRoute
   '/programmes/$id/version': typeof ProgrammesIdVersionRoute
+  '/plongees/$id': typeof PlongeesIdIndexRoute
   '/programmes/$id': typeof ProgrammesIdIndexRoute
+  '/plongees/$id/chargement/$dreadcastId': typeof PlongeesIdChargementDreadcastIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/equipes': typeof EquipesRoute
+  '/equipes/$id': typeof EquipesIdRoute
+  '/equipes/nouvelle': typeof EquipesNouvelleRoute
+  '/plongees/nouvelle': typeof PlongeesNouvelleRoute
   '/plongeurs/$dreadcastId': typeof PlongeursDreadcastIdRoute
   '/plongeurs/ma-fiche': typeof PlongeursMaFicheRoute
   '/programmes/auteurs': typeof ProgrammesAuteursRoute
   '/programmes/nouveau': typeof ProgrammesNouveauRoute
+  '/equipes/': typeof EquipesIndexRoute
+  '/plongees/': typeof PlongeesIndexRoute
   '/plongeurs/': typeof PlongeursIndexRoute
   '/programmes/': typeof ProgrammesIndexRoute
+  '/plongees/$id/modifier': typeof PlongeesIdModifierRoute
   '/programmes/$id/modifier': typeof ProgrammesIdModifierRoute
   '/programmes/$id/version': typeof ProgrammesIdVersionRoute
+  '/plongees/$id/': typeof PlongeesIdIndexRoute
   '/programmes/$id/': typeof ProgrammesIdIndexRoute
+  '/plongees/$id/chargement/$dreadcastId': typeof PlongeesIdChargementDreadcastIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/equipes'
+    | '/equipes/$id'
+    | '/equipes/nouvelle'
+    | '/plongees/nouvelle'
     | '/plongeurs/$dreadcastId'
     | '/plongeurs/ma-fiche'
     | '/programmes/auteurs'
     | '/programmes/nouveau'
+    | '/equipes/'
+    | '/plongees/'
     | '/plongeurs/'
     | '/programmes/'
+    | '/plongees/$id/modifier'
     | '/programmes/$id/modifier'
     | '/programmes/$id/version'
+    | '/plongees/$id/'
     | '/programmes/$id/'
+    | '/plongees/$id/chargement/$dreadcastId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/equipes'
+    | '/equipes/$id'
+    | '/equipes/nouvelle'
+    | '/plongees/nouvelle'
     | '/plongeurs/$dreadcastId'
     | '/plongeurs/ma-fiche'
     | '/programmes/auteurs'
     | '/programmes/nouveau'
+    | '/equipes'
+    | '/plongees'
     | '/plongeurs'
     | '/programmes'
+    | '/plongees/$id/modifier'
     | '/programmes/$id/modifier'
     | '/programmes/$id/version'
+    | '/plongees/$id'
     | '/programmes/$id'
+    | '/plongees/$id/chargement/$dreadcastId'
   id:
     | '__root__'
     | '/'
-    | '/equipes'
+    | '/equipes/$id'
+    | '/equipes/nouvelle'
+    | '/plongees/nouvelle'
     | '/plongeurs/$dreadcastId'
     | '/plongeurs/ma-fiche'
     | '/programmes/auteurs'
     | '/programmes/nouveau'
+    | '/equipes/'
+    | '/plongees/'
     | '/plongeurs/'
     | '/programmes/'
+    | '/plongees/$id/modifier'
     | '/programmes/$id/modifier'
     | '/programmes/$id/version'
+    | '/plongees/$id/'
     | '/programmes/$id/'
+    | '/plongees/$id/chargement/$dreadcastId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  EquipesRoute: typeof EquipesRoute
+  EquipesIdRoute: typeof EquipesIdRoute
+  EquipesNouvelleRoute: typeof EquipesNouvelleRoute
+  PlongeesNouvelleRoute: typeof PlongeesNouvelleRoute
   PlongeursDreadcastIdRoute: typeof PlongeursDreadcastIdRoute
   PlongeursMaFicheRoute: typeof PlongeursMaFicheRoute
   ProgrammesAuteursRoute: typeof ProgrammesAuteursRoute
   ProgrammesNouveauRoute: typeof ProgrammesNouveauRoute
+  EquipesIndexRoute: typeof EquipesIndexRoute
+  PlongeesIndexRoute: typeof PlongeesIndexRoute
   PlongeursIndexRoute: typeof PlongeursIndexRoute
   ProgrammesIndexRoute: typeof ProgrammesIndexRoute
+  PlongeesIdModifierRoute: typeof PlongeesIdModifierRoute
   ProgrammesIdModifierRoute: typeof ProgrammesIdModifierRoute
   ProgrammesIdVersionRoute: typeof ProgrammesIdVersionRoute
+  PlongeesIdIndexRoute: typeof PlongeesIdIndexRoute
   ProgrammesIdIndexRoute: typeof ProgrammesIdIndexRoute
+  PlongeesIdChargementDreadcastIdRoute: typeof PlongeesIdChargementDreadcastIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -182,11 +274,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/equipes': {
-      id: '/equipes'
+    '/equipes/': {
+      id: '/equipes/'
       path: '/equipes'
-      fullPath: '/equipes'
-      preLoaderRoute: typeof EquipesRouteImport
+      fullPath: '/equipes/'
+      preLoaderRoute: typeof EquipesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/equipes/$id': {
+      id: '/equipes/$id'
+      path: '/equipes/$id'
+      fullPath: '/equipes/$id'
+      preLoaderRoute: typeof EquipesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/equipes/nouvelle': {
+      id: '/equipes/nouvelle'
+      path: '/equipes/nouvelle'
+      fullPath: '/equipes/nouvelle'
+      preLoaderRoute: typeof EquipesNouvelleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plongees/': {
+      id: '/plongees/'
+      path: '/plongees'
+      fullPath: '/plongees/'
+      preLoaderRoute: typeof PlongeesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plongees/nouvelle': {
+      id: '/plongees/nouvelle'
+      path: '/plongees/nouvelle'
+      fullPath: '/plongees/nouvelle'
+      preLoaderRoute: typeof PlongeesNouvelleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plongeurs/': {
@@ -231,6 +351,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProgrammesNouveauRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/plongees/$id/': {
+      id: '/plongees/$id/'
+      path: '/plongees/$id'
+      fullPath: '/plongees/$id/'
+      preLoaderRoute: typeof PlongeesIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plongees/$id/modifier': {
+      id: '/plongees/$id/modifier'
+      path: '/plongees/$id/modifier'
+      fullPath: '/plongees/$id/modifier'
+      preLoaderRoute: typeof PlongeesIdModifierRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/programmes/$id/': {
       id: '/programmes/$id/'
       path: '/programmes/$id'
@@ -252,21 +386,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProgrammesIdVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/plongees/$id/chargement/$dreadcastId': {
+      id: '/plongees/$id/chargement/$dreadcastId'
+      path: '/plongees/$id/chargement/$dreadcastId'
+      fullPath: '/plongees/$id/chargement/$dreadcastId'
+      preLoaderRoute: typeof PlongeesIdChargementDreadcastIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  EquipesRoute: EquipesRoute,
+  EquipesIdRoute: EquipesIdRoute,
+  EquipesNouvelleRoute: EquipesNouvelleRoute,
+  PlongeesNouvelleRoute: PlongeesNouvelleRoute,
   PlongeursDreadcastIdRoute: PlongeursDreadcastIdRoute,
   PlongeursMaFicheRoute: PlongeursMaFicheRoute,
   ProgrammesAuteursRoute: ProgrammesAuteursRoute,
   ProgrammesNouveauRoute: ProgrammesNouveauRoute,
+  EquipesIndexRoute: EquipesIndexRoute,
+  PlongeesIndexRoute: PlongeesIndexRoute,
   PlongeursIndexRoute: PlongeursIndexRoute,
   ProgrammesIndexRoute: ProgrammesIndexRoute,
+  PlongeesIdModifierRoute: PlongeesIdModifierRoute,
   ProgrammesIdModifierRoute: ProgrammesIdModifierRoute,
   ProgrammesIdVersionRoute: ProgrammesIdVersionRoute,
+  PlongeesIdIndexRoute: PlongeesIdIndexRoute,
   ProgrammesIdIndexRoute: ProgrammesIdIndexRoute,
+  PlongeesIdChargementDreadcastIdRoute: PlongeesIdChargementDreadcastIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

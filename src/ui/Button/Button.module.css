@@ -40,3 +40,26 @@
     border-color: var(--text-secondary);
   }
 }
+
+.text {
+  flex: none;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  color: var(--link);
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+
+  &:disabled {
+    color: var(--text-secondary);
+    cursor: progress;
+  }
+}
+
+@media (max-width: 760px) {
+  .text {
+    min-height: 44px;
+  }
+}

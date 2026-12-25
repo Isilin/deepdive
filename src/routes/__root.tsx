@@ -14,7 +14,13 @@ import {
 import Routes from '@/utils/routes';
 
 const NAV: ReadonlyArray<AppShellNavLink> = [
-  { to: Routes.dives, label: 'Plongées', icon: DiveIcon, exact: true },
+  {
+    to: Routes.dives,
+    label: 'Plongées',
+    icon: DiveIcon,
+    exact: true,
+    section: '/plongees/',
+  },
   { to: Routes.crews, label: 'Équipes types', icon: CrewIcon },
   { to: Routes.programs, label: 'Programmes', icon: ProgramIcon },
   { to: Routes.divers, label: 'Plongeurs', icon: DiverIcon },

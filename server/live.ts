@@ -3,6 +3,8 @@ import { pgSessionStore } from '@isilin/dc-auth-client/pg';
 import { checkDatabase } from './db/health.js';
 import { makeNodeDb } from './db/pool.js';
 import type { Deps } from './deps.js';
+import { makeCrewRepo } from './feature/crew/crew.repo.postgres.js';
+import { makeDiveRepo } from './feature/dive/dive.repo.postgres.js';
 import { makeDiverRepo } from './feature/diver/diver.repo.postgres.js';
 import { makePlayerRepo } from './feature/player/player.repo.postgres.js';
 import { makeProgramRepo } from './feature/program/program.repo.postgres.js';
@@ -25,6 +27,8 @@ export const makeLiveDeps = (
     ...(testAccountsEnabled(env) && { testAccounts: { sessions, players } }),
     diversOf: (user) => makeDiverRepo(db, user),
     programsOf: (user) => makeProgramRepo(db, user),
+    divesOf: (user) => makeDiveRepo(db, user),
+    crewsOf: (user) => makeCrewRepo(db, user),
     checkDatabase: () => checkDatabase(db),
   };
 };

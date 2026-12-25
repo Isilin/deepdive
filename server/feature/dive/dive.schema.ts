@@ -1,0 +1,135 @@
+import { z } from '@hono/zod-openapi';
+
+import { DreadcastId } from '../../platform/fields.js';
+import { DiveRoleSchema } from '../diver/diver.schema.js';
+import { PROGRAM_SCOPES, PROGRAM_TYPES } from '../program/program.rules.js';
+import {
+  BRIEFING_MAX,
+  DIVE_NAME_MAX,
+  MEMBER_ROLES_MAX,
+  OBJECTIVE_MAX,
+  PROGRAM_LOCATIONS,
+} from './dive.rules.js';
+
+const Location = z.enum(PROGRAM_LOCATIONS);
+
+/** Places of a member, the main one first. */
+export const MemberRoles = z
+  .array(DiveRoleSchema)
+  .max(MEMBER_ROLES_MAX)
+  .refine((roles) => new Set(roles).size === roles.length);
+
+/** A program a diver takes along, in its current version. */
+export const DiveProgram = z
+  .object({
+    id: z.string(),
+    location: Location,
+    name: z.string(),
+    type: z.enum(PROGRAM_TYPES),
+    versionLabel: z.string(),
+    class: z.number(),
+    classMin: z.number().nullable(),
+    classMax: z.number().nullable(),
+    variableCpu: z.boolean(),
+    scope: z.enum(PROGRAM_SCOPES).nullable(),
+    validated: z.boolean(),
+    /** false: its author took it back from this diver. */
+    usable: z.boolean(),
+    /** The caller may open its sheet. */
+    readable: z.boolean(),
+  })
+  .openapi('DiveProgram');
+export type DiveProgram = z.infer<typeof DiveProgram>;
+
+export const DiveMember = z
+  .object({
+    dreadcastId: z.string(),
+    name: z.string(),
+    roles: z.array(DiveRoleSchema),
+    /** null: the player has no sheet, their storage is unknown. */
+    diver: z
+      .object({
+        persona: z.string(),
+        avatarUrl: z.string().nullable(),
+        naturalUba: z.number(),
+        equipmentUba: z.number(),
+      })
+      .nullable(),
+    /** Empty for an operator. */
+    programs: z.array(DiveProgram),
+  })
+  .openapi('DiveMember');
+export type DiveMember = z.infer<typeof DiveMember>;
+
+export const DiveDetail = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    /** null: the date is still to be set. */
+    scheduledAt: z.string().nullable(),
+    objective: z.string(),
+    briefing: z.string(),
+    creator: z.object({ dreadcastId: z.string(), name: z.string() }).nullable(),
+    updatedAt: z.string(),
+    /** What the caller may do. */
+    access: z.object({
+      /** Team, places, briefing. */
+      manage: z.boolean(),
+      /** Every diver's programs, not only their own. */
+      loadAll: z.boolean(),
+      remove: z.boolean(),
+    }),
+    members: z.array(DiveMember),
+  })
+  .openapi('DiveDetail');
+export type DiveDetail = z.infer<typeof DiveDetail>;
+
+export const DiveSummary = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    scheduledAt: z.string().nullable(),
+    objective: z.string(),
+    members: z.array(
+      z.object({
+        dreadcastId: z.string(),
+        name: z.string(),
+        persona: z.string().nullable(),
+        roles: z.array(DiveRoleSchema),
+      }),
+    ),
+  })
+  .openapi('DiveSummary');
+export type DiveSummary = z.infer<typeof DiveSummary>;
+
+export const DivesResponse = z.object({ dives: z.array(DiveSummary) });
+export const DiveResponse = z.object({ dive: DiveDetail });
+
+const DivePayload = z.object({
+  name: z.string().trim().min(1).max(DIVE_NAME_MAX),
+  scheduledAt: z.iso.datetime({ offset: true }).nullable(),
+  objective: z.string().trim().max(OBJECTIVE_MAX),
+  briefing: z.string().trim().max(BRIEFING_MAX),
+});
+
+export const CreateDivePayload = DivePayload.extend({
+  /** Team to start from; null: the creator alone. */
+  crewId: z.uuid().nullable(),
+});
+export type CreateDivePayload = z.infer<typeof CreateDivePayload>;
+
+export const UpdateDivePayload = DivePayload.extend({
+  /** What the form was filled from: refused if it changed since. */
+  updatedAt: z.iso.datetime({ offset: true }),
+});
+export type UpdateDivePayload = z.infer<typeof UpdateDivePayload>;
+
+export const AddMemberPayload = z.object({ dreadcastId: DreadcastId });
+export const RolesPayload = z.object({ roles: MemberRoles });
+export const ApplyCrewPayload = z.object({ crewId: z.uuid() });
+export const LoadPayload = z.object({ location: Location });
+
+/** Programs both the diver can take and the caller can see. */
+export const UsableProgramsResponse = z.object({
+  programIds: z.array(z.string()),
+});

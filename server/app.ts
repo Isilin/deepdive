@@ -4,6 +4,8 @@ import { HTTPException } from 'hono/http-exception';
 import { registerDocs } from './api.docs.js';
 import type { Deps } from './deps.js';
 import { authRoutes } from './feature/auth/auth.routes.js';
+import { crewRoutes } from './feature/crew/crew.routes.js';
+import { diveRoutes } from './feature/dive/dive.routes.js';
 import { diverRoutes } from './feature/diver/diver.routes.js';
 import { programRoutes } from './feature/program/program.routes.js';
 import { isDbError } from './platform/db-error.js';
@@ -23,6 +25,8 @@ export const createApp = (deps: Deps) => {
     .route('/', authRoutes(auth))
     .route('/', diverRoutes(auth, deps.diversOf))
     .route('/', programRoutes(auth, deps.programsOf))
+    .route('/', diveRoutes(auth, deps.divesOf))
+    .route('/', crewRoutes(auth, deps.crewsOf))
     .route('/', healthRoutes(deps.checkDatabase));
 
   // The account switcher's routes go first: they take over the sign-out of

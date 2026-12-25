@@ -1,0 +1,234 @@
+import { createRoute, z } from '@hono/zod-openapi';
+
+import type { Auth, User } from '../../platform/auth.js';
+import { noStore } from '../../platform/cache.js';
+import { DreadcastId } from '../../platform/fields.js';
+import { errorResponses } from '../../platform/http-errors.js';
+import {
+  featureRouter,
+  jsonBody,
+  jsonContent,
+  middlewares,
+} from '../../platform/router.js';
+import type { DiveRepo } from './dive.repo.js';
+import {
+  AddMemberPayload,
+  ApplyCrewPayload,
+  CreateDivePayload,
+  DiveResponse,
+  DivesResponse,
+  LoadPayload,
+  RolesPayload,
+  UpdateDivePayload,
+  UsableProgramsResponse,
+} from './dive.schema.js';
+
+const DiveId = z.object({ id: z.uuid() });
+const MemberParams = DiveId.extend({ dreadcastId: DreadcastId });
+const ProgramParams = MemberParams.extend({ programId: z.uuid() });
+
+/** Dives and their preparation: team, places, loadouts. */
+export const diveRoutes = (
+  { requireUser }: Auth,
+  divesOf: (user: User) => DiveRepo,
+) => {
+  const guards = middlewares(noStore, requireUser);
+  const tags = ['dives'];
+  const done = { 204: { description: 'Done' } };
+  const theDive = {
+    200: jsonContent(DiveResponse, 'The dive as it now stands'),
+  };
+
+  const listRoute = createRoute({
+    method: 'get',
+    path: '/dives',
+    tags,
+    description: 'Dives the player created or is a member of.',
+    middleware: guards,
+    responses: {
+      200: jsonContent(DivesResponse, 'Dives'),
+      ...errorResponses(401, 500),
+    },
+  });
+  const createRoute_ = createRoute({
+    method: 'post',
+    path: '/dives',
+    tags,
+    description: 'Prepares a dive, with a saved team or the player alone.',
+    middleware: guards,
+    request: { body: jsonBody(CreateDivePayload) },
+    responses: {
+      201: jsonContent(DiveResponse, 'Created dive'),
+      ...errorResponses(400, 401, 404, 500),
+    },
+  });
+  const getRoute = createRoute({
+    method: 'get',
+    path: '/dives/{id}',
+    tags,
+    description: 'A dive with its team and what each member takes along.',
+    middleware: guards,
+    request: { params: DiveId },
+    responses: { ...theDive, ...errorResponses(400, 401, 404, 500) },
+  });
+  const updateRoute = createRoute({
+    method: 'put',
+    path: '/dives/{id}',
+    tags,
+    description: 'Changes the name, date, objective and briefing.',
+    middleware: guards,
+    request: { params: DiveId, body: jsonBody(UpdateDivePayload) },
+    responses: { ...theDive, ...errorResponses(400, 401, 403, 404, 409, 500) },
+  });
+  const removeRoute = createRoute({
+    method: 'delete',
+    path: '/dives/{id}',
+    tags,
+    description: 'Deletes a dive: its creator only.',
+    middleware: guards,
+    request: { params: DiveId },
+    responses: { ...done, ...errorResponses(400, 401, 403, 404, 500) },
+  });
+  const addMemberRoute = createRoute({
+    method: 'post',
+    path: '/dives/{id}/members',
+    tags,
+    description: 'Adds a player, in the places of their specialties.',
+    middleware: guards,
+    request: { params: DiveId, body: jsonBody(AddMemberPayload) },
+    responses: { ...theDive, ...errorResponses(400, 401, 403, 404, 422, 500) },
+  });
+  const rolesRoute = createRoute({
+    method: 'put',
+    path: '/dives/{id}/members/{dreadcastId}/roles',
+    tags,
+    description: 'Gives a member their places.',
+    middleware: guards,
+    request: { params: MemberParams, body: jsonBody(RolesPayload) },
+    responses: { ...theDive, ...errorResponses(400, 401, 403, 404, 500) },
+  });
+  const removeMemberRoute = createRoute({
+    method: 'delete',
+    path: '/dives/{id}/members/{dreadcastId}',
+    tags,
+    description: 'Removes a member, or leaves the dive.',
+    middleware: guards,
+    request: { params: MemberParams },
+    responses: { ...done, ...errorResponses(400, 401, 403, 404, 500) },
+  });
+  const crewRoute = createRoute({
+    method: 'post',
+    path: '/dives/{id}/crew',
+    tags,
+    description: 'Adds a saved team and gives its members their places.',
+    middleware: guards,
+    request: { params: DiveId, body: jsonBody(ApplyCrewPayload) },
+    responses: { ...theDive, ...errorResponses(400, 401, 403, 404, 500) },
+  });
+  const usableRoute = createRoute({
+    method: 'get',
+    path: '/dives/{id}/members/{dreadcastId}/programs',
+    tags,
+    description:
+      'Programs the member can take along, among those the player can see.',
+    middleware: guards,
+    request: { params: MemberParams },
+    responses: {
+      200: jsonContent(UsableProgramsResponse, 'Ids of the programs'),
+      ...errorResponses(400, 401, 403, 404, 422, 500),
+    },
+  });
+  const loadRoute = createRoute({
+    method: 'put',
+    path: '/dives/{id}/members/{dreadcastId}/programs/{programId}',
+    tags,
+    description: 'Takes a program along, in the implant or beside it.',
+    middleware: guards,
+    request: { params: ProgramParams, body: jsonBody(LoadPayload) },
+    responses: { ...theDive, ...errorResponses(400, 401, 403, 404, 422, 500) },
+  });
+  const unloadRoute = createRoute({
+    method: 'delete',
+    path: '/dives/{id}/members/{dreadcastId}/programs/{programId}',
+    tags,
+    description: 'Leaves a program behind.',
+    middleware: guards,
+    request: { params: ProgramParams },
+    responses: { ...theDive, ...errorResponses(400, 401, 403, 404, 422, 500) },
+  });
+
+  return featureRouter()
+    .openapi(listRoute, async (c) =>
+      c.json({ dives: await divesOf(c.var.user).list() }, 200),
+    )
+    .openapi(createRoute_, async (c) => {
+      const dive = await divesOf(c.var.user).create(c.req.valid('json'));
+      return c.json({ dive }, 201);
+    })
+    .openapi(getRoute, async (c) => {
+      const dive = await divesOf(c.var.user).get(c.req.valid('param').id);
+      return c.json({ dive }, 200);
+    })
+    .openapi(updateRoute, async (c) => {
+      const dive = await divesOf(c.var.user).update(
+        c.req.valid('param').id,
+        c.req.valid('json'),
+      );
+      return c.json({ dive }, 200);
+    })
+    .openapi(removeRoute, async (c) => {
+      await divesOf(c.var.user).remove(c.req.valid('param').id);
+      return c.body(null, 204);
+    })
+    .openapi(addMemberRoute, async (c) => {
+      const dive = await divesOf(c.var.user).addMember(
+        c.req.valid('param').id,
+        c.req.valid('json').dreadcastId,
+      );
+      return c.json({ dive }, 200);
+    })
+    .openapi(rolesRoute, async (c) => {
+      const { id, dreadcastId } = c.req.valid('param');
+      const dive = await divesOf(c.var.user).setRoles(
+        id,
+        dreadcastId,
+        c.req.valid('json').roles,
+      );
+      return c.json({ dive }, 200);
+    })
+    .openapi(removeMemberRoute, async (c) => {
+      const { id, dreadcastId } = c.req.valid('param');
+      await divesOf(c.var.user).removeMember(id, dreadcastId);
+      return c.body(null, 204);
+    })
+    .openapi(crewRoute, async (c) => {
+      const dive = await divesOf(c.var.user).applyCrew(
+        c.req.valid('param').id,
+        c.req.valid('json').crewId,
+      );
+      return c.json({ dive }, 200);
+    })
+    .openapi(usableRoute, async (c) => {
+      const { id, dreadcastId } = c.req.valid('param');
+      const programIds = await divesOf(c.var.user).usablePrograms(
+        id,
+        dreadcastId,
+      );
+      return c.json({ programIds }, 200);
+    })
+    .openapi(loadRoute, async (c) => {
+      const { id, dreadcastId, programId } = c.req.valid('param');
+      const dive = await divesOf(c.var.user).load(
+        id,
+        dreadcastId,
+        programId,
+        c.req.valid('json').location,
+      );
+      return c.json({ dive }, 200);
+    })
+    .openapi(unloadRoute, async (c) => {
+      const { id, dreadcastId, programId } = c.req.valid('param');
+      const dive = await divesOf(c.var.user).unload(id, dreadcastId, programId);
+      return c.json({ dive }, 200);
+    });
+};

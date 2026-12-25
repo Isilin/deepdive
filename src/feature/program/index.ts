@@ -7,6 +7,7 @@ export {
   programQuery,
   programsQuery,
   type ProgramDetail,
+  type ProgramSummary,
 } from './services/program.api';
 export { AuthorLinks } from './ui/AuthorLinks';
 export { ProgramCatalogue } from './ui/ProgramCatalogue';

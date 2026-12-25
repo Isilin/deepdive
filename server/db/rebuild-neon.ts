@@ -37,9 +37,11 @@ export const rebuildNeonDatabase = async (
     );
     log('database reset');
     log(`migrations applied: ${report.applied.length}`);
-    const { testAccounts, divers, importedPrograms } = report.devData;
+    const { testAccounts, divers, importedPrograms, loadedPrograms } =
+      report.devData;
     log(`test accounts: ${testAccounts}, divers: ${divers}`);
     log(`programs imported: ${importedPrograms}`);
+    log(`programs loaded in the test dive: ${loadedPrograms}`);
   } finally {
     await client.end();
   }

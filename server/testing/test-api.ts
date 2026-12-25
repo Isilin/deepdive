@@ -5,6 +5,8 @@ import { createApp } from '../app.js';
 import type { Db } from '../db/client.js';
 import { TEST_ACCOUNTS } from '../db/dev-data/test-accounts.js';
 import type { Deps } from '../deps.js';
+import { makeCrewRepo } from '../feature/crew/crew.repo.postgres.js';
+import { makeDiveRepo } from '../feature/dive/dive.repo.postgres.js';
 import { makeDiverRepo } from '../feature/diver/diver.repo.postgres.js';
 import { makeProgramRepo } from '../feature/program/program.repo.postgres.js';
 import type { User } from '../platform/auth.js';
@@ -76,7 +78,7 @@ const makeTestAuth = async () => {
 /** What a test replaces in the services. */
 export interface Fakes {
   checkDatabase?: () => Promise<void>;
-  /** Database of the divers and programs (db/testing/test-db.ts). */
+  /** Database behind the repositories (db/testing/test-db.ts). */
   db?: Db;
   /** Turns the account switcher's routes on, as on a preview. */
   testAccounts?: boolean;
@@ -96,6 +98,8 @@ const makeDeps = async (fakes: Fakes): Promise<Deps> => {
     ...(fakes.testAccounts && { testAccounts: { sessions, players } }),
     diversOf: (user) => makeDiverRepo(database(), user),
     programsOf: (user) => makeProgramRepo(database(), user),
+    divesOf: (user) => makeDiveRepo(database(), user),
+    crewsOf: (user) => makeCrewRepo(database(), user),
     checkDatabase: fakes.checkDatabase ?? (async () => undefined),
   };
 };

@@ -63,6 +63,9 @@ test('no page is wider than the screen', async ({ page, context, request }) => {
     '/plongeurs',
     '/plongeurs/00003',
     '/plongeurs/ma-fiche',
+    '/plongees/nouvelle',
+    '/equipes',
+    '/equipes/nouvelle',
   ]) {
     await page.goto(path);
     await expect(page.locator('main h2, main li').first()).toBeVisible();

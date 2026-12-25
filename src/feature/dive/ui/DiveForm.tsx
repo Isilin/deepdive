@@ -1,0 +1,201 @@
+import { useQuery } from '@tanstack/react-query';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { useRef, useState, type FormEvent } from 'react';
+
+import {
+  checkDiveDraft,
+  toDiveDraft,
+  type DiveDraft,
+  type DiveErrors,
+} from '../model/dive.draft';
+import { useSaveDive, type DiveDetail } from '../services/dive.api';
+import styles from './DiveForm.module.css';
+
+import { crewsQuery } from '@/feature/crew';
+import {
+  Button,
+  buttonClass,
+  Field,
+  FormActions,
+  LeaveGuard,
+  Panel,
+  SelectInput,
+  TextArea,
+  TextInput,
+} from '@/ui';
+import { focusFirstError } from '@/utils/form';
+import Routes from '@/utils/routes';
+
+interface DiveFormProps {
+  dive?: DiveDetail;
+  /** Team chosen before coming here. */
+  initialCrewId?: string;
+}
+
+/** Prepares a dive, or changes its date and briefing. */
+export const DiveForm = ({ dive, initialCrewId = '' }: DiveFormProps) => {
+  const navigate = useNavigate();
+  const save = useSaveDive();
+  const { data: crews = [] } = useQuery({ ...crewsQuery, enabled: !dive });
+  const [draft, setDraft] = useState(() => toDiveDraft(dive));
+  // Read once: the dive refreshes behind the form, which must be refused if
+  // someone else changed it meanwhile.
+  const [openedAt] = useState(dive?.updatedAt);
+  const [chosenCrewId, setChosenCrewId] = useState(initialCrewId);
+  const [errors, setErrors] = useState<DiveErrors>({});
+  const isDirty = useRef(false);
+  const dateInput = useRef<HTMLInputElement>(null);
+  const crewId = crews.some(({ id }) => id === chosenCrewId)
+    ? chosenCrewId
+    : '';
+
+  const change = (part: Partial<DiveDraft>) => {
+    isDirty.current = true;
+    setDraft((current) => ({ ...current, ...part }));
+    setErrors((current) => {
+      const next = { ...current };
+      for (const key of Object.keys(part)) {
+        delete next[key as keyof DiveDraft];
+      }
+      return next;
+    });
+  };
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    // A date typed halfway reads as an empty field.
+    const isHalfTyped = dateInput.current?.validity.badInput;
+    const result = checkDiveDraft(
+      isHalfTyped ? { ...draft, date: 'incomplete' } : draft,
+    );
+    if ('errors' in result) {
+      setErrors(result.errors);
+      focusFirstError(event.currentTarget);
+      return;
+    }
+    save.mutate(
+      dive && openedAt
+        ? { id: dive.id, payload: { ...result.payload, updatedAt: openedAt } }
+        : { payload: { ...result.payload, crewId: crewId || null } },
+      {
+        onSuccess: (saved) => {
+          isDirty.current = false;
+          void navigate({ to: Routes.dive, params: { id: saved.id } });
+        },
+      },
+    );
+  };
+
+  return (
+    <form className={styles.form} noValidate onSubmit={submit}>
+      <LeaveGuard isDirty={() => isDirty.current} />
+      <Panel title="Plongée">
+        <div className={styles.fields}>
+          <Field label="Nom" error={errors.name}>
+            {(control) => (
+              <TextInput
+                {...control}
+                value={draft.name}
+                onChange={(event) => change({ name: event.target.value })}
+              />
+            )}
+          </Field>
+          <Field
+            label="Date et heure"
+            optional
+            hint="À l’heure de votre appareil. Chacun la verra dans la sienne."
+            error={errors.date}
+          >
+            {(control) => (
+              <TextInput
+                {...control}
+                ref={dateInput}
+                className={styles.date}
+                type="datetime-local"
+                value={draft.date}
+                onChange={(event) => change({ date: event.target.value })}
+              />
+            )}
+          </Field>
+          <Field
+            label="Objectif"
+            optional
+            hint="En une phrase : ce que l’équipe doit ramener."
+            error={errors.objective}
+          >
+            {(control) => (
+              <TextInput
+                {...control}
+                value={draft.objective}
+                onChange={(event) => change({ objective: event.target.value })}
+              />
+            )}
+          </Field>
+          <Field
+            label="Briefing"
+            optional
+            hint="Accès, dangers connus, ordre de passage, repli. L’équipe seule le lit."
+            error={errors.briefing}
+          >
+            {(control) => (
+              <TextArea
+                {...control}
+                rows={8}
+                value={draft.briefing}
+                onChange={(event) => change({ briefing: event.target.value })}
+              />
+            )}
+          </Field>
+          {!dive && crews.length > 0 ? (
+            <Field
+              label="Équipe type"
+              optional
+              hint={
+                crewId
+                  ? 'Ses plongeurs et leurs postes. Vous pourrez ajuster ensuite.'
+                  : 'Sans elle, l’équipe commence avec vous seul.'
+              }
+            >
+              {(control) => (
+                <SelectInput
+                  {...control}
+                  value={crewId}
+                  onChange={(event) => setChosenCrewId(event.target.value)}
+                >
+                  <option value="">Aucune</option>
+                  {crews.map(({ id, name }) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ))}
+                </SelectInput>
+              )}
+            </Field>
+          ) : null}
+        </div>
+      </Panel>
+      <FormActions error={save.error?.message}>
+        <Button type="submit" variant="primary" disabled={save.isPending}>
+          {save.isPending
+            ? 'Enregistrement…'
+            : dive
+              ? 'Enregistrer la plongée'
+              : 'Créer la plongée'}
+        </Button>
+        {dive ? (
+          <Link
+            to={Routes.dive}
+            params={{ id: dive.id }}
+            className={buttonClass()}
+          >
+            Annuler
+          </Link>
+        ) : (
+          <Link to={Routes.dives} className={buttonClass()}>
+            Annuler
+          </Link>
+        )}
+      </FormActions>
+    </form>
+  );
+};

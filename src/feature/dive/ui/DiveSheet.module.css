@@ -1,0 +1,97 @@
+/*
+ * In the order of a phone: what the dive is, one's own card, then the tools of
+ * those who gather the team. On a wide screen the tools go under the briefing.
+ */
+.sheet {
+  display: grid;
+  grid-template-areas:
+    'info team'
+    'tools team';
+  grid-template-rows: auto 1fr;
+  grid-template-columns: 320px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+  max-width: 1200px;
+}
+
+.info {
+  grid-area: info;
+  min-width: 0;
+}
+
+.team {
+  grid-area: team;
+  min-width: 0;
+}
+
+.tools {
+  display: grid;
+  grid-area: tools;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.members {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.objective,
+.briefing,
+.muted {
+  margin: var(--space-4) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.objective {
+  font-weight: 600;
+}
+
+.briefing {
+  margin-top: var(--space-2);
+  white-space: pre-line;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.alerts {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--small-radius);
+  color: var(--warning);
+  background: var(--warning-surface);
+  list-style: none;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+}
+
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media (max-width: 1040px) {
+  .sheet {
+    grid-template-areas: 'info' 'team' 'tools';
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

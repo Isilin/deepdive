@@ -125,6 +125,10 @@ La profondeur vient des fonds et d'une bordure de 1px. Seul ce qui flotte (menu 
 - **Modal** : seulement pour ce qui mérite d'interrompre ; plein écran sur téléphone.
 - **Field, TextInput, TextArea, SelectInput, CheckField, ChoiceGroup** : libellé au-dessus, aide et erreur dessous ; « facultatif » se dit à côté du libellé. L'erreur s'affiche à l'envoi et le premier champ fautif prend le focus. Texte en 16px sur téléphone, sinon iOS agrandit la page.
 - **Panel, Columns, Facts** : une fiche se lit en deux colonnes, l'essentiel chiffré à gauche (320px) ; sous 1040px il passe en premier.
+- **Gauge** : une case par classe de programme, en violet, puis en ambre au-delà de la capacité ; le chiffre et « Dépassé de 1 » sont toujours écrits.
+- **RoleSelects** : le poste et le second poste d'un joueur, côte à côte ou l'un sous l'autre selon la place.
+- **TextButton** : une petite action dans une ligne (« Stocker », « Retirer »), un mot souligné plutôt qu'une boîte ; elle agit aussitôt.
+- **Fiche de plongée** : le briefing et ce qu'il faut vérifier, sa propre carte puis celles des autres, enfin les réglages de l'équipe. Sur ordinateur, ces réglages passent sous le briefing.
 - **Tag** : un mot sur l'état (« Non validé »), jamais une couleur seule.
 - **Listes** : une ligne par élément, toute la ligne est le lien ; les colonnes se replient quand la liste manque de place, pas seulement l'écran.
 - **ConfirmDialog** : avant ce que d'autres verront ou ce qui ne se rattrape pas ; il dit la conséquence. **LeaveGuard** retient un formulaire modifié.

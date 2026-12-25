@@ -1,0 +1,82 @@
+import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
+
+import { diverName, formatDiveDate, groupDives } from '../model/dive.format';
+import { divesQuery, type DiveSummary } from '../services/dive.api';
+import styles from './DiveList.module.css';
+
+import { useAuthUser } from '@/feature/auth';
+import { buttonClass, QueryState, StatePanel } from '@/ui';
+import Routes from '@/utils/routes';
+import { DIVE_ROLE_LABELS } from '@server/feature/diver/diver.rules';
+
+export const DiveList = () => {
+  const query = useQuery(divesQuery);
+  const [now] = useState(() => Date.now());
+
+  return (
+    <QueryState query={query} loading="Lecture des plongées…">
+      {(dives) =>
+        dives.length === 0 ? (
+          <StatePanel
+            title="Aucune plongée au journal"
+            actions={
+              <Link to={Routes.newDive} className={buttonClass('primary')}>
+                Préparer une plongée
+              </Link>
+            }
+          >
+            <p>
+              Fixez une date, réunissez l’équipe, répartissez les postes et les
+              programmes. Les plongées où l’on vous ajoute s’affichent ici
+              aussi.
+            </p>
+          </StatePanel>
+        ) : (
+          <div className={styles.groups}>
+            {groupDives(dives, now).map((group) => (
+              <section key={group.title}>
+                <h2>{group.title}</h2>
+                <ul className={styles.list}>
+                  {group.dives.map((dive) => (
+                    <DiveRow key={dive.id} dive={dive} />
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        )
+      }
+    </QueryState>
+  );
+};
+
+const DiveRow = ({ dive }: { dive: DiveSummary }) => {
+  const user = useAuthUser();
+  const own = dive.members.find(
+    ({ dreadcastId }) => dreadcastId === user?.dreadcastId,
+  );
+  return (
+    <li>
+      <Link to={Routes.dive} params={{ id: dive.id }} className={styles.row}>
+        <span className={styles.identity}>
+          <span className={styles.name}>{dive.name}</span>
+          <span className={styles.objective}>{dive.objective}</span>
+        </span>
+        <span className={styles.date}>
+          {dive.scheduledAt === null ? '' : formatDiveDate(dive.scheduledAt)}
+        </span>
+        <span className={styles.team}>
+          {dive.members.map(diverName).join(', ') || 'Équipe à réunir'}
+        </span>
+        <span className={styles.own}>
+          {own
+            ? own.roles.map((role) => DIVE_ROLE_LABELS[role]).join(', ') ||
+              'Sans poste'
+            : 'Hors de l’équipe'}
+        </span>
+      </Link>
+    </li>
+  );
+};

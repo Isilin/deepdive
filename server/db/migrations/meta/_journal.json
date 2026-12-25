@@ -15,6 +15,13 @@
       "when": 1798136322892,
       "tag": "0001_divers_programs",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798138810219,
+      "tag": "0002_dives_crews",
+      "breakpoints": true
     }
   ]
 }
