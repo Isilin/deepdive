@@ -10,6 +10,12 @@
   background: var(--border-subtle);
   font-weight: 650;
 
+  &[data-size='md'] {
+    width: 48px;
+    height: 48px;
+    font-size: var(--type-title);
+  }
+
   &[data-size='lg'] {
     width: 96px;
     height: 96px;

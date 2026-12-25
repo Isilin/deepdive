@@ -97,7 +97,10 @@ export const diveRoutes = (
     description: 'Adds a player, in the places of their specialties.',
     middleware: guards,
     request: { params: DiveId, body: jsonBody(AddMemberPayload) },
-    responses: { ...theDive, ...errorResponses(400, 401, 403, 404, 422, 500) },
+    responses: {
+      ...theDive,
+      ...errorResponses(400, 401, 403, 404, 409, 422, 500),
+    },
   });
   const rolesRoute = createRoute({
     method: 'put',

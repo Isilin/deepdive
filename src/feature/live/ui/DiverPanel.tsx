@@ -4,10 +4,12 @@ import { useId } from 'react';
 import { formatRoles } from '../model/live.format';
 import { useLiveAction } from '../services/live.api';
 import styles from './DiverPanel.module.css';
+import { LoadoutDialog } from './LoadoutDialog';
 import { PvBadge, PvControl } from './Pv';
 
 import { formatClass } from '@/feature/program';
-import { Gauge, menuItemClass, MenuPopup, Switch } from '@/ui';
+import { Avatar, Gauge, menuItemClass, MenuPopup, Switch } from '@/ui';
+import { withDe } from '@/utils/text';
 import {
   cpuChoices,
   cpuUsed,
@@ -39,7 +41,7 @@ export const DiverPanel = ({
   large = false,
 }: DiverPanelProps) => {
   const { act, error } = useLiveAction(diveId);
-  const { dreadcastId, name, programs } = member;
+  const { dreadcastId, name, playerName, programs } = member;
   const loaded = programs.filter(({ location }) => location === 'embarque');
   const stored = programs.filter(({ location }) => location === 'stocke');
 
@@ -51,12 +53,18 @@ export const DiverPanel = ({
       aria-label={name}
     >
       <div className={styles.header}>
-        <div className={styles.identity}>
-          <h2>
-            {name}
-            {isOwn ? <span className={styles.you}> (vous)</span> : null}
-          </h2>
-          <p>{formatRoles(member)}</p>
+        <div className={styles.diver}>
+          <Avatar name={name} url={member.avatarUrl} size="md" />
+          <div className={styles.identity}>
+            <h2>
+              {name}
+              {playerName === name ? null : (
+                <span className={styles.player}> {playerName}</span>
+              )}
+              {isOwn ? <span className={styles.player}> (vous)</span> : null}
+            </h2>
+            <p>{formatRoles(member)}</p>
+          </div>
         </div>
         {canAct ? (
           <PvControl member={member} disabled={isLost} onAct={act} />
@@ -135,6 +143,15 @@ export const DiverPanel = ({
             ))}
           </ul>
         </div>
+      ) : null}
+      {canAct ? (
+        <LoadoutDialog
+          diveId={diveId}
+          member={member}
+          isOwn={isOwn}
+          isOperator={canSwap}
+          isLost={isLost}
+        />
       ) : null}
     </section>
   );
@@ -268,7 +285,7 @@ const SwapMenu = ({
             className={menuItemClass}
             onClick={() => onSwap(program.id)}
           >
-            À la place de {program.name}
+            À la place {withDe(program.name)}
             {program.activeCpu === null ? '' : ' (actif, sera coupé)'}
           </Menu.Item>
         ))}

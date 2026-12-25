@@ -5,8 +5,10 @@ export {
   DIVES_KEY,
   divesQuery,
   liveKey,
+  useChangeDive,
   useDeleteDive,
   useDiveStep,
+  useRemoveMember,
   type DiveDetail,
 } from './services/dive.api';
 export { DiveForm } from './ui/DiveForm';
@@ -15,3 +17,4 @@ export { DivePage } from './ui/DivePage';
 export { DiveSheet } from './ui/DiveSheet';
 export { LoadoutEditor } from './ui/LoadoutEditor';
 export { PlaceSelects } from './ui/PlaceSelects';
+export { ProgramPicker } from './ui/ProgramPicker';

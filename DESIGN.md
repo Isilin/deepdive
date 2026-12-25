@@ -135,7 +135,7 @@ La profondeur vient des fonds et d'une bordure de 1px. Seul ce qui flotte (menu 
 - **RoleSelects** : le poste et le second poste d'un joueur, côte à côte ou l'un sous l'autre selon la place.
 - **TextButton** : une petite action dans une ligne (« Stocker », « Retirer »), un mot souligné plutôt qu'une boîte ; elle agit aussitôt.
 - **Fiche de plongée** : le briefing et ce qu'il faut vérifier, sa propre carte puis celles des autres, enfin les réglages de l'équipe. Sur ordinateur, ces réglages passent sous le briefing.
-- **Écran de direct** : le timer (34px) et la connexion perdue restent en haut ; un panneau par plongeur, le journal à droite sur toute la hauteur. Un plongeur voit d'abord son panneau en grand, puis l'équipe en résumé ; une bascule donne l'autre vue. Sur téléphone, une barre garde le timer et les PV de chacun sous le menu.
+- **Écran de direct** : le timer (34px), l'heure et la connexion perdue restent en haut ; un panneau par plongeur, avec son portrait (48px), le journal à droite sur toute la hauteur. Un plongeur voit d'abord son panneau en grand, puis l'équipe en résumé ; une bascule donne l'autre vue. Sur téléphone, une barre garde le timer et les PV de chacun sous le menu.
 - **Plongée terminée** : le bilan à gauche (durée, équipe, PV à la clôture), le compte rendu puis le journal à droite, le partage sous le bilan. Sur téléphone, le partage passe avant le journal, qui peut être long. Le compte rendu s'écrit sur place, sans changer de page.
 - **Page partagée** : la même fiche sans menu ni compte, sous une ligne qui dit « en lecture seule ».
 - **PV** : « 2 / 3 PV », vert, ambre puis rouge ; à 0, la pastille est pleine.

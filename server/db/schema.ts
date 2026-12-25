@@ -545,9 +545,9 @@ export const dive_program = pgTable(
 );
 
 /**
- * A member during the dive, as they were when it started: a sheet corrected
- * since changes nothing here. Filled and emptied by private.start_dive and
- * private.reset_dive: the preparation stays as it was.
+ * A member during the dive, as they were when it started or when they joined
+ * it: a sheet corrected since changes nothing here. Filled and emptied by
+ * private.start_dive, private.join_live and private.reset_dive.
  */
 export const live_member = pgTable(
   'live_member',
@@ -587,8 +587,10 @@ export const live_member = pgTable(
 );
 
 /**
- * A program during the dive, in the version it had when it started. No link
- * to the program: its author may delete it, the dive keeps what it used.
+ * A program during the dive, in the version it had when it was loaded. No
+ * link to the program: its author may delete it, the dive keeps what it used.
+ * A swap stays here; private.load_live and private.unload_live correct the
+ * loadout, of the preparation too.
  */
 export const live_program = pgTable(
   'live_program',
@@ -664,7 +666,7 @@ export const dive_event = pgTable(
     program_name: text(),
     /** The program that left the implant in a swap. */
     other_program_name: text(),
-    /** PV left, or CPU taken. */
+    /** PV left, CPU taken, or minutes the clock gained. */
     value: smallint(),
     /** New places of the member. */
     roles: text().array(),
@@ -679,7 +681,7 @@ export const dive_event = pgTable(
     }),
     check(
       'valid_dive_event_kind',
-      sql`kind = ANY (ARRAY['debut'::text, 'blessure'::text, 'soin'::text, 'active'::text, 'coupe'::text, 'echange'::text, 'poste'::text, 'fin'::text, 'reprise'::text])`,
+      sql`kind = ANY (ARRAY['debut'::text, 'blessure'::text, 'soin'::text, 'active'::text, 'coupe'::text, 'echange'::text, 'poste'::text, 'fin'::text, 'reprise'::text, 'arrivee'::text, 'depart'::text, 'stocke'::text, 'retrait'::text, 'heure'::text])`,
     ),
   ],
 );

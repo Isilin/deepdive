@@ -166,6 +166,111 @@ test('a dive is lived by its operator and a diver', async ({
   await diver.page.context().close();
 });
 
+test('what was forgotten is corrected during the dive', async ({
+  page,
+  context,
+  request,
+  browser,
+}) => {
+  test.slow();
+  await signInAsNewPlayer(context, request);
+  const late = await joinAsAnother(browser, request);
+  const persona = `Orque ${late.player.dreadcastId}`;
+  await keepSheet(page, 'Tour', 'Opérateur');
+  await keepSheet(late.page, persona, 'Éclaireur');
+  await page.goto('/plongees/nouvelle');
+  await page.getByLabel('Nom', { exact: true }).fill('Oublis');
+  await page.getByRole('button', { name: 'Créer la plongée' }).click();
+  await page.getByRole('button', { name: 'Lancer la plongée' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Lancer' }).click();
+  await expect(page.getByRole('timer')).toBeVisible();
+  const diveUrl = page.url();
+
+  // Someone comes late, under both names.
+  await page.getByRole('button', { name: 'Organiser' }).click();
+  await page.getByRole('menuitem', { name: 'Équipe et postes' }).click();
+  await dialog.getByLabel('Ajouter un plongeur').fill(late.player.name);
+  await page.getByRole('option', { name: late.player.name }).click();
+  await expect(
+    dialog.getByRole('button', { name: `Retirer ${persona} de l’équipe` }),
+  ).toBeVisible();
+  await expectNoOverflow(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  const theirs = panel(page, persona);
+  await expect(theirs.getByText(late.player.name)).toBeVisible();
+
+  // They add to what is stored; the operator, to the implant too.
+  await late.page.goto(diveUrl);
+  const own = panel(late.page, persona);
+  await own.getByRole('button', { name: 'Corriger mon chargement' }).click();
+  const loadout = late.page.getByRole('dialog');
+  await expect(
+    loadout.getByRole('button', { name: /^Stocker/ }),
+  ).not.toHaveCount(0);
+  await expect(loadout.getByRole('button', { name: /^Embarquer/ })).toHaveCount(
+    0,
+  );
+  await load(late.page, 'Raven', 'Stocker');
+  await expectNoOverflow(late.page);
+  await late.page.keyboard.press('Escape');
+  await expect(own.getByText('Raven')).toBeVisible();
+  await theirs
+    .getByRole('button', { name: `Corriger le chargement d’${persona}` })
+    .click();
+  await load(page, 'Neon Edge', 'Embarquer');
+  await dialog.getByRole('button', { name: 'Retirer Raven' }).click();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(own.getByRole('switch', { name: /Neon Edge/ })).toBeVisible();
+  await expect(own.getByText('Raven')).toHaveCount(0);
+  await expect(
+    journal(page).getByText(`Tour retire Raven du chargement d’${persona}`),
+  ).toBeVisible();
+
+  // The clock was started late.
+  await page.getByRole('button', { name: 'Organiser' }).click();
+  await page
+    .getByRole('menuitem', { name: 'Corriger l’heure de début' })
+    .click();
+  const earlier = await page.evaluate(() => {
+    const date = new Date(Date.now() - 2 * 3_600_000);
+    return [date.getHours(), date.getMinutes()]
+      .map((part) => String(part).padStart(2, '0'))
+      .join(':');
+  });
+  await dialog.getByLabel('Début de la plongée').fill(earlier);
+  await expect(dialog.getByText(/^0?2:0\d:\d\d$/)).toBeVisible();
+  await expectNoOverflow(page);
+  await dialog.getByRole('button', { name: 'Corriger' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(late.page.getByRole('timer')).toHaveText(/^0?2:0\d:\d\d$/);
+
+  // And goes: the journal remembers.
+  await page.getByRole('button', { name: 'Organiser' }).click();
+  await page.getByRole('menuitem', { name: 'Équipe et postes' }).click();
+  await dialog
+    .getByRole('button', { name: `Retirer ${persona} de l’équipe` })
+    .click();
+  const removal = page.getByRole('dialog', {
+    name: `Retirer ${persona} de la plongée ?`,
+  });
+  await removal.getByRole('button', { name: 'Retirer', exact: true }).click();
+  await expect(removal).toHaveCount(0);
+  await expect(
+    dialog.getByRole('button', { name: `Retirer ${persona} de l’équipe` }),
+  ).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(theirs).toHaveCount(0);
+  await expect(
+    journal(page).getByText(`Tour retire ${persona} de l’équipe`),
+  ).toBeVisible();
+  await expect(late.page.getByRole('timer')).toHaveCount(0);
+  await late.page.context().close();
+});
+
 test('a lost connection keeps the state and stops the orders', async ({
   page,
   context,

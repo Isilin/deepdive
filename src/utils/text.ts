@@ -17,6 +17,10 @@ export const matchesSearch = (
     .every((word) => haystack.includes(word));
 };
 
+/** "de Kern", "d’Abysse". */
+export const withDe = (name: string): string =>
+  /^[aeiouœæ]/.test(normalizeText(name)) ? `d’${name}` : `de ${name}`;
+
 /** null when empty: optional addresses. */
 export const emptyToNull = (text: string): string | null => text.trim() || null;
 

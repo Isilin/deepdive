@@ -26,13 +26,20 @@ import {
   diveEnded,
   requireEnded,
   requireManager,
+  phaseFor,
   requirePreparation,
+  requireUsable,
   rolesOf,
   UNKNOWN_DIVE,
   UNKNOWN_MEMBER,
 } from './dive.access.js';
 import type { DiveRepo } from './dive.repo.js';
-import { byName, defaultRoles, isOperator } from './dive.rules.js';
+import {
+  byName,
+  defaultRoles,
+  isOperator,
+  type DivePhase,
+} from './dive.rules.js';
 import { DiveDetail, DiveProgram, DiveSummary } from './dive.schema.js';
 
 const decodeSummaries = decodeRows(z.array(DiveSummary));
@@ -40,6 +47,13 @@ const decodeDetail = decodeRows(DiveDetail);
 const decodeLoaded = decodeRows(
   z.array(DiveProgram.extend({ playerId: z.string() })),
 );
+
+/** The team no longer changes once the dive is closed. */
+const requireOpen = (phase: DivePhase) => {
+  if (phase === 'ended') {
+    throw diveEnded();
+  }
+};
 
 /** The diver themself, or the operator; 404 when they are not in the team. */
 const requireLoader = async (
@@ -54,7 +68,6 @@ const requireLoader = async (
       'Seuls le plongeur et l’opérateur choisissent ce chargement.',
     );
   }
-  await requirePreparation(tx, caller, id);
   const roles = await rolesOf(tx, id, dreadcastId);
   if (!roles) {
     throw notFound(UNKNOWN_MEMBER);
@@ -303,18 +316,19 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
 
   addMember: (id, dreadcastId) =>
     withUser(db, caller, async (tx) => {
-      await requireManager(tx, caller, id);
-      await requirePreparation(tx, caller, id);
+      requireOpen(await requireManager(tx, caller, id));
       await join(tx, id, dreadcastId);
+      // Nothing to do while the dive is being prepared.
+      await tx.execute(
+        sql`SELECT private.join_live(${id}::uuid, ${dreadcastId})`,
+      );
       return getDetail(tx, caller, id);
     }),
 
   setRoles: (id, dreadcastId, roles: ReadonlyArray<DiveRole>) =>
     withUser(db, caller, async (tx) => {
       const phase = await requireManager(tx, caller, id);
-      if (phase === 'ended') {
-        throw diveEnded();
-      }
+      requireOpen(phase);
       const updated = await tx
         .update(dive_member)
         .set({ roles: [...roles] })
@@ -338,12 +352,19 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
 
   removeMember: (id, dreadcastId) =>
     withUser(db, caller, async (tx) => {
-      if (dreadcastId === caller.dreadcastId) {
-        await accessOf(tx, caller, id);
-      } else {
-        await requireManager(tx, caller, id);
+      const isLeaving = dreadcastId === caller.dreadcastId;
+      requireOpen(
+        await (isLeaving ? phaseFor : requireManager)(tx, caller, id),
+      );
+      const { rows } = await tx.execute(
+        sql`SELECT private.lock_live(${id}::uuid) AS live`,
+      );
+      if (rows[0]?.live && (await rolesOf(tx, id, dreadcastId))) {
+        // Before they go: the journal takes their name of the dive.
+        await tx.execute(
+          sql`SELECT private.log_live(${id}::uuid, 'depart', ${dreadcastId})`,
+        );
       }
-      await requirePreparation(tx, caller, id);
       await tx
         .delete(dive_member)
         .where(
@@ -362,8 +383,10 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
       return getDetail(tx, caller, id);
     }),
 
+  // During the dive too: a forgotten program is still added.
   usablePrograms: (id, dreadcastId) =>
     withUser(db, caller, async (tx) => {
+      requireOpen(await phaseFor(tx, caller, id));
       await requireLoader(tx, caller, id, dreadcastId);
       const rows = await tx
         .select({ id: program.id })
@@ -374,6 +397,7 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
 
   load: (id, dreadcastId, programId, location) =>
     withUser(db, caller, async (tx) => {
+      await requirePreparation(tx, caller, id);
       await requireLoader(tx, caller, id, dreadcastId);
       const moved = await tx
         .update(dive_program)
@@ -381,20 +405,7 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
         .where(isLoaded(id, dreadcastId, programId))
         .returning({ id: dive_program.program_id });
       if (moved.length === 0) {
-        const target = firstOrNull(
-          await tx
-            .select({
-              usable: sql<boolean>`private.can_use_program(${program.id}, ${dreadcastId})`,
-            })
-            .from(program)
-            .where(eq(program.id, programId)),
-        );
-        if (!target) {
-          throw notFound('Programme introuvable.');
-        }
-        if (!target.usable) {
-          throw unprocessable('Ce plongeur n’a pas accès à ce programme.');
-        }
+        await requireUsable(tx, dreadcastId, programId);
         await tx
           .insert(dive_program)
           .values({
@@ -417,6 +428,7 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
 
   unload: (id, dreadcastId, programId) =>
     withUser(db, caller, async (tx) => {
+      await requirePreparation(tx, caller, id);
       await requireLoader(tx, caller, id, dreadcastId);
       await tx.delete(dive_program).where(isLoaded(id, dreadcastId, programId));
       return getDetail(tx, caller, id);

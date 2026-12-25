@@ -4,6 +4,7 @@ import { useAuthUser } from '@/feature/auth';
 import { DivePage, diverName, isOperator, LoadoutEditor } from '@/feature/dive';
 import { buttonClass, PageBody, PageHeader, StatePanel } from '@/ui';
 import Routes from '@/utils/routes';
+import { withDe } from '@/utils/text';
 
 const LoadoutPage = () => {
   const { id, dreadcastId } = Route.useParams();
@@ -36,7 +37,7 @@ const LoadoutPage = () => {
               title={
                 !member || isOwn
                   ? 'Programmes à emporter'
-                  : `Programmes de ${diverName(member)}`
+                  : `Programmes ${withDe(diverName(member))}`
               }
               subtitle={dive.name}
               actions={canLoad ? back : null}
@@ -48,7 +49,7 @@ const LoadoutPage = () => {
                 <StatePanel title="Rien à charger ici" actions={back}>
                   <p>
                     {dive.startedAt
-                      ? 'La plongée est lancée : les chargements ne changent plus. L’opérateur échange les programmes depuis l’écran de plongée.'
+                      ? 'La plongée est lancée : les chargements se corrigent depuis l’écran de plongée.'
                       : 'Seuls le plongeur et l’opérateur choisissent un chargement, et l’opérateur n’embarque rien pour lui-même.'}
                   </p>
                 </StatePanel>

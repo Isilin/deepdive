@@ -145,6 +145,15 @@ const send = async (
             param: { id, dreadcastId },
             json: { entering: order.entering, leaving: order.leaving },
           });
+        case 'load':
+          return api.programs[':programId'].$put({
+            param: { id, dreadcastId, programId: order.program.id },
+            json: { location: order.program.location },
+          });
+        case 'unload':
+          return api.programs[':programId'].$delete({
+            param: { id, dreadcastId, programId: order.programId },
+          });
       }
     },
     { ...WRITE, signal: AbortSignal.timeout(TIMEOUT) },
@@ -210,6 +219,31 @@ export const useStartDive = (id: string) => {
   });
 };
 
+/** The clock follows, for everyone. */
+export const useSetStart = (id: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (startedAt: string) => {
+      const { live } = await callApi(
+        (client) =>
+          client.api.dives[':id'].live.start.$put({
+            param: { id },
+            json: { startedAt },
+          }),
+        WRITE,
+      );
+      return live;
+    },
+    onSuccess: (live) => {
+      queryClient.setQueryData<FollowedDive | null>(liveKey(id), (known) =>
+        latest(known, live),
+      );
+      void queryClient.invalidateQueries({ queryKey: diveQuery(id).queryKey });
+      void queryClient.invalidateQueries({ queryKey: divesQuery.queryKey });
+    },
+  });
+};
+
 export const useResetDive = (id: string) => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -231,6 +265,8 @@ export const useResetDive = (id: string) => {
         diveQuery(id).queryKey,
         (dive) => dive && { ...dive, startedAt: null },
       );
+      // The loadouts may have been corrected during the dive.
+      void queryClient.invalidateQueries({ queryKey: diveQuery(id).queryKey });
       void queryClient.invalidateQueries({ queryKey: divesQuery.queryKey });
     },
   });

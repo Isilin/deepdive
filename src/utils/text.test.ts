@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { isHttpsUrl, matchesSearch } from './text';
+import { isHttpsUrl, matchesSearch, withDe } from './text';
+
+it.each([
+  ['Kern', 'de Kern'],
+  ['Abysse', 'd’Abysse'],
+  ['Éclair', 'd’Éclair'],
+])('says whose: %s', (name, expected) => {
+  expect(withDe(name)).toBe(expected);
+});
 
 describe('matchesSearch', () => {
   it('ignores accents, case and the order of the words', () => {

@@ -1,3 +1,4 @@
+import { withDe } from '@/utils/text';
 import { DIVE_ROLE_LABELS } from '@server/feature/diver/diver.rules';
 import type { LiveEvent, LiveMember } from '@server/feature/live/live.schema';
 import type { RecordEvent } from '@server/feature/record/record.schema';
@@ -10,6 +11,25 @@ export const formatElapsed = (milliseconds: number): string => {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor(seconds / 60) % 60;
   return `${hours > 0 ? `${hours}:` : ''}${twoDigits(minutes)}:${twoDigits(seconds % 60)}`;
+};
+
+const DAY_MS = 24 * 3_600_000;
+
+/**
+ * The last time it was this hour ("21:20"), in the player's own time zone:
+ * a dive started before midnight was started yesterday. null when it is not
+ * an hour.
+ */
+export const startFrom = (hour: string, now: number): number | null => {
+  const [hours, minutes] = hour.split(':').map(Number);
+  if (hour === '' || hours === undefined || minutes === undefined) {
+    return null;
+  }
+  const start = new Date(now).setHours(hours, minutes, 0, 0);
+  if (Number.isNaN(start)) {
+    return null;
+  }
+  return start > now ? start - DAY_MS : start;
 };
 
 export const formatRoles = ({ roles }: Pick<LiveMember, 'roles'>): string =>
@@ -61,11 +81,39 @@ export const journalLine = (
       };
     case 'poste':
       return {
-        text: `${actorName} change les postes de ${member}\u00A0: ${formatRoles({ roles: event.roles ?? [] })}`,
+        text: `${actorName} change les postes ${withDe(member)}\u00A0: ${formatRoles({ roles: event.roles ?? [] })}`,
       };
     case 'fin':
       return { text: `${actorName} clôture la plongée` };
     case 'reprise':
       return { text: `${actorName} rouvre la plongée` };
+    case 'arrivee':
+      return {
+        text: isOwn
+          ? `${member} rejoint la plongée`
+          : `${actorName} ajoute ${member} à l’équipe`,
+      };
+    case 'depart':
+      return {
+        text: isOwn
+          ? `${member} quitte la plongée`
+          : `${actorName} retire ${member} de l’équipe`,
+      };
+    case 'stocke':
+      return {
+        text: `${actorName} ajoute ${program} ${isOwn ? 'à ses stockés' : `aux stockés ${withDe(member)}`}`,
+      };
+    case 'retrait':
+      return {
+        text: `${actorName} retire ${program} ${isOwn ? 'de son chargement' : `du chargement ${withDe(member)}`}`,
+      };
+    case 'heure':
+      return {
+        text: `${actorName} corrige l’heure de début${
+          value
+            ? `\u00A0: ${Math.abs(value)} min plus ${value > 0 ? 'tôt' : 'tard'}`
+            : ''
+        }`,
+      };
   }
 };

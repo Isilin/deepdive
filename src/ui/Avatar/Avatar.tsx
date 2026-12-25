@@ -5,7 +5,7 @@ import styles from './Avatar.module.css';
 interface AvatarProps {
   name: string;
   url: string | null;
-  size?: 'sm' | 'lg';
+  size?: 'sm' | 'md' | 'lg';
 }
 
 /** Portrait of a diver, or the first letter of their name. Decorative. */
