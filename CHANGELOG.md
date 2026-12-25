@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/Isilin/deepdive/compare/v0.1.1...v0.2.0) (2026-12-25)
+
+
+### Features
+
+* **live:** correct a dive while it is under way ([#13](https://github.com/Isilin/deepdive/issues/13)) ([e4f9b89](https://github.com/Isilin/deepdive/commit/e4f9b89aee7690aea006d3e0868216f5cb71ed74))
+
 ## [0.1.1](https://github.com/Isilin/deepdive/compare/v0.1.0...v0.1.1) (2026-12-25)
 
 
