@@ -6,7 +6,7 @@ L'outil des équipes de netrunners de [Dreadcast](https://dreadcast.net) : prép
 - L'interface : [DESIGN.md](DESIGN.md)
 - Le plan et le modèle de données : [docs/brief-deepdive.md](docs/brief-deepdive.md)
 
-**État** : en ligne sur <https://deepdive.isilinbn.fr>. Fiches de plongeurs, programmes, préparation des plongées (équipe, postes, chargements), équipes types, suivi en direct, clôture, compte rendu et partage par lien fonctionnent. Le catalogue libre de production est vide au départ.
+**État** : en ligne sur <https://deepdive.isilinbn.fr>. Fiches de plongeurs, programmes, préparation des plongées (équipe, postes, chargements), équipes types, suivi en direct, clôture, compte rendu et partage par lien fonctionnent.
 
 ## Lancer en local
 
@@ -70,7 +70,7 @@ Chaque requête d'un joueur s'exécute sous un rôle limité (`withUser`, `withA
 | `DC_AUTH_SECRET`        | Chiffre le cookie de connexion, 32 caractères au moins |
 | `APP_ORIGIN`            | Production seulement : `https://deepdive.isilinbn.fr`  |
 
-Les comptes de test, leurs fiches, leur plongée d'essai et les 59 programmes importés n'existent que sur les previews et en local. L'import (`server/db/imported-programs/`) se relance sans doublon ; il ne tourne pas en production tant que les auteurs n'ont pas donné leur accord. La reconstruction de la base refuse tout autre hôte que Neon.
+Les comptes de test, leurs fiches et leur plongée d'essai n'existent que sur les previews et en local. Les 59 programmes importés (`server/db/imported-programs/`) y sont reversés à chaque reconstruction, sans doublon. En production, ils ont été versés une fois, le 2026-12-25 : ils s'y modifient dans l'app, et changer ce dossier n'y change rien. La reconstruction de la base refuse tout autre hôte que Neon.
 
 ### Mise en route de la preview
 
