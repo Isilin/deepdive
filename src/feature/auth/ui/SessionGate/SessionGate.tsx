@@ -48,7 +48,23 @@ const GatePage = ({
   );
 };
 
-const SignInPage = ({ expired }: { expired: boolean }) => {
+/** Set by the API when dc-auth refused the sign-in (platform/dc-auth.ts). */
+const hasSignInFailed = () =>
+  new URLSearchParams(window.location.search).get('connexion') === 'echec';
+
+const forgetSignInFailure = () => {
+  const url = new URL(window.location.href);
+  url.searchParams.delete('connexion');
+  window.history.replaceState(window.history.state, '', url);
+};
+
+const SignInPage = ({
+  expired,
+  failed,
+}: {
+  expired: boolean;
+  failed: boolean;
+}) => {
   const [isLeaving, setIsLeaving] = useState(false);
 
   // Back from dc-auth with the browser's button: the page comes out of the
@@ -61,7 +77,14 @@ const SignInPage = ({ expired }: { expired: boolean }) => {
 
   return (
     <GatePage
-      title={expired ? 'Session expirée' : 'Identifiez-vous'}
+      title={
+        failed
+          ? 'Connexion refusée'
+          : expired
+            ? 'Session expirée'
+            : 'Identifiez-vous'
+      }
+      role={failed ? 'alert' : undefined}
       action={
         <Button
           variant="primary"
@@ -75,7 +98,12 @@ const SignInPage = ({ expired }: { expired: boolean }) => {
         </Button>
       }
     >
-      {expired ? (
+      {failed ? (
+        <p>
+          dc-auth n’a pas confirmé votre identité : la demande a peut-être
+          expiré. Recommencez.
+        </p>
+      ) : expired ? (
         <p>Reconnectez-vous : vous reviendrez sur cette page.</p>
       ) : (
         <p>
@@ -126,6 +154,13 @@ const UnreachablePage = () => {
  */
 export const SessionGate = ({ children }: PropsWithChildren) => {
   const auth = useAuthState();
+  const [failed] = useState(hasSignInFailed);
+
+  useEffect(() => {
+    if (failed) {
+      forgetSignInFailure();
+    }
+  }, [failed]);
 
   useEffect(() => {
     watchSession();
@@ -136,7 +171,7 @@ export const SessionGate = ({ children }: PropsWithChildren) => {
     case 'signedIn':
       return children;
     case 'guest':
-      return <SignInPage expired={auth.expired} />;
+      return <SignInPage expired={auth.expired} failed={failed} />;
     case 'unreachable':
       return <UnreachablePage />;
     case 'loading':

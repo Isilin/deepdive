@@ -102,3 +102,15 @@ test('the test accounts switch in one click', async ({ page }) => {
     page.getByRole('heading', { ...heading, name: 'Identifiez-vous' }),
   ).toBeVisible();
 });
+
+test('a refused sign-in says so and lets try again', async ({ page }) => {
+  await page.goto('/?connexion=echec');
+  await expect(
+    page.getByRole('heading', { ...heading, name: 'Connexion refusée' }),
+  ).toBeVisible();
+  await expect(page).toHaveURL('/');
+  await page.getByRole('button', { name: 'Se connecter' }).click();
+  await expect(
+    page.getByRole('heading', { ...heading, name: 'Plongées' }),
+  ).toBeVisible();
+});

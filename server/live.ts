@@ -3,7 +3,9 @@ import { pgSessionStore } from '@isilin/dc-auth-client/pg';
 import { checkDatabase } from './db/health.js';
 import { makeNodeDb } from './db/pool.js';
 import type { Deps } from './deps.js';
+import { makeDiverRepo } from './feature/diver/diver.repo.postgres.js';
 import { makePlayerRepo } from './feature/player/player.repo.postgres.js';
+import { makeProgramRepo } from './feature/program/program.repo.postgres.js';
 import { readDatabaseConfig, readDcAuthConfig } from './platform/config.js';
 import { makeDcAuth } from './platform/dc-auth.js';
 import { testAccountsEnabled } from './platform/test-accounts.js';
@@ -21,6 +23,8 @@ export const makeLiveDeps = (
   return {
     auth: makeDcAuth({ config: readDcAuthConfig(env), sessions, players }),
     ...(testAccountsEnabled(env) && { testAccounts: { sessions, players } }),
+    diversOf: (user) => makeDiverRepo(db, user),
+    programsOf: (user) => makeProgramRepo(db, user),
     checkDatabase: () => checkDatabase(db),
   };
 };

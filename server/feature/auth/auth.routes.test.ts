@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 
 import {
   ADMIN_TOKEN,
@@ -40,5 +40,21 @@ describe('GET /api/auth/me', () => {
     const dead = await request('/api/auth/me', { token: 'unknown' });
     expect(dead.status).toBe(401);
     expect(dead.headers.get('Set-Cookie')).toMatch(/^dc_session=;/);
+  });
+});
+
+describe('GET /api/auth/login', () => {
+  it('goes back to the sign-in page when dc-auth does not answer', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    // dc-auth does not answer (dc-auth.test exists nowhere).
+    const response = await request('/api/auth/login?return=/programmes');
+
+    expect(response.status).toBe(303);
+    expect(response.headers.get('Location')).toBe('/?connexion=echec');
+    expect(response.headers.get('Set-Cookie') ?? '').not.toContain(
+      'dc_session',
+    );
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
   });
 });

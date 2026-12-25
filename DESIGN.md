@@ -53,6 +53,7 @@ typography:
 rounded:
   control: '6px'
   panel: '8px'
+  tag: '10px'
 spacing:
   '1': '4px'
   '2': '8px'
@@ -114,7 +115,7 @@ La profondeur vient des fonds et d'une bordure de 1px. Seul ce qui flotte (menu 
 
 ## Shapes
 
-8px pour les panneaux, 6px pour les contrôles et les entrées de menu. Marque : trois chevrons vers le bas, de plus en plus étroits. Icônes dessinées dans une boîte de 24px, trait de 1,75, bouts ronds (`src/ui/Icon`).
+8px pour les panneaux, 6px pour les contrôles et les entrées de menu, 10px pour les étiquettes d'état. Marque : trois chevrons vers le bas, de plus en plus étroits. Icônes dessinées dans une boîte de 24px, trait de 1,75, bouts ronds (`src/ui/Icon`).
 
 ## Components
 
@@ -122,6 +123,12 @@ La profondeur vient des fonds et d'une bordure de 1px. Seul ce qui flotte (menu 
 - **PageHeader, PageBody** : ouvrent chaque page ; le titre nomme aussi l'onglet du navigateur.
 - **StatePanel** : un panneau qui parle à la place des données (vide, en erreur, introuvable), avec l'action qui en sort.
 - **Modal** : seulement pour ce qui mérite d'interrompre ; plein écran sur téléphone.
+- **Field, TextInput, TextArea, SelectInput, CheckField, ChoiceGroup** : libellé au-dessus, aide et erreur dessous ; « facultatif » se dit à côté du libellé. L'erreur s'affiche à l'envoi et le premier champ fautif prend le focus. Texte en 16px sur téléphone, sinon iOS agrandit la page.
+- **Panel, Columns, Facts** : une fiche se lit en deux colonnes, l'essentiel chiffré à gauche (320px) ; sous 1040px il passe en premier.
+- **Tag** : un mot sur l'état (« Non validé »), jamais une couleur seule.
+- **Listes** : une ligne par élément, toute la ligne est le lien ; les colonnes se replient quand la liste manque de place, pas seulement l'écran.
+- **ConfirmDialog** : avant ce que d'autres verront ou ce qui ne se rattrape pas ; il dit la conséquence. **LeaveGuard** retient un formulaire modifié.
+- **QueryState** : lecture en cours, échec avec « Réessayer », ou les données.
 - **AppShell** : le menu et la zone de travail. **SessionGate** : tout ce qu'on voit avant d'être connecté.
 
 ## Do's and Don'ts

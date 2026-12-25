@@ -2,8 +2,11 @@ import { memorySessionStore } from '@isilin/dc-auth-client';
 import { createHash } from 'node:crypto';
 
 import { createApp } from '../app.js';
+import type { Db } from '../db/client.js';
 import { TEST_ACCOUNTS } from '../db/dev-data/test-accounts.js';
 import type { Deps } from '../deps.js';
+import { makeDiverRepo } from '../feature/diver/diver.repo.postgres.js';
+import { makeProgramRepo } from '../feature/program/program.repo.postgres.js';
 import type { User } from '../platform/auth.js';
 import { makeDcAuth } from '../platform/dc-auth.js';
 
@@ -73,16 +76,26 @@ const makeTestAuth = async () => {
 /** What a test replaces in the services. */
 export interface Fakes {
   checkDatabase?: () => Promise<void>;
+  /** Database of the divers and programs (db/testing/test-db.ts). */
+  db?: Db;
   /** Turns the account switcher's routes on, as on a preview. */
   testAccounts?: boolean;
 }
 
 const makeDeps = async (fakes: Fakes): Promise<Deps> => {
   const { auth, sessions, players } = await makeTestAuth();
+  const database = () => {
+    if (!fakes.db) {
+      throw new Error('This test has no database');
+    }
+    return fakes.db;
+  };
 
   return {
     auth,
     ...(fakes.testAccounts && { testAccounts: { sessions, players } }),
+    diversOf: (user) => makeDiverRepo(database(), user),
+    programsOf: (user) => makeProgramRepo(database(), user),
     checkDatabase: fakes.checkDatabase ?? (async () => undefined),
   };
 };

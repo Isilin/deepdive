@@ -3,6 +3,7 @@ import type { NodePgQueryResultHKT } from 'drizzle-orm/node-postgres';
 import type { PgDatabase } from 'drizzle-orm/pg-core';
 
 import { DbError } from '../platform/db-error.js';
+import { isHttpError } from '../platform/http-errors.js';
 import * as tables from './schema.js';
 
 export const dbSchema = { ...tables };
@@ -78,7 +79,8 @@ const runAs = async <A>(
       return work(tx);
     });
   } catch (error) {
-    throw toDbError(error);
+    // An answer the repository chose (404, 403...) rolls back and goes out.
+    throw isHttpError(error) ? error : toDbError(error);
   }
 };
 
