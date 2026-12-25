@@ -9,6 +9,7 @@ import {
   MEMBER_ROLES_MAX,
   OBJECTIVE_MAX,
   PROGRAM_LOCATIONS,
+  REPORT_MAX,
 } from './dive.rules.js';
 
 const Location = z.enum(PROGRAM_LOCATIONS);
@@ -83,6 +84,13 @@ export const DiveDetail = z
     updatedAt: z.string(),
     /** null: still being prepared. */
     startedAt: z.string().nullable(),
+    /** null: not closed. */
+    endedAt: z.string().nullable(),
+    report: z.string(),
+    /** Whoever holds the link reads it: the whole team is told. */
+    isShared: z.boolean(),
+    /** Secret of the link, for those who run the dive. */
+    shareToken: z.string().nullable(),
     access: DiveAccess,
     members: z.array(DiveMember),
   })
@@ -96,6 +104,7 @@ export const DiveSummary = z
     scheduledAt: z.string().nullable(),
     objective: z.string(),
     startedAt: z.string().nullable(),
+    endedAt: z.string().nullable(),
     members: z.array(
       z.object({
         dreadcastId: z.string(),
@@ -129,6 +138,13 @@ export const UpdateDivePayload = DivePayload.extend({
   updatedAt: z.iso.datetime({ offset: true }),
 });
 export type UpdateDivePayload = z.infer<typeof UpdateDivePayload>;
+
+export const ReportPayload = z.object({
+  report: z.string().trim().max(REPORT_MAX),
+  /** Same guard as UpdateDivePayload. */
+  updatedAt: z.iso.datetime({ offset: true }),
+});
+export type ReportPayload = z.infer<typeof ReportPayload>;
 
 export const AddMemberPayload = z.object({ dreadcastId: DreadcastId });
 export const RolesPayload = z.object({ roles: MemberRoles });

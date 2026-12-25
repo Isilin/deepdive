@@ -25,6 +25,19 @@
   ],
   "headers": [
     {
+      "source": "/partage/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {

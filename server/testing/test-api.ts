@@ -10,6 +10,7 @@ import { makeDiveRepo } from '../feature/dive/dive.repo.postgres.js';
 import { makeDiverRepo } from '../feature/diver/diver.repo.postgres.js';
 import { makeLiveRepo } from '../feature/live/live.repo.postgres.js';
 import { makeProgramRepo } from '../feature/program/program.repo.postgres.js';
+import { makeRecordRepo } from '../feature/record/record.repo.postgres.js';
 import type { User } from '../platform/auth.js';
 import { makeDcAuth } from '../platform/dc-auth.js';
 
@@ -101,6 +102,7 @@ const makeDeps = async (fakes: Fakes): Promise<Deps> => {
     programsOf: (user) => makeProgramRepo(database(), user),
     divesOf: (user) => makeDiveRepo(database(), user),
     livesOf: (user) => makeLiveRepo(database(), user),
+    records: () => makeRecordRepo(database()),
     crewsOf: (user) => makeCrewRepo(database(), user),
     checkDatabase: fakes.checkDatabase ?? (async () => undefined),
   };

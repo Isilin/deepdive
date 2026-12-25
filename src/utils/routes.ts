@@ -5,6 +5,8 @@ const Routes = {
   dive: '/plongees/$id',
   editDive: '/plongees/$id/modifier',
   loadout: '/plongees/$id/chargement/$dreadcastId',
+  /** A closed dive, read without an account. */
+  shared: '/partage/$token',
   crews: '/equipes',
   newCrew: '/equipes/nouvelle',
   crew: '/equipes/$id',

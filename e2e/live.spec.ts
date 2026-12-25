@@ -42,9 +42,16 @@ const expectNoOverflow = async (page: Page) =>
 const load = async (page: Page, name: string, place: string) => {
   const catalogue = page.getByRole('region', { name: 'Catalogue' });
   await catalogue.getByLabel('Chercher un programme').fill(name);
+  // Kept by the server: a launch takes what it holds at that moment.
+  const saved = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'PUT' &&
+      response.url().includes('/programs/'),
+  );
   await catalogue
     .getByRole('button', { name: `${place} ${name}`, exact: true })
     .click();
+  expect((await saved).ok()).toBe(true);
 };
 
 test('a dive is lived by its operator and a diver', async ({

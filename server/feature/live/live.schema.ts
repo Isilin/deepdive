@@ -38,6 +38,8 @@ export const LIVE_EVENTS = [
   'coupe',
   'echange',
   'poste',
+  'fin',
+  'reprise',
 ] as const;
 
 /** A line of the journal, with the names of the moment. */
@@ -79,7 +81,7 @@ export const LiveDive = z
   .openapi('LiveDive');
 export type LiveDive = z.infer<typeof LiveDive>;
 
-/** null: the dive is being prepared. */
+/** null: the dive is being prepared, or closed. */
 export const LiveResponse = z.object({ live: LiveDive.nullable() });
 
 export const LiveQuery = z.object({

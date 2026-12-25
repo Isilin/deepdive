@@ -18,12 +18,13 @@ import {
 import {
   accessOf,
   decodeRoles,
+  diveEnded,
   requireManager,
   rolesOf,
   UNKNOWN_DIVE,
   UNKNOWN_MEMBER,
 } from '../dive/dive.access.js';
-import { byName, isOperator } from '../dive/dive.rules.js';
+import { byName, isOperator, phaseOf } from '../dive/dive.rules.js';
 import { diverCpu, diverStorage } from '../diver/diver.rules.js';
 import type { LiveRepo } from './live.repo.js';
 import { LiveDive } from './live.schema.js';
@@ -122,11 +123,12 @@ const getLive = async (tx: Tx, caller: Caller, id: string) => {
         briefing: dive.briefing,
         revision: dive.revision,
         startedAt: dive.started_at,
+        endedAt: dive.ended_at,
       })
       .from(dive)
       .where(eq(dive.id, id)),
   );
-  if (!row?.startedAt) {
+  if (!row || phaseOf(row) !== 'live') {
     return null;
   }
   const events = await tx
@@ -226,7 +228,9 @@ export const makeLiveRepo = (db: Db, caller: Caller): LiveRepo => ({
 
   start: (id) =>
     withUser(db, caller, async (tx) => {
-      await requireManager(tx, caller, id);
+      if ((await requireManager(tx, caller, id)) === 'ended') {
+        throw diveEnded();
+      }
       const team = await tx
         .select({ id: dive_member.player_id })
         .from(dive_member)
@@ -241,7 +245,9 @@ export const makeLiveRepo = (db: Db, caller: Caller): LiveRepo => ({
 
   reset: (id) =>
     withUser(db, caller, async (tx) => {
-      await requireManager(tx, caller, id);
+      if ((await requireManager(tx, caller, id)) === 'ended') {
+        throw diveEnded();
+      }
       await tx.execute(sql`SELECT private.reset_dive(${id}::uuid)`);
     }),
 

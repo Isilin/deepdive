@@ -1,4 +1,4 @@
-import { Outlet, createRootRoute } from '@tanstack/react-router';
+import { Outlet, createRootRoute, useMatches } from '@tanstack/react-router';
 
 import { AccountMenu, SessionGate, TestAccountSwitcher } from '@/feature/auth';
 import {
@@ -13,6 +13,13 @@ import {
 } from '@/ui';
 import Routes from '@/utils/routes';
 
+declare module '@tanstack/react-router' {
+  interface StaticDataRouteOption {
+    /** Read without an account: neither sign-in nor menu. */
+    isPublic?: true;
+  }
+}
+
 const NAV: ReadonlyArray<AppShellNavLink> = [
   {
     to: Routes.dives,
@@ -26,11 +33,15 @@ const NAV: ReadonlyArray<AppShellNavLink> = [
   { to: Routes.divers, label: 'Plongeurs', icon: DiverIcon },
 ];
 
-export const Route = createRootRoute({
-  // Inside the shell: the menu stays on a dead link or a failed page.
-  notFoundComponent: NotFoundPage,
-  errorComponent: RouteError,
-  component: () => (
+const Root = () => {
+  const isPublic = useMatches({
+    select: (matches) =>
+      matches.some(({ staticData }) => staticData.isPublic === true),
+  });
+  if (isPublic) {
+    return <Outlet />;
+  }
+  return (
     <SessionGate>
       <AppShell
         nav={NAV}
@@ -44,5 +55,12 @@ export const Route = createRootRoute({
         <Outlet />
       </AppShell>
     </SessionGate>
-  ),
+  );
+};
+
+export const Route = createRootRoute({
+  // Inside the shell: the menu stays on a dead link or a failed page.
+  notFoundComponent: NotFoundPage,
+  errorComponent: RouteError,
+  component: Root,
 });

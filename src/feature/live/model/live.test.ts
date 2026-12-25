@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 
 import { applyActions } from './live.actions';
-import { formatElapsed, journalLine } from './live.format';
+import { formatElapsed, isOwnEvent, journalLine } from './live.format';
 import { defaultView, parseLiveView, teamLine } from './live.view';
 
 import type {
@@ -148,10 +148,16 @@ describe('journalLine', () => {
     ...fields,
   });
   const own = { actorId: 'kern', actorName: 'Kern' };
-  const say = (fields: Partial<LiveEvent>) => journalLine(event(fields)).text;
+  const line = (fields: Partial<LiveEvent>) => {
+    const said = event(fields);
+    return journalLine({ ...said, isOwn: isOwnEvent(said) });
+  };
+  const say = (fields: Partial<LiveEvent>) => line(fields).text;
 
   it('says who did what, and for whom', () => {
     expect(say({})).toBe('v4r lance la plongée');
+    expect(say({ kind: 'fin' })).toBe('v4r clôture la plongée');
+    expect(say({ kind: 'reprise' })).toBe('v4r rouvre la plongée');
     expect(say({ kind: 'active', ...own })).toBe('Kern active Lame');
     expect(say({ kind: 'active', value: 3 })).toBe(
       'v4r active Lame avec 3 CPU pour Kern',
@@ -168,11 +174,11 @@ describe('journalLine', () => {
   });
 
   it('makes grave wounds stand out', () => {
-    expect(journalLine(event({ kind: 'blessure', value: 1, ...own }))).toEqual({
+    expect(line({ kind: 'blessure', value: 1, ...own })).toEqual({
       text: 'Kern tombe à 1 PV',
       tone: 'danger',
     });
-    expect(journalLine(event({ kind: 'blessure', value: 2 }))).toEqual({
+    expect(line({ kind: 'blessure', value: 2 })).toEqual({
       text: 'Kern tombe à 2 PV, noté par v4r',
       tone: 'warning',
     });

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { journalLine } from '../model/live.format';
+import { isOwnEvent, journalLine } from '../model/live.format';
 import styles from './Journal.module.css';
 
 import { formatHour } from '@/feature/dive';
@@ -29,7 +29,10 @@ export const Journal = ({ events }: { events: ReadonlyArray<LiveEvent> }) => {
       >
         <ol>
           {events.map((event) => {
-            const { text, tone } = journalLine(event);
+            const { text, tone } = journalLine({
+              ...event,
+              isOwn: isOwnEvent(event),
+            });
             return (
               <li key={event.id}>
                 <time dateTime={event.at}>{formatHour(event.at)}</time>

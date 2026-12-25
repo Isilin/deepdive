@@ -1,5 +1,5 @@
-import { and, asc, eq, sql } from 'drizzle-orm';
-import { randomUUID } from 'node:crypto';
+import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 
 import { withUser, type Caller, type Db, type Tx } from '../../db/client.js';
@@ -23,6 +23,8 @@ import type { DiveRole } from '../diver/diver.rules.js';
 import {
   accessOf,
   decodeRoles,
+  diveEnded,
+  requireEnded,
   requireManager,
   requirePreparation,
   rolesOf,
@@ -91,6 +93,9 @@ const getDetail = async (tx: Tx, caller: Caller, id: string) => {
         briefing: dive.briefing,
         updatedAt: dive.updated_at,
         startedAt: dive.started_at,
+        endedAt: dive.ended_at,
+        report: dive.report,
+        shareToken: dive.share_token,
         creatorId: player.dreadcast_id,
         creatorName: player.name,
       })
@@ -101,7 +106,7 @@ const getDetail = async (tx: Tx, caller: Caller, id: string) => {
   if (!identity) {
     throw notFound(UNKNOWN_DIVE);
   }
-  const { creatorId, creatorName, ...rest } = identity;
+  const { creatorId, creatorName, shareToken, ...rest } = identity;
   const members = await tx
     .select({
       dreadcastId: player.dreadcast_id,
@@ -122,6 +127,8 @@ const getDetail = async (tx: Tx, caller: Caller, id: string) => {
 
   return decodeDetail({
     ...rest,
+    isShared: shareToken !== null,
+    shareToken: access.manage ? shareToken : null,
     creator: creatorId && { dreadcastId: creatorId, name: creatorName },
     access,
     members: members.map(
@@ -195,6 +202,14 @@ const joinCrew = async (tx: Tx, id: string, crewId: string) => {
     });
 };
 
+const staleDive = (
+  message = 'Quelqu’un a modifié cette plongée entre-temps : rechargez la page avant de la corriger.',
+) => conflict(message, 'STALE_DIVE');
+
+/** The form was filled from the dive as it still is. */
+const isUnchanged = (id: string, updatedAt: string) =>
+  and(eq(dive.id, id), sql`${dive.updated_at} = ${updatedAt}::timestamptz`);
+
 const isLoaded = (id: string, dreadcastId: string, programId: string) =>
   and(
     eq(dive_program.dive_id, id),
@@ -212,6 +227,7 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
           scheduledAt: dive.scheduled_at,
           objective: dive.objective,
           startedAt: dive.started_at,
+          endedAt: dive.ended_at,
         })
         .from(dive)
         .orderBy(asc(dive.scheduled_at), asc(dive.created_at));
@@ -268,18 +284,10 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
           updated_at: sql`now()`,
           revision: sql`${dive.revision} + 1`,
         })
-        .where(
-          and(
-            eq(dive.id, id),
-            sql`${dive.updated_at} = ${payload.updatedAt}::timestamptz`,
-          ),
-        )
+        .where(isUnchanged(id, payload.updatedAt))
         .returning({ id: dive.id });
       if (updated.length === 0) {
-        throw conflict(
-          'Quelqu’un a modifié cette plongée entre-temps : rechargez la page avant de la corriger.',
-          'STALE_DIVE',
-        );
+        throw staleDive();
       }
       return getDetail(tx, caller, id);
     }),
@@ -303,7 +311,10 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
 
   setRoles: (id, dreadcastId, roles: ReadonlyArray<DiveRole>) =>
     withUser(db, caller, async (tx) => {
-      const { isLive } = await requireManager(tx, caller, id);
+      const phase = await requireManager(tx, caller, id);
+      if (phase === 'ended') {
+        throw diveEnded();
+      }
       const updated = await tx
         .update(dive_member)
         .set({ roles: [...roles] })
@@ -317,7 +328,7 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
       if (updated.length === 0) {
         throw notFound(UNKNOWN_MEMBER);
       }
-      if (isLive) {
+      if (phase === 'live') {
         await tx.execute(
           sql`SELECT private.log_live_roles(${id}::uuid, ${dreadcastId})`,
         );
@@ -408,6 +419,57 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
     withUser(db, caller, async (tx) => {
       await requireLoader(tx, caller, id, dreadcastId);
       await tx.delete(dive_program).where(isLoaded(id, dreadcastId, programId));
+      return getDetail(tx, caller, id);
+    }),
+
+  end: (id) =>
+    withUser(db, caller, async (tx) => {
+      if ((await requireManager(tx, caller, id)) === 'preparation') {
+        throw conflict('Cette plongée n’est pas lancée.', 'DIVE_NOT_STARTED');
+      }
+      await tx.execute(sql`SELECT private.end_dive(${id}::uuid)`);
+      return getDetail(tx, caller, id);
+    }),
+
+  reopen: (id) =>
+    withUser(db, caller, async (tx) => {
+      await requireManager(tx, caller, id);
+      await tx.execute(sql`SELECT private.reopen_dive(${id}::uuid)`);
+      return getDetail(tx, caller, id);
+    }),
+
+  saveReport: (id, payload) =>
+    withUser(db, caller, async (tx) => {
+      await requireEnded(tx, caller, id);
+      const updated = await tx
+        .update(dive)
+        .set({ report: payload.report, updated_at: sql`now()` })
+        .where(isUnchanged(id, payload.updatedAt))
+        .returning({ id: dive.id });
+      if (updated.length === 0) {
+        throw staleDive(
+          'Quelqu’un a modifié cette plongée entre-temps : copiez votre texte, puis rechargez la page.',
+        );
+      }
+      return getDetail(tx, caller, id);
+    }),
+
+  share: (id) =>
+    withUser(db, caller, async (tx) => {
+      await requireEnded(tx, caller, id);
+      // 192 random bits: the link is the key, it cannot be guessed. Two
+      // managers at once get the same one.
+      await tx
+        .update(dive)
+        .set({ share_token: randomBytes(24).toString('base64url') })
+        .where(and(eq(dive.id, id), isNull(dive.share_token)));
+      return getDetail(tx, caller, id);
+    }),
+
+  unshare: (id) =>
+    withUser(db, caller, async (tx) => {
+      await requireManager(tx, caller, id);
+      await tx.update(dive).set({ share_token: null }).where(eq(dive.id, id));
       return getDetail(tx, caller, id);
     }),
 });

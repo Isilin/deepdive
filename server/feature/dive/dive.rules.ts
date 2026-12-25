@@ -39,6 +39,8 @@ export const defaultRoles = (
     : free.filter((role) => role !== 'operateur').slice(0, MEMBER_ROLES_MAX);
 };
 
+export const REPORT_MAX = 8000;
+
 /** Wounds a diver can take. */
 export const PV_MAX = 3;
 /** Highest CPU a program can take. */
@@ -88,3 +90,16 @@ export const cpuUsed = (
   programs: ReadonlyArray<{ activeCpu: number | null }>,
 ): number =>
   programs.reduce((total, { activeCpu }) => total + (activeCpu ?? 0), 0);
+
+/** Where a dive stands: each step has its own screen and its own rules. */
+export type DivePhase = 'preparation' | 'live' | 'ended';
+
+export const phaseOf = (dive: {
+  startedAt: string | null;
+  endedAt: string | null;
+}): DivePhase => {
+  if (dive.endedAt !== null) {
+    return 'ended';
+  }
+  return dive.startedAt === null ? 'preparation' : 'live';
+};

@@ -18,6 +18,7 @@ import {
   DiveResponse,
   DivesResponse,
   LoadPayload,
+  ReportPayload,
   RolesPayload,
   UpdateDivePayload,
   UsableProgramsResponse,
@@ -157,6 +158,44 @@ export const diveRoutes = (
     responses: { ...theDive, ...errorResponses(400, 401, 403, 404, 422, 500) },
   });
 
+  const step = {
+    tags,
+    middleware: guards,
+    request: { params: DiveId },
+    responses: { ...theDive, ...errorResponses(400, 401, 403, 404, 409, 500) },
+  };
+  const endRoute = createRoute({
+    ...step,
+    method: 'post',
+    path: '/dives/{id}/end',
+    description: 'Closes the dive: the clock stops, the journal is kept.',
+  });
+  const reopenRoute = createRoute({
+    ...step,
+    method: 'delete',
+    path: '/dives/{id}/end',
+    description: 'Undoes a closing made too soon, and cuts the link.',
+  });
+  const reportRoute = createRoute({
+    ...step,
+    method: 'put',
+    path: '/dives/{id}/report',
+    description: 'Writes the report of a closed dive.',
+    request: { params: DiveId, body: jsonBody(ReportPayload) },
+  });
+  const shareRoute = createRoute({
+    ...step,
+    method: 'post',
+    path: '/dives/{id}/share',
+    description: 'Opens a read-only link to a closed dive.',
+  });
+  const unshareRoute = createRoute({
+    ...step,
+    method: 'delete',
+    path: '/dives/{id}/share',
+    description: 'Cuts the read-only link.',
+  });
+
   return featureRouter()
     .openapi(listRoute, async (c) =>
       c.json({ dives: await divesOf(c.var.user).list() }, 200),
@@ -229,6 +268,29 @@ export const diveRoutes = (
     .openapi(unloadRoute, async (c) => {
       const { id, dreadcastId, programId } = c.req.valid('param');
       const dive = await divesOf(c.var.user).unload(id, dreadcastId, programId);
+      return c.json({ dive }, 200);
+    })
+    .openapi(endRoute, async (c) => {
+      const dive = await divesOf(c.var.user).end(c.req.valid('param').id);
+      return c.json({ dive }, 200);
+    })
+    .openapi(reopenRoute, async (c) => {
+      const dive = await divesOf(c.var.user).reopen(c.req.valid('param').id);
+      return c.json({ dive }, 200);
+    })
+    .openapi(reportRoute, async (c) => {
+      const dive = await divesOf(c.var.user).saveReport(
+        c.req.valid('param').id,
+        c.req.valid('json'),
+      );
+      return c.json({ dive }, 200);
+    })
+    .openapi(shareRoute, async (c) => {
+      const dive = await divesOf(c.var.user).share(c.req.valid('param').id);
+      return c.json({ dive }, 200);
+    })
+    .openapi(unshareRoute, async (c) => {
+      const dive = await divesOf(c.var.user).unshare(c.req.valid('param').id);
       return c.json({ dive }, 200);
     });
 };

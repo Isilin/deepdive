@@ -6,7 +6,7 @@ import { decodeRows, firstOrNull } from '../../db/rows.js';
 import { dive, dive_member } from '../../db/schema.js';
 import { conflict, forbidden, notFound } from '../../platform/http-errors.js';
 import { DiveRoleSchema } from '../diver/diver.schema.js';
-import { isOperator, managesDive } from './dive.rules.js';
+import { isOperator, managesDive, phaseOf } from './dive.rules.js';
 
 export const UNKNOWN_DIVE = 'Plongée introuvable.';
 export const UNKNOWN_MEMBER = 'Ce joueur ne fait plus partie de la plongée.';
@@ -31,7 +31,11 @@ export const rolesOf = async (tx: Tx, id: string, dreadcastId: string) => {
 const readAccess = async (tx: Tx, caller: Caller, id: string) => {
   const row = firstOrNull(
     await tx
-      .select({ createdBy: dive.created_by, startedAt: dive.started_at })
+      .select({
+        createdBy: dive.created_by,
+        startedAt: dive.started_at,
+        endedAt: dive.ended_at,
+      })
       .from(dive)
       .where(eq(dive.id, id)),
   );
@@ -41,7 +45,7 @@ const readAccess = async (tx: Tx, caller: Caller, id: string) => {
   const roles = (await rolesOf(tx, id, caller.dreadcastId)) ?? [];
   const isCreator = row.createdBy === caller.dreadcastId;
   return {
-    isLive: row.startedAt !== null,
+    phase: phaseOf(row),
     access: {
       manage: isCreator || managesDive(roles),
       loadAll: isOperator(roles),
@@ -54,15 +58,15 @@ const readAccess = async (tx: Tx, caller: Caller, id: string) => {
 export const accessOf = async (tx: Tx, caller: Caller, id: string) =>
   (await readAccess(tx, caller, id)).access;
 
-/** Returns whether the dive is under way. */
+/** Returns where the dive stands. */
 export const requireManager = async (tx: Tx, caller: Caller, id: string) => {
-  const { access, isLive } = await readAccess(tx, caller, id);
+  const { access, phase } = await readAccess(tx, caller, id);
   if (!access.manage) {
     throw forbidden(
       'Seuls le créateur, le chef et l’opérateur organisent cette plongée.',
     );
   }
-  return { isLive };
+  return phase;
 };
 
 /** The team and the loadouts are frozen once the dive has started. */
@@ -71,10 +75,20 @@ export const requirePreparation = async (
   caller: Caller,
   id: string,
 ) => {
-  if ((await readAccess(tx, caller, id)).isLive) {
+  if ((await readAccess(tx, caller, id)).phase !== 'preparation') {
     throw conflict(
       'La plongée est lancée : l’équipe et les chargements ne changent plus.',
       'DIVE_STARTED',
     );
+  }
+};
+
+export const diveEnded = () =>
+  conflict('Cette plongée est clôturée : elle ne change plus.', 'DIVE_ENDED');
+
+/** The report and the link come once the dive is closed. */
+export const requireEnded = async (tx: Tx, caller: Caller, id: string) => {
+  if ((await requireManager(tx, caller, id)) !== 'ended') {
+    throw conflict('Clôturez d’abord cette plongée.', 'DIVE_NOT_ENDED');
   }
 };

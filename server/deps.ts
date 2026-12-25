@@ -3,6 +3,7 @@ import type { DiveRepo } from './feature/dive/dive.repo.js';
 import type { DiverRepo } from './feature/diver/diver.repo.js';
 import type { LiveRepo } from './feature/live/live.repo.js';
 import type { ProgramRepo } from './feature/program/program.repo.js';
+import type { RecordRepo } from './feature/record/record.repo.js';
 import type { Auth, User } from './platform/auth.js';
 import type { TestAccountsDeps } from './platform/test-accounts.js';
 
@@ -17,6 +18,8 @@ export interface Deps {
   readonly programsOf: (user: User) => ProgramRepo;
   readonly divesOf: (user: User) => DiveRepo;
   readonly livesOf: (user: User) => LiveRepo;
+  /** What is left of the closed dives, for their team or by a link. */
+  readonly records: () => RecordRepo;
   readonly crewsOf: (user: User) => CrewRepo;
   /** Throws when the database is unreachable. */
   readonly checkDatabase: () => Promise<void>;

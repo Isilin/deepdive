@@ -1,0 +1,70 @@
+import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
+
+import { sharedRecordQuery } from '../services/record.api';
+import { RecordSheet } from './RecordSheet';
+import { ReportPanel } from './Report';
+import styles from './SharedDive.module.css';
+
+import { formatDiveDate } from '@/feature/dive';
+import {
+  buttonClass,
+  LogoMark,
+  PageBody,
+  PageHeader,
+  QueryState,
+  StatePanel,
+} from '@/ui';
+import Routes from '@/utils/routes';
+
+/** A closed dive read through its link: no account, no menu. */
+export const SharedDive = ({ token }: { token: string }) => {
+  const query = useQuery(sharedRecordQuery(token));
+  const record = query.data;
+  return (
+    <>
+      <meta name="robots" content="noindex" />
+      <div className={styles.top}>
+        <Link to={Routes.dives} className={styles.brand}>
+          <LogoMark />
+          DC DeepDive
+        </Link>
+        <span>Plongée partagée, en lecture seule</span>
+      </div>
+      <main>
+        <PageHeader
+          title={record?.name ?? 'Plongée partagée'}
+          subtitle={
+            record ? `Terminée, ${formatDiveDate(record.startedAt)}` : null
+          }
+        />
+        <PageBody>
+          <QueryState query={query} loading="Lecture de la plongée…">
+            {(read) =>
+              read ? (
+                <RecordSheet
+                  record={read}
+                  report={<ReportPanel report={read.report} />}
+                />
+              ) : (
+                <StatePanel
+                  title="Ce lien ne mène plus à rien"
+                  actions={
+                    <Link to={Routes.dives} className={buttonClass('primary')}>
+                      Ouvrir DC DeepDive
+                    </Link>
+                  }
+                >
+                  <p>
+                    L’équipe l’a coupé, ou l’adresse est incomplète. Demandez un
+                    nouveau lien à qui vous l’a envoyé.
+                  </p>
+                </StatePanel>
+              )
+            }
+          </QueryState>
+        </PageBody>
+      </main>
+    </>
+  );
+};

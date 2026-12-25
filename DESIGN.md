@@ -126,7 +126,7 @@ La profondeur vient des fonds et d'une bordure de 1px. Seul ce qui flotte (menu 
 ## Components
 
 - **Button** : une action principale par écran, les autres en secondaire. Pendant l'attente, le bouton se désactive et son texte dit ce qui se passe.
-- **PageHeader, PageBody** : ouvrent chaque page ; le titre nomme aussi l'onglet du navigateur.
+- **PageHeader, PageBody** : ouvrent chaque page ; le titre nomme aussi l'onglet du navigateur. Les actions trop larges passent sous le titre.
 - **StatePanel** : un panneau qui parle à la place des données (vide, en erreur, introuvable), avec l'action qui en sort.
 - **Modal** : seulement pour ce qui mérite d'interrompre ; plein écran sur téléphone.
 - **Field, TextInput, TextArea, SelectInput, CheckField, ChoiceGroup** : libellé au-dessus, aide et erreur dessous ; « facultatif » se dit à côté du libellé. L'erreur s'affiche à l'envoi et le premier champ fautif prend le focus. Texte en 16px sur téléphone, sinon iOS agrandit la page.
@@ -136,10 +136,12 @@ La profondeur vient des fonds et d'une bordure de 1px. Seul ce qui flotte (menu 
 - **TextButton** : une petite action dans une ligne (« Stocker », « Retirer »), un mot souligné plutôt qu'une boîte ; elle agit aussitôt.
 - **Fiche de plongée** : le briefing et ce qu'il faut vérifier, sa propre carte puis celles des autres, enfin les réglages de l'équipe. Sur ordinateur, ces réglages passent sous le briefing.
 - **Écran de direct** : le timer (34px) et la connexion perdue restent en haut ; un panneau par plongeur, le journal à droite sur toute la hauteur. Un plongeur voit d'abord son panneau en grand, puis l'équipe en résumé ; une bascule donne l'autre vue. Sur téléphone, une barre garde le timer et les PV de chacun sous le menu.
+- **Plongée terminée** : le bilan à gauche (durée, équipe, PV à la clôture), le compte rendu puis le journal à droite, le partage sous le bilan. Sur téléphone, le partage passe avant le journal, qui peut être long. Le compte rendu s'écrit sur place, sans changer de page.
+- **Page partagée** : la même fiche sans menu ni compte, sous une ligne qui dit « en lecture seule ».
 - **PV** : « 2 / 3 PV », vert, ambre puis rouge ; à 0, la pastille est pleine.
 - **Switch** : allume ou coupe aussitôt, violet quand c'est actif. Qui ne peut pas agir voit une pastille, pas un interrupteur grisé.
 - **MenuPopup** : quelques actions rares sous un bouton (« Organiser », « Échanger »).
-- **Journal** : le plus récent en haut, l'heure puis la phrase ; seules les blessures sont colorées.
+- **Journal** : le plus récent en haut, l'heure puis la phrase ; seules les blessures sont colorées. Relu après coup, il suit l'ordre des faits, au temps de la plongée.
 - **Tag** : un mot sur l'état (« Non validé »), jamais une couleur seule.
 - **Listes** : une ligne par élément, toute la ligne est le lien ; les colonnes se replient quand la liste manque de place, pas seulement l'écran.
 - **ConfirmDialog** : avant ce que d'autres verront ou ce qui ne se rattrape pas ; il dit la conséquence. **LeaveGuard** retient un formulaire modifié.

@@ -7,10 +7,11 @@ import {
   parseLiveView,
   type LiveView,
 } from '@/feature/live';
+import { EndedDive } from '@/feature/record';
 import { buttonClass, PageBody, PageHeader } from '@/ui';
 import Routes from '@/utils/routes';
 
-/** A dive: its preparation, then the live screen once it has started. */
+/** A dive: its preparation, the live screen, then what is left of it. */
 const DiveSheetPage = () => {
   const { id } = Route.useParams();
   const { vue } = Route.useSearch();
@@ -18,7 +19,9 @@ const DiveSheetPage = () => {
   return (
     <DivePage id={id}>
       {(dive) =>
-        dive.startedAt ? (
+        dive.endedAt ? (
+          <EndedDive dive={dive} endedAt={dive.endedAt} />
+        ) : dive.startedAt ? (
           <LiveScreen
             id={id}
             name={dive.name}

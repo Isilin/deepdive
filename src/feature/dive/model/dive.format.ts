@@ -1,3 +1,4 @@
+import { phaseOf, type DivePhase } from '@server/feature/dive/dive.rules';
 import type { DiveDetail, DiveSummary } from '@server/feature/dive/dive.schema';
 
 const dateFormat = (year: boolean) =>
@@ -44,27 +45,34 @@ const HOUR = new Intl.DateTimeFormat('fr-FR', {
 export const formatHour = (timestamp: string): string =>
   HOUR.format(new Date(timestamp));
 
-/** Under way first. Soonest first; then without a date; then the past ones, latest first. */
+/**
+ * Under way first. Then the soonest first, those without a date, and those
+ * whose date went by; at last the closed ones, latest first.
+ */
 export const groupDives = (
   dives: ReadonlyArray<DiveSummary>,
   now: number,
 ): Array<{ title: string; dives: DiveSummary[] }> => {
+  const end = ({ endedAt }: DiveSummary) => Date.parse(endedAt ?? '');
   const time = ({ scheduledAt }: DiveSummary) => Date.parse(scheduledAt ?? '');
-  const waiting = dives.filter(({ startedAt }) => startedAt === null);
+  const inPhase = (phase: DivePhase) =>
+    dives.filter((dive) => phaseOf(dive) === phase);
+  const waiting = inPhase('preparation');
   const dated = waiting
     .filter(({ scheduledAt }) => scheduledAt !== null)
     .sort((a, b) => time(a) - time(b));
   const isPast = (dive: DiveSummary) => time(dive) + UNDER_WAY_MS < now;
   return [
-    {
-      title: 'En cours',
-      dives: dives.filter(({ startedAt }) => startedAt !== null),
-    },
+    { title: 'En cours', dives: inPhase('live') },
     { title: 'À venir', dives: dated.filter((dive) => !isPast(dive)) },
     {
       title: 'Date à fixer',
       dives: waiting.filter(({ scheduledAt }) => scheduledAt === null),
     },
-    { title: 'Passées', dives: dated.filter(isPast).reverse() },
+    { title: 'Jamais lancées', dives: dated.filter(isPast).reverse() },
+    {
+      title: 'Terminées',
+      dives: inPhase('ended').sort((a, b) => end(b) - end(a)),
+    },
   ].filter((group) => group.dives.length > 0);
 };
