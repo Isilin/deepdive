@@ -85,15 +85,16 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 3. **Préparation** (fait le 2026-12-24). Plongées, équipe et postes, chargement embarqué et stocké, équipes types.
 4. **Direct** (fait le 2026-12-24). Timer, activations, PV, échanges, journal, vues par poste, perte de connexion.
 5. **Après la plongée** (fait le 2026-12-24). Clôture, compte rendu, journal relisible, partage par lien.
-6. **Production.** Base sur `forge-pg`, Coolify, `deepdive.isilinbn.fr`, client dc-auth de prod, thème
-   DeepDive sur la page de connexion de dc-auth.
+6. **Production** (en ligne depuis le 2026-12-25). Base sur `forge-pg`, Coolify, `deepdive.isilinbn.fr`, client dc-auth de prod. Le
+   thème DeepDive de la page de connexion est une PR sur dc-auth, à publier avec lui.
 
 ### Ce qui demandera l'accord ou l'intervention d'Isilin
 
 - **Étape 1** : dépôt GitHub `Isilin/deepdive`, projet Vercel et base Neon, client `deepdive-dev`
   créé avec la CLI de dc-auth sur forge. L'app tourne en local sans eux.
-- **Étape 2** : rien. Les 59 programmes importés restent sur les previews, fermées au public.
-- **Avant l'étape 6** : accord des auteurs pour verser leurs programmes au catalogue libre.
+- **Étape 2** : rien. Les 59 programmes importés restent hors du catalogue de production. Le
+  dépôt est public depuis le 2026-12-25 : leur liste y est donc lisible.
+- **À venir** : accord des auteurs pour verser leurs programmes au catalogue libre de production.
 - **Étape 6** : base, secrets et application Coolify, DNS, client `deepdive`, PR sur dc-auth pour le
   thème.
 
