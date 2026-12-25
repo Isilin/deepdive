@@ -92,9 +92,8 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 
 - **Étape 1** : dépôt GitHub `Isilin/deepdive`, projet Vercel et base Neon, client `deepdive-dev`
   créé avec la CLI de dc-auth sur forge. L'app tourne en local sans eux.
-- **Étape 2** : rien. Les 59 programmes importés restent hors du catalogue de production. Le
-  dépôt est public depuis le 2026-12-25 : leur liste y est donc lisible.
-- **À venir** : accord des auteurs pour verser leurs programmes au catalogue libre de production.
+- **Étape 2** : rien. Les 59 programmes importés sont dans le catalogue libre de production
+  depuis le 2026-12-25.
 - **Étape 6** : base, secrets et application Coolify, DNS, client `deepdive`, PR sur dc-auth pour le
   thème.
 
