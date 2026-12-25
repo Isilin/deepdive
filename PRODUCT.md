@@ -97,8 +97,11 @@ partagé.
 - Un plongeur agit sur ses programmes et ses PV ; l'opérateur agit pour tous.
 - Seul l'opérateur échange un programme embarqué avec un programme stocké. Échanger un programme actif
   le désactive.
-- Activations, PV et échanges sont horodatés dans le journal.
-
+- Un oubli se corrige sans arrêter la plongée : le plongeur ajoute ou retire parmi ses stockés,
+  l'opérateur corrige tout ; le créateur, le chef et l'opérateur ajoutent ou retirent un plongeur et
+  corrigent l'heure de début.
+- Activations, PV, échanges et corrections sont horodatés dans le journal.
+- Chaque panneau montre le portrait et le persona du plongeur, avec le nom de son personnage.
 - Affiché le plus souvent sur un second écran, à côté du jeu.
 - L'ordre dépend du poste : un plongeur voit d'abord ses programmes et son CPU, l'opérateur et le chef
   voient d'abord toute l'équipe.

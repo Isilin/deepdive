@@ -33,8 +33,8 @@ export const LaunchButton = ({ dive }: { dive: DiveDetail }) => {
         onConfirm={() => start.mutate()}
       >
         <p>
-          Le timer démarre pour toute l’équipe. L’équipe et les chargements ne
-          changeront plus : en plongée, l’opérateur échange les programmes.
+          Le timer démarre pour toute l’équipe. En plongée, l’opérateur échange
+          les programmes ; un oubli se corrige sans tout arrêter.
         </p>
         {alerts.length > 0 ? (
           <ul className={styles.alerts} aria-label="À vérifier">

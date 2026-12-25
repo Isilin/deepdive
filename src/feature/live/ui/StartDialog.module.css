@@ -1,0 +1,12 @@
+.start {
+  display: grid;
+  gap: var(--space-3);
+
+  & input {
+    max-width: 160px;
+  }
+
+  & p {
+    margin: 0;
+  }
+}

@@ -92,7 +92,7 @@ export const LiveScreen = ({ id, name, view, onView }: LiveScreenProps) => {
               </span>
               {live.access.manage ? (
                 <span className={styles.manage}>
-                  <LiveMenu id={id} isLost={isLost} />
+                  <LiveMenu live={live} isLost={isLost} />
                   <CloseButton id={id} isLost={isLost} />
                 </span>
               ) : null}
@@ -125,7 +125,11 @@ export const LiveScreen = ({ id, name, view, onView }: LiveScreenProps) => {
             </div>
           ) : (
             <StatePanel title="Personne dans la Matrice">
-              <p>L’équipe ne compte que des opérateurs.</p>
+              <p>
+                {live.members.length > 0
+                  ? 'L’équipe ne compte que des opérateurs.'
+                  : 'Il n’y a plus personne dans l’équipe.'}
+              </p>
             </StatePanel>
           )}
           <div className={styles.aside}>

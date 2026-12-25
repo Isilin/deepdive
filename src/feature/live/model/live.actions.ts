@@ -1,4 +1,9 @@
-import type { LiveDive, LiveMember } from '@server/feature/live/live.schema';
+import { byName } from '@server/feature/dive/dive.rules';
+import type {
+  LiveDive,
+  LiveMember,
+  LiveProgram,
+} from '@server/feature/live/live.schema';
 
 /**
  * One precise order: what must become true, not a change. The diver and the
@@ -8,6 +13,9 @@ export type LiveAction = { dreadcastId: string } & (
   | { action: 'pv'; pv: number }
   | { action: 'activation'; programId: string; cpu: number | null }
   | { action: 'swap'; entering: string; leaving: string | null }
+  /** A program that was forgotten, where it goes. */
+  | { action: 'load'; program: LiveProgram }
+  | { action: 'unload'; programId: string }
 );
 
 const change = (member: LiveMember, order: LiveAction): LiveMember => {
@@ -34,6 +42,15 @@ const change = (member: LiveMember, order: LiveAction): LiveMember => {
             ? { ...program, location: 'stocke', activeCpu: null }
             : program;
         }),
+      };
+    case 'load':
+      return member.programs.some(({ id }) => id === order.program.id)
+        ? member
+        : { ...member, programs: byName([...member.programs, order.program]) };
+    case 'unload':
+      return {
+        ...member,
+        programs: member.programs.filter(({ id }) => id !== order.programId),
       };
   }
 };

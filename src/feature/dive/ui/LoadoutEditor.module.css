@@ -6,81 +6,13 @@
   overflow-y: auto;
 }
 
-.catalogue {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
-}
-
 .gauge {
   display: none;
-}
-
-.filters {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 200px;
-  gap: var(--space-2);
-}
-
-.note {
-  max-width: 65ch;
-  margin: 0;
-  color: var(--text-secondary);
 }
 
 .error {
   margin: 0;
   color: var(--danger);
-}
-
-.list {
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius);
-  background: var(--surface);
-  list-style: none;
-
-  & li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding: 10px var(--space-4);
-  }
-
-  & li + li {
-    border-top: 1px solid var(--border-subtle);
-  }
-}
-
-.program {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px var(--space-2);
-  overflow-wrap: anywhere;
-
-  & b {
-    font-weight: 600;
-  }
-}
-
-.kind {
-  color: var(--text-secondary);
-}
-
-.actions {
-  display: flex;
-  flex: none;
-  gap: var(--space-4);
 }
 
 @media (max-width: 1040px) {
@@ -101,14 +33,6 @@
 }
 
 @media (max-width: 760px) {
-  .filters {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  }
-
-  .list li {
-    gap: var(--space-3);
-  }
-
   .gauge {
     top: 56px;
   }

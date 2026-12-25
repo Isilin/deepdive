@@ -180,18 +180,9 @@ describe('starting', () => {
     await expect(live(alice).start(id)).rejects.toMatchObject(refused(422));
   });
 
-  it('freezes the team and what it takes along', async () => {
+  it('freezes the sheets and the programs', async () => {
     const { id, lame, ecran } = await started();
     const locked = refused(409, 'DIVE_STARTED');
-    await expect(
-      dives(alice).addMember(id, dana.dreadcastId),
-    ).rejects.toMatchObject(locked);
-    await expect(
-      dives(alice).removeMember(id, carl.dreadcastId),
-    ).rejects.toMatchObject(locked);
-    await expect(
-      dives(carl).removeMember(id, carl.dreadcastId),
-    ).rejects.toMatchObject(locked);
     await expect(
       dives(carl).load(id, carl.dreadcastId, ecran, 'embarque'),
     ).rejects.toMatchObject(locked);
@@ -326,6 +317,173 @@ describe('acting', () => {
   });
 });
 
+describe('correcting a loadout', () => {
+  it('lets the diver add to what is stored, the operator anywhere', async () => {
+    const { id, lame, ecran } = await started();
+    const me = carl.dreadcastId;
+    const oubli = await program('Oubli', carl);
+    const libre = await program('Partagé');
+
+    await expect(
+      live(carl).load(id, me, oubli, 'embarque'),
+    ).rejects.toMatchObject(refused(403));
+    await expect(
+      live(alice).load(id, me, libre, 'stocke'),
+    ).rejects.toMatchObject(refused(403));
+    const added = await live(carl).load(id, me, oubli, 'stocke');
+    expect(stateOf(added, oubli)).toMatchObject({
+      name: 'Oubli',
+      location: 'stocke',
+      activeCpu: null,
+    });
+    // Personal to Carl: the operator does not see it in the catalogue.
+    expect(await dives(bob).usablePrograms(id, me)).not.toContain(oubli);
+    expect(await dives(carl).usablePrograms(id, me)).toContain(oubli);
+
+    const loaded = await live(bob).load(id, me, libre, 'embarque');
+    expect(stateOf(loaded, libre)).toMatchObject({ location: 'embarque' });
+    // Said twice: already done. Elsewhere: the operator swaps.
+    expect((await live(bob).load(id, me, libre, 'embarque'))?.revision).toBe(
+      loaded?.revision,
+    );
+    await expect(
+      live(carl).load(id, me, libre, 'stocke'),
+    ).rejects.toMatchObject(refused(409, 'PROGRAM_LOADED'));
+
+    await expect(live(carl).unload(id, me, lame)).rejects.toMatchObject(
+      refused(403),
+    );
+    await live(carl).unload(id, me, ecran);
+    const left = await live(bob).unload(id, me, lame);
+    expect(carlIn(left)?.programs.map(({ name }) => name)).toEqual([
+      'Oubli',
+      'Partagé',
+    ]);
+    expect((await live(bob).unload(id, me, lame))?.revision).toBe(
+      left?.revision,
+    );
+    expect(lines(left)).toEqual([
+      'retrait Bob Kern Lame',
+      'retrait Kern Kern Écran',
+      'echange Bob Kern Partagé',
+      'stocke Kern Kern Oubli',
+      'debut Aria',
+    ]);
+
+    // The preparation is corrected too: a reset does not lose it.
+    await live(alice).reset(id);
+    expect(
+      (await dives(carl).get(id)).members
+        .at(-1)
+        ?.programs.map(({ name, location }) => [name, location]),
+    ).toEqual([
+      ['Oubli', 'stocke'],
+      ['Partagé', 'embarque'],
+    ]);
+  });
+
+  it('refuses a program the diver may not use, and one for the operator', async () => {
+    const { id } = await started();
+    const secret = await program('Secret de Bob', bob);
+    await expect(
+      live(bob).load(id, carl.dreadcastId, secret, 'stocke'),
+    ).rejects.toMatchObject(refused(422));
+    await expect(
+      live(carl).load(id, carl.dreadcastId, secret, 'stocke'),
+    ).rejects.toMatchObject(refused(404));
+    await expect(
+      live(bob).load(id, bob.dreadcastId, secret, 'stocke'),
+    ).rejects.toMatchObject(refused(422));
+  });
+});
+
+describe('correcting the team', () => {
+  it('brings someone in, then out, the journal keeping both', async () => {
+    const { id } = await started();
+    await expect(
+      dives(carl).addMember(id, dana.dreadcastId),
+    ).rejects.toMatchObject(refused(403));
+    await dives(alice).addMember(id, dana.dreadcastId);
+    // Twice: already there.
+    await dives(bob).addMember(id, dana.dreadcastId);
+    const joined = await read(dana, id);
+    expect(joined?.members.at(-1)).toMatchObject({
+      name: 'Dana',
+      playerName: 'Dana',
+      pv: 3,
+      storage: null,
+      programs: [],
+    });
+    expect(carlIn(joined)).toMatchObject({ name: 'Kern', playerName: 'Carl' });
+    await live(dana).setPv(id, dana.dreadcastId, 2);
+
+    await dives(bob).removeMember(id, dana.dreadcastId);
+    await expect(live(dana).get(id)).rejects.toMatchObject(refused(404));
+    const after = await read(alice, id);
+    expect(after?.members).toHaveLength(3);
+    expect(lines(after)).toEqual([
+      'depart Bob Dana',
+      'blessure Dana Dana 2',
+      'arrivee Aria Dana',
+      'debut Aria',
+    ]);
+
+    // One may leave on their own; the creator still runs the dive.
+    await dives(carl).removeMember(id, carl.dreadcastId);
+    expect(lines(await read(alice, id))?.[0]).toBe('depart Kern Kern');
+  });
+
+  it('is over once the dive is closed', async () => {
+    const { id } = await started();
+    await dives(alice).end(id);
+    const closed = refused(409, 'DIVE_ENDED');
+    await expect(
+      dives(alice).addMember(id, dana.dreadcastId),
+    ).rejects.toMatchObject(closed);
+    await expect(
+      dives(carl).removeMember(id, carl.dreadcastId),
+    ).rejects.toMatchObject(closed);
+    await expect(
+      dives(carl).usablePrograms(id, carl.dreadcastId),
+    ).rejects.toMatchObject(closed);
+  });
+});
+
+describe('correcting the start', () => {
+  const ago = (minutes: number) =>
+    new Date(Date.now() - minutes * 60_000).toISOString();
+
+  it('moves the clock, for those who run the dive', async () => {
+    const { id } = await started();
+    const start = ago(5);
+    await expect(live(carl).setStart(id, start)).rejects.toMatchObject(
+      refused(403),
+    );
+    const dive = await live(bob).setStart(id, start);
+    expect(Date.parse(dive?.startedAt ?? '')).toBe(Date.parse(start));
+    expect(lines(dive)).toEqual(['heure Bob 5', 'debut Aria']);
+    expect((await live(bob).setStart(id, start))?.revision).toBe(
+      dive?.revision,
+    );
+    expect(lines(await live(alice).setStart(id, ago(2)))?.[0]).toBe(
+      'heure Aria -3',
+    );
+  });
+
+  it('stays in the last hours', async () => {
+    const { id } = await started();
+    for (const start of [ago(-5), ago(25 * 60)]) {
+      await expect(live(alice).setStart(id, start)).rejects.toMatchObject(
+        refused(422),
+      );
+    }
+    const { id: waiting } = await prepare();
+    await expect(live(alice).setStart(waiting, ago(5))).rejects.toMatchObject(
+      refused(409, 'DIVE_NOT_STARTED'),
+    );
+  });
+});
+
 describe('following', () => {
   it('sends only what changed', async () => {
     const { id } = await started();
@@ -434,6 +592,23 @@ it('is held by the database itself', async () => {
       ),
     (tx: Parameters<Parameters<typeof withUser>[2]>[0]) =>
       tx.execute(sql`SELECT private.reset_dive(${id}::uuid)`),
+    // Nor corrects what only the operator or a manager may.
+    (tx: Parameters<Parameters<typeof withUser>[2]>[0]) =>
+      tx.execute(
+        sql`SELECT private.load_live(${id}::uuid, ${carl.dreadcastId}, ${ecran}::uuid, 'embarque')`,
+      ),
+    (tx: Parameters<Parameters<typeof withUser>[2]>[0]) =>
+      tx.execute(
+        sql`SELECT private.unload_live(${id}::uuid, ${carl.dreadcastId}, ${lame}::uuid)`,
+      ),
+    (tx: Parameters<Parameters<typeof withUser>[2]>[0]) =>
+      tx.execute(
+        sql`SELECT private.join_live(${id}::uuid, ${dana.dreadcastId})`,
+      ),
+    (tx: Parameters<Parameters<typeof withUser>[2]>[0]) =>
+      tx.execute(
+        sql`SELECT private.set_dive_start(${id}::uuid, now() - interval '1 hour')`,
+      ),
   ]) {
     await expect(as(carl, work)).rejects.toMatchObject({ code: '42501' });
   }

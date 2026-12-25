@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vite-plus/test';
 
 import { applyActions } from './live.actions';
-import { formatElapsed, isOwnEvent, journalLine } from './live.format';
+import {
+  formatElapsed,
+  isOwnEvent,
+  journalLine,
+  startFrom,
+} from './live.format';
 import { defaultView, parseLiveView, teamLine } from './live.view';
 
 import type {
@@ -36,6 +41,7 @@ const member = (
 ): LiveMember => ({
   dreadcastId,
   name: dreadcastId,
+  playerName: dreadcastId,
   avatarUrl: null,
   roles,
   pv: 3,
@@ -48,6 +54,15 @@ it('counts minutes, then hours', () => {
   expect(formatElapsed(-500)).toBe('00:00');
   expect(formatElapsed(948_900)).toBe('15:48');
   expect(formatElapsed(3_723_000)).toBe('1:02:03');
+});
+
+it('takes an hour as the last time it was', () => {
+  const at = (day: number, hours: number, minutes: number) =>
+    new Date(2026, 11, day, hours, minutes).getTime();
+  expect(startFrom('21:20', at(24, 21, 42))).toBe(at(24, 21, 20));
+  expect(startFrom('23:50', at(25, 0, 10))).toBe(at(24, 23, 50));
+  expect(startFrom('', at(24, 21, 42))).toBeNull();
+  expect(startFrom('21', at(24, 21, 42))).toBeNull();
 });
 
 describe('applyActions', () => {
@@ -81,6 +96,24 @@ describe('applyActions', () => {
     });
     expect(after.members[1]).toBe(live.members[1]);
     expect(live.members[0]?.pv).toBe(3);
+  });
+
+  it('adds a forgotten program in its place, once, and takes one out', () => {
+    const bastille = program('bastille', 'stocke');
+    const load = {
+      action: 'load',
+      dreadcastId: 'kern',
+      program: bastille,
+    } as const;
+    expect(kern([load, load])?.programs.map(({ id }) => id)).toEqual([
+      'bastille',
+      'ecran',
+      'lame',
+    ]);
+    expect(
+      kern([{ action: 'unload', dreadcastId: 'kern', programId: 'lame' }])
+        ?.programs,
+    ).toMatchObject([{ id: 'ecran' }]);
   });
 
   it('stops the program that leaves the implant', () => {
@@ -170,6 +203,27 @@ describe('journalLine', () => {
     expect(say({ kind: 'soin', value: 2, ...own })).toBe('Kern remonte à 2 PV');
     expect(say({ kind: 'poste', roles: ['chef'] })).toContain(
       'Kern\u00A0: Chef',
+    );
+  });
+
+  it('tells the corrections', () => {
+    expect(say({ kind: 'arrivee' })).toBe('v4r ajoute Kern à l’équipe');
+    expect(say({ kind: 'arrivee', ...own })).toBe('Kern rejoint la plongée');
+    expect(say({ kind: 'depart' })).toBe('v4r retire Kern de l’équipe');
+    expect(say({ kind: 'depart', ...own })).toBe('Kern quitte la plongée');
+    expect(say({ kind: 'stocke' })).toBe('v4r ajoute Lame aux stockés de Kern');
+    expect(say({ kind: 'stocke', ...own })).toBe(
+      'Kern ajoute Lame à ses stockés',
+    );
+    expect(say({ kind: 'retrait' })).toBe(
+      'v4r retire Lame du chargement de Kern',
+    );
+    expect(say({ kind: 'heure', value: 5 })).toBe(
+      'v4r corrige l’heure de début\u00A0: 5 min plus tôt',
+    );
+    expect(say({ kind: 'heure', value: -3 })).toContain('3 min plus tard');
+    expect(say({ kind: 'heure', value: 0 })).toBe(
+      'v4r corrige l’heure de début',
     );
   });
 

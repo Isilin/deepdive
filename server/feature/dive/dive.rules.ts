@@ -41,6 +41,9 @@ export const defaultRoles = (
 
 export const REPORT_MAX = 8000;
 
+/** How far back the start of a dive can be corrected. */
+export const START_HOURS_MAX = 24;
+
 /** Wounds a diver can take. */
 export const PV_MAX = 3;
 /** Highest CPU a program can take. */

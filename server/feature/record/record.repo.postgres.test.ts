@@ -116,7 +116,7 @@ describe('closing', () => {
     ).rejects.toMatchObject(refused(409, 'DIVE_NOT_STARTED'));
     await expect(
       dives(alice).addMember(id, dana.dreadcastId),
-    ).rejects.toMatchObject(refused(409, 'DIVE_STARTED'));
+    ).rejects.toMatchObject(refused(409, 'DIVE_ENDED'));
   });
 
   it('holds in the database too', async () => {

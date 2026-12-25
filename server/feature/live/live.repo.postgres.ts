@@ -8,6 +8,7 @@ import {
   dive_member,
   live_member,
   live_program,
+  player,
 } from '../../db/schema.js';
 import {
   conflict,
@@ -20,11 +21,17 @@ import {
   decodeRoles,
   diveEnded,
   requireManager,
+  requireUsable,
   rolesOf,
   UNKNOWN_DIVE,
   UNKNOWN_MEMBER,
 } from '../dive/dive.access.js';
-import { byName, isOperator, phaseOf } from '../dive/dive.rules.js';
+import {
+  byName,
+  isOperator,
+  phaseOf,
+  START_HOURS_MAX,
+} from '../dive/dive.rules.js';
 import { diverCpu, diverStorage } from '../diver/diver.rules.js';
 import type { LiveRepo } from './live.repo.js';
 import { LiveDive } from './live.schema.js';
@@ -82,6 +89,7 @@ const membersOf = async (tx: Tx, id: string) => {
     .select({
       dreadcastId: live_member.player_id,
       name: live_member.name,
+      playerName: player.name,
       avatarUrl: live_member.avatar_url,
       pv: live_member.pv,
       naturalUba: live_member.natural_uba,
@@ -96,6 +104,7 @@ const membersOf = async (tx: Tx, id: string) => {
         eq(dive_member.player_id, live_member.player_id),
       ),
     )
+    .innerJoin(player, eq(player.dreadcast_id, live_member.player_id))
     .where(eq(live_member.dive_id, id))
     .orderBy(asc(dive_member.arrival));
   const programs = await programsOf(tx, id);
@@ -158,27 +167,39 @@ const getLive = async (tx: Tx, caller: Caller, id: string) => {
   });
 };
 
-/** Waits for its turn, then checks that the caller acts for this diver. */
-const requireTurn = async (
-  tx: Tx,
-  caller: Caller,
-  id: string,
-  dreadcastId: string,
-  operatorOnly = false,
-) => {
-  const access = await accessOf(tx, caller, id);
-  if (operatorOnly && !access.loadAll) {
-    throw forbidden('Seul l’opérateur échange des programmes en plongée.');
-  }
-  if (dreadcastId !== caller.dreadcastId && !access.loadAll) {
-    throw forbidden('Seuls le plongeur et l’opérateur agissent ici.');
-  }
+/** Each action waits for the one before it. */
+const lockLive = async (tx: Tx, id: string) => {
   const { rows } = await tx.execute(
     sql`SELECT private.lock_live(${id}::uuid) AS live`,
   );
   if (!rows[0]?.live) {
     throw conflict('Cette plongée n’est pas en cours.', 'DIVE_NOT_STARTED');
   }
+};
+
+const OPERATOR_SWAPS = 'Seul l’opérateur échange des programmes en plongée.';
+const OPERATOR_LOADS =
+  'En plongée, seul l’opérateur change le contenu de l’implant.';
+
+/**
+ * Waits for its turn, then checks that the caller acts for this diver.
+ * `operatorOnly` says why the diver alone may not.
+ */
+const requireTurn = async (
+  tx: Tx,
+  caller: Caller,
+  id: string,
+  dreadcastId: string,
+  operatorOnly?: string,
+) => {
+  const access = await accessOf(tx, caller, id);
+  if (operatorOnly !== undefined && !access.loadAll) {
+    throw forbidden(operatorOnly);
+  }
+  if (dreadcastId !== caller.dreadcastId && !access.loadAll) {
+    throw forbidden('Seuls le plongeur et l’opérateur agissent ici.');
+  }
+  await lockLive(tx, id);
   const roles = await rolesOf(tx, id, dreadcastId);
   if (!roles) {
     throw notFound(UNKNOWN_MEMBER);
@@ -186,6 +207,7 @@ const requireTurn = async (
   if (isOperator(roles)) {
     throw unprocessable('L’opérateur reste hors de la Matrice.');
   }
+  return access;
 };
 
 const programWhere = (id: string, dreadcastId: string, programId: string) =>
@@ -195,13 +217,13 @@ const programWhere = (id: string, dreadcastId: string, programId: string) =>
     eq(live_program.program_id, programId),
   );
 
-const requireProgram = async (
+const findProgram = async (
   tx: Tx,
   id: string,
   dreadcastId: string,
   programId: string,
 ) => {
-  const program = firstOrNull(
+  return firstOrNull(
     await tx
       .select({
         location: live_program.location,
@@ -212,6 +234,10 @@ const requireProgram = async (
       .from(live_program)
       .where(programWhere(id, dreadcastId, programId)),
   );
+};
+
+const requireProgram = async (...where: Parameters<typeof findProgram>) => {
+  const program = await findProgram(...where);
   if (!program) {
     throw notFound(UNKNOWN_PROGRAM);
   }
@@ -240,6 +266,25 @@ export const makeLiveRepo = (db: Db, caller: Caller): LiveRepo => ({
         throw unprocessable('Ajoutez au moins un plongeur avant de lancer.');
       }
       await tx.execute(sql`SELECT private.start_dive(${id}::uuid)`);
+      return getLive(tx, caller, id);
+    }),
+
+  setStart: (id, startedAt) =>
+    withUser(db, caller, async (tx) => {
+      await requireManager(tx, caller, id);
+      await lockLive(tx, id);
+      const age = Date.now() - Date.parse(startedAt);
+      if (age < 0) {
+        throw unprocessable('La plongée n’a pas pu commencer dans le futur.');
+      }
+      if (age > START_HOURS_MAX * 3_600_000) {
+        throw unprocessable(
+          `Le début ne peut pas remonter à plus de ${START_HOURS_MAX} heures.`,
+        );
+      }
+      await tx.execute(
+        sql`SELECT private.set_dive_start(${id}::uuid, ${startedAt}::timestamptz)`,
+      );
       return getLive(tx, caller, id);
     }),
 
@@ -302,7 +347,7 @@ export const makeLiveRepo = (db: Db, caller: Caller): LiveRepo => ({
 
   swap: (id, dreadcastId, entering, leaving) =>
     withUser(db, caller, async (tx) => {
-      await requireTurn(tx, caller, id, dreadcastId, true);
+      await requireTurn(tx, caller, id, dreadcastId, OPERATOR_SWAPS);
       const target = await requireProgram(tx, id, dreadcastId, entering);
       if (leaving !== null) {
         const other = await requireProgram(tx, id, dreadcastId, leaving);
@@ -316,6 +361,46 @@ export const makeLiveRepo = (db: Db, caller: Caller): LiveRepo => ({
       await tx.execute(
         sql`SELECT private.swap_program(${id}::uuid, ${dreadcastId}, ${entering}::uuid, ${leaving}::uuid)`,
       );
+      return getLive(tx, caller, id);
+    }),
+
+  load: (id, dreadcastId, programId, location) =>
+    withUser(db, caller, async (tx) => {
+      await requireTurn(
+        tx,
+        caller,
+        id,
+        dreadcastId,
+        location === 'embarque' ? OPERATOR_LOADS : undefined,
+      );
+      const loaded = await findProgram(tx, id, dreadcastId, programId);
+      if (loaded && loaded.location !== location) {
+        throw conflict(
+          'Ce programme est déjà dans la plongée : l’opérateur peut l’échanger.',
+          'PROGRAM_LOADED',
+        );
+      }
+      if (!loaded) {
+        await requireUsable(tx, dreadcastId, programId);
+        await tx.execute(
+          sql`SELECT private.load_live(${id}::uuid, ${dreadcastId}, ${programId}::uuid, ${location})`,
+        );
+      }
+      return getLive(tx, caller, id);
+    }),
+
+  unload: (id, dreadcastId, programId) =>
+    withUser(db, caller, async (tx) => {
+      const access = await requireTurn(tx, caller, id, dreadcastId);
+      const loaded = await findProgram(tx, id, dreadcastId, programId);
+      if (loaded?.location === 'embarque' && !access.loadAll) {
+        throw forbidden(OPERATOR_LOADS);
+      }
+      if (loaded) {
+        await tx.execute(
+          sql`SELECT private.unload_live(${id}::uuid, ${dreadcastId}, ${programId}::uuid)`,
+        );
+      }
       return getLive(tx, caller, id);
     }),
 });

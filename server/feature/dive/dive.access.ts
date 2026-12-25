@@ -1,10 +1,15 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 
 import type { Caller, Tx } from '../../db/client.js';
 import { decodeRows, firstOrNull } from '../../db/rows.js';
-import { dive, dive_member } from '../../db/schema.js';
-import { conflict, forbidden, notFound } from '../../platform/http-errors.js';
+import { dive, dive_member, program } from '../../db/schema.js';
+import {
+  conflict,
+  forbidden,
+  notFound,
+  unprocessable,
+} from '../../platform/http-errors.js';
 import { DiveRoleSchema } from '../diver/diver.schema.js';
 import { isOperator, managesDive, phaseOf } from './dive.rules.js';
 
@@ -58,6 +63,10 @@ const readAccess = async (tx: Tx, caller: Caller, id: string) => {
 export const accessOf = async (tx: Tx, caller: Caller, id: string) =>
   (await readAccess(tx, caller, id)).access;
 
+/** Where the dive stands; 404 when the caller is not in it. */
+export const phaseFor = async (tx: Tx, caller: Caller, id: string) =>
+  (await readAccess(tx, caller, id)).phase;
+
 /** Returns where the dive stands. */
 export const requireManager = async (tx: Tx, caller: Caller, id: string) => {
   const { access, phase } = await readAccess(tx, caller, id);
@@ -69,17 +78,39 @@ export const requireManager = async (tx: Tx, caller: Caller, id: string) => {
   return phase;
 };
 
-/** The team and the loadouts are frozen once the dive has started. */
+/** The preparation is over once the dive has started: see LiveRepo. */
 export const requirePreparation = async (
   tx: Tx,
   caller: Caller,
   id: string,
 ) => {
-  if ((await readAccess(tx, caller, id)).phase !== 'preparation') {
+  if ((await phaseFor(tx, caller, id)) !== 'preparation') {
     throw conflict(
-      'La plongée est lancée : l’équipe et les chargements ne changent plus.',
+      'La plongée est lancée : corrigez les chargements depuis l’écran de plongée.',
       'DIVE_STARTED',
     );
+  }
+};
+
+/** The caller sees the program, and the diver may take it along. */
+export const requireUsable = async (
+  tx: Tx,
+  dreadcastId: string,
+  programId: string,
+) => {
+  const target = firstOrNull(
+    await tx
+      .select({
+        usable: sql<boolean>`private.can_use_program(${program.id}, ${dreadcastId})`,
+      })
+      .from(program)
+      .where(eq(program.id, programId)),
+  );
+  if (!target) {
+    throw notFound('Programme introuvable.');
+  }
+  if (!target.usable) {
+    throw unprocessable('Ce plongeur n’a pas accès à ce programme.');
   }
 };
 

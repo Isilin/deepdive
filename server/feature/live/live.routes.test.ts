@@ -57,6 +57,16 @@ it('goes from the start to the reset', async () => {
     events: [{ kind: 'blessure', value: 1 }, { kind: 'debut' }],
   });
 
+  const correction = `${path}/start`;
+  expect((await call(correction, 'PUT', { startedAt: '21:15' })).status).toBe(
+    400,
+  );
+  const startedAt = new Date(Date.now() - 60_000).toISOString();
+  expect((await call(correction, 'PUT', { startedAt })).status).toBe(200);
+  const program = `${path}/members/${TEST_USER.dreadcastId}/programs/${dive.id}`;
+  expect((await call(program, 'PUT', { location: 'stocke' })).status).toBe(404);
+  expect((await call(program, 'DELETE')).status).toBe(200);
+
   expect((await call(path, 'DELETE')).status).toBe(204);
   expect(await liveOf(await call(path))).toBeNull();
 });

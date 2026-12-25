@@ -4,7 +4,7 @@ import { ACTIVE_CPU_MAX, PV_MAX } from '../dive/dive.rules.js';
 import { DiveAccess, DiveProgram } from '../dive/dive.schema.js';
 import { DiveRoleSchema } from '../diver/diver.schema.js';
 
-/** A program during the dive, as it was when it started. */
+/** A program during the dive, as it was when it was loaded. */
 export const LiveProgram = DiveProgram.omit({ usable: true, readable: true })
   .extend({
     /** CPU taken while it runs; null: off. */
@@ -18,6 +18,8 @@ export const LiveMember = z
     dreadcastId: z.string(),
     /** Persona, or name of the player without a sheet. */
     name: z.string(),
+    /** Name in the game. */
+    playerName: z.string(),
     avatarUrl: z.string().nullable(),
     roles: z.array(DiveRoleSchema),
     pv: z.number(),
@@ -40,6 +42,12 @@ export const LIVE_EVENTS = [
   'poste',
   'fin',
   'reprise',
+  // Corrections made during the dive.
+  'arrivee',
+  'depart',
+  'stocke',
+  'retrait',
+  'heure',
 ] as const;
 
 /** A line of the journal, with the names of the moment. */
@@ -55,7 +63,7 @@ export const LiveEvent = z
     programName: z.string().nullable(),
     /** The program that left the implant. */
     otherProgramName: z.string().nullable(),
-    /** PV left, or CPU taken. */
+    /** PV left, CPU taken, or minutes the clock gained. */
     value: z.number().nullable(),
     roles: z.array(DiveRoleSchema).nullable(),
   })
@@ -97,4 +105,7 @@ export const SwapPayload = z.object({
   entering: z.uuid(),
   /** null: there is room, nothing leaves the implant. */
   leaving: z.uuid().nullable(),
+});
+export const StartPayload = z.object({
+  startedAt: z.iso.datetime({ offset: true }),
 });

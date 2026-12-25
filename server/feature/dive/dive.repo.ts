@@ -22,14 +22,17 @@ export interface DiveRepo {
     payload: UpdateDivePayload,
   ) => Promise<DiveDetail>;
   readonly remove: (id: string) => Promise<void>;
-  /** Places come from the player's specialties. */
+  /** Places come from the player's specialties. Also during the dive. */
   readonly addMember: (id: string, dreadcastId: string) => Promise<DiveDetail>;
   readonly setRoles: (
     id: string,
     dreadcastId: string,
     roles: ReadonlyArray<DiveRole>,
   ) => Promise<DiveDetail>;
-  /** The caller may leave; only a manager removes someone else. */
+  /**
+   * The caller may leave; only a manager removes someone else. Also during
+   * the dive: the journal keeps what they did.
+   */
   readonly removeMember: (id: string, dreadcastId: string) => Promise<void>;
   /** Adds the crew's members and gives them its places; keeps the others. */
   readonly applyCrew: (id: string, crewId: string) => Promise<DiveDetail>;
