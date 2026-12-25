@@ -1,0 +1,60 @@
+import type { LiveAction } from '../model/live.actions';
+import styles from './Pv.module.css';
+
+import { MinusIcon, PlusIcon } from '@/ui';
+import { PV_MAX } from '@server/feature/dive/dive.rules';
+import type { LiveMember } from '@server/feature/live/live.schema';
+
+/** Wounds: a figure, and the colour of how bad it is. */
+export const PvBadge = ({
+  pv,
+  compact = false,
+}: {
+  pv: number;
+  /** Where the width is short: "2 / 3". */
+  compact?: boolean;
+}) => (
+  <span
+    className={styles.badge}
+    data-pv={pv}
+    data-size={compact ? 'compact' : undefined}
+  >
+    {pv} / {PV_MAX}
+    <span className={styles.unit}> PV</span>
+  </span>
+);
+
+interface PvControlProps {
+  member: LiveMember;
+  disabled: boolean;
+  onAct: (order: LiveAction) => void;
+}
+
+export const PvControl = ({
+  member: { dreadcastId, name, pv },
+  disabled,
+  onAct,
+}: PvControlProps) => {
+  const set = (next: number) => onAct({ action: 'pv', dreadcastId, pv: next });
+  return (
+    <span className={styles.control}>
+      <button
+        type="button"
+        aria-label={`Retirer 1 PV à ${name}`}
+        disabled={disabled || pv === 0}
+        onClick={() => set(pv - 1)}
+      >
+        <MinusIcon width={18} height={18} />
+      </button>
+      <PvBadge pv={pv} />
+      <button
+        type="button"
+        aria-label={`Rendre 1 PV à ${name}`}
+        disabled={disabled || pv === PV_MAX}
+        onClick={() => set(pv + 1)}
+      >
+        <PlusIcon width={18} height={18} />
+      </button>
+    </span>
+  );
+};

@@ -22,6 +22,13 @@
       "when": 1798138810219,
       "tag": "0002_dives_crews",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798140778590,
+      "tag": "0003_live_dive",
+      "breakpoints": true
     }
   ]
 }

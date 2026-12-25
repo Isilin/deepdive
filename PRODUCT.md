@@ -113,10 +113,11 @@ partagé.
 - Import des UBA depuis un build DC Simulator.
 - Abonnement.
 
-### Points ouverts
+### Temps réel
 
-- Transport du temps réel : il doit marcher sur les fonctions Vercel (dev) et dans le conteneur Node
-  (prod).
+- Chaque écran demande une fois par seconde ce qui a changé depuis la dernière révision reçue ; la
+  réponse est vide s'il n'y a rien. Ce choix marche sur les fonctions Vercel (dev) comme dans le
+  conteneur Node (prod).
 
 ## Brand Commitments
 

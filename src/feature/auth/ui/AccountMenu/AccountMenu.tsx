@@ -5,7 +5,7 @@ import { useState } from 'react';
 import styles from './AccountMenu.module.css';
 
 import { useAuthUser } from '@/feature/auth/model';
-import { UpDownIcon } from '@/ui';
+import { menuItemClass, MenuPopup, UpDownIcon } from '@/ui';
 
 /** dc-auth's page of the account (password), shared by the Dreadcast tools. */
 const DC_AUTH_ACCOUNT_URL = 'https://dc-auth.isilinbn.fr/compte';
@@ -28,40 +28,31 @@ export const AccountMenu = () => {
         <span className={styles.name}>{user.name}</span>
         <UpDownIcon width={16} height={16} className={styles.chevron} />
       </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner
-          className={styles.positioner}
-          align="end"
-          sideOffset={6}
-          collisionPadding={8}
+      <MenuPopup>
+        <p className={styles.identity}>
+          <span className={styles.fullName}>{user.name}</span>
+          ID matriciel {user.dreadcastId}
+        </p>
+        <Menu.LinkItem
+          className={menuItemClass}
+          href={DC_AUTH_ACCOUNT_URL}
+          target="_blank"
+          rel="noreferrer"
         >
-          <Menu.Popup className={styles.popup}>
-            <p className={styles.identity}>
-              <span className={styles.fullName}>{user.name}</span>
-              ID matriciel {user.dreadcastId}
-            </p>
-            <Menu.LinkItem
-              className={styles.item}
-              href={DC_AUTH_ACCOUNT_URL}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Changer de mot de passe
-            </Menu.LinkItem>
-            <Menu.Item
-              className={styles.item}
-              closeOnClick={false}
-              disabled={isSigningOut}
-              onClick={() => {
-                setIsSigningOut(true);
-                void signOut();
-              }}
-            >
-              {isSigningOut ? 'Déconnexion…' : 'Se déconnecter'}
-            </Menu.Item>
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
+          Changer de mot de passe
+        </Menu.LinkItem>
+        <Menu.Item
+          className={menuItemClass}
+          closeOnClick={false}
+          disabled={isSigningOut}
+          onClick={() => {
+            setIsSigningOut(true);
+            void signOut();
+          }}
+        >
+          {isSigningOut ? 'Déconnexion…' : 'Se déconnecter'}
+        </Menu.Item>
+      </MenuPopup>
     </Menu.Root>
   );
 };

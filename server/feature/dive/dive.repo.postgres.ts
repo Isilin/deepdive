@@ -20,64 +20,24 @@ import {
   unprocessable,
 } from '../../platform/http-errors.js';
 import type { DiveRole } from '../diver/diver.rules.js';
-import { DiveRoleSchema } from '../diver/diver.schema.js';
+import {
+  accessOf,
+  decodeRoles,
+  requireManager,
+  requirePreparation,
+  rolesOf,
+  UNKNOWN_DIVE,
+  UNKNOWN_MEMBER,
+} from './dive.access.js';
 import type { DiveRepo } from './dive.repo.js';
-import { defaultRoles, isOperator, managesDive } from './dive.rules.js';
+import { byName, defaultRoles, isOperator } from './dive.rules.js';
 import { DiveDetail, DiveProgram, DiveSummary } from './dive.schema.js';
 
-const UNKNOWN_DIVE = 'Plongée introuvable.';
-const UNKNOWN_MEMBER = 'Ce joueur ne fait plus partie de la plongée.';
-
-const decodeRoles = decodeRows(z.array(DiveRoleSchema));
 const decodeSummaries = decodeRows(z.array(DiveSummary));
 const decodeDetail = decodeRows(DiveDetail);
 const decodeLoaded = decodeRows(
   z.array(DiveProgram.extend({ playerId: z.string() })),
 );
-
-const rolesOf = async (tx: Tx, id: string, dreadcastId: string) => {
-  const member = firstOrNull(
-    await tx
-      .select({ roles: dive_member.roles })
-      .from(dive_member)
-      .where(
-        and(
-          eq(dive_member.dive_id, id),
-          eq(dive_member.player_id, dreadcastId),
-        ),
-      ),
-  );
-  return member && decodeRoles(member.roles);
-};
-
-/** What the caller is to the dive; 404 when they are not in it. */
-const accessOf = async (tx: Tx, caller: Caller, id: string) => {
-  const row = firstOrNull(
-    await tx
-      .select({ createdBy: dive.created_by })
-      .from(dive)
-      .where(eq(dive.id, id)),
-  );
-  if (!row) {
-    throw notFound(UNKNOWN_DIVE);
-  }
-  const roles = (await rolesOf(tx, id, caller.dreadcastId)) ?? [];
-  const isCreator = row.createdBy === caller.dreadcastId;
-  return {
-    manage: isCreator || managesDive(roles),
-    loadAll: isOperator(roles),
-    remove: isCreator,
-  };
-};
-
-const requireManager = async (tx: Tx, caller: Caller, id: string) => {
-  const access = await accessOf(tx, caller, id);
-  if (!access.manage) {
-    throw forbidden(
-      'Seuls le créateur, le chef et l’opérateur organisent cette plongée.',
-    );
-  }
-};
 
 /** The diver themself, or the operator; 404 when they are not in the team. */
 const requireLoader = async (
@@ -92,6 +52,7 @@ const requireLoader = async (
       'Seuls le plongeur et l’opérateur choisissent ce chargement.',
     );
   }
+  await requirePreparation(tx, caller, id);
   const roles = await rolesOf(tx, id, dreadcastId);
   if (!roles) {
     throw notFound(UNKNOWN_MEMBER);
@@ -112,7 +73,7 @@ const loadedPrograms = async (tx: Tx, id: string) => {
     FROM private.dive_programs(${id}::uuid)
   `);
   const byPlayer = new Map<string, DiveProgram[]>();
-  for (const { playerId, ...loaded } of decodeLoaded(rows)) {
+  for (const { playerId, ...loaded } of byName(decodeLoaded(rows))) {
     byPlayer.set(playerId, [...(byPlayer.get(playerId) ?? []), loaded]);
   }
   return byPlayer;
@@ -129,6 +90,7 @@ const getDetail = async (tx: Tx, caller: Caller, id: string) => {
         objective: dive.objective,
         briefing: dive.briefing,
         updatedAt: dive.updated_at,
+        startedAt: dive.started_at,
         creatorId: player.dreadcast_id,
         creatorName: player.name,
       })
@@ -249,6 +211,7 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
           name: dive.name,
           scheduledAt: dive.scheduled_at,
           objective: dive.objective,
+          startedAt: dive.started_at,
         })
         .from(dive)
         .orderBy(asc(dive.scheduled_at), asc(dive.created_at));
@@ -303,6 +266,7 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
           objective: payload.objective,
           briefing: payload.briefing,
           updated_at: sql`now()`,
+          revision: sql`${dive.revision} + 1`,
         })
         .where(
           and(
@@ -332,13 +296,14 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
   addMember: (id, dreadcastId) =>
     withUser(db, caller, async (tx) => {
       await requireManager(tx, caller, id);
+      await requirePreparation(tx, caller, id);
       await join(tx, id, dreadcastId);
       return getDetail(tx, caller, id);
     }),
 
   setRoles: (id, dreadcastId, roles: ReadonlyArray<DiveRole>) =>
     withUser(db, caller, async (tx) => {
-      await requireManager(tx, caller, id);
+      const { isLive } = await requireManager(tx, caller, id);
       const updated = await tx
         .update(dive_member)
         .set({ roles: [...roles] })
@@ -352,6 +317,11 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
       if (updated.length === 0) {
         throw notFound(UNKNOWN_MEMBER);
       }
+      if (isLive) {
+        await tx.execute(
+          sql`SELECT private.log_live_roles(${id}::uuid, ${dreadcastId})`,
+        );
+      }
       return getDetail(tx, caller, id);
     }),
 
@@ -362,6 +332,7 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
       } else {
         await requireManager(tx, caller, id);
       }
+      await requirePreparation(tx, caller, id);
       await tx
         .delete(dive_member)
         .where(
@@ -375,6 +346,7 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
   applyCrew: (id, crewId) =>
     withUser(db, caller, async (tx) => {
       await requireManager(tx, caller, id);
+      await requirePreparation(tx, caller, id);
       await joinCrew(tx, id, crewId);
       return getDetail(tx, caller, id);
     }),

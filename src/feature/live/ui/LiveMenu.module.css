@@ -1,0 +1,21 @@
+.hint {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.members {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: 20px;
+    overflow-wrap: anywhere;
+  }
+
+  & b {
+    font-weight: 600;
+  }
+}

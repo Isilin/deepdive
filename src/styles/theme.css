@@ -37,6 +37,8 @@
   --type-body: 0.875rem;
   --type-title: 1.0625rem;
   --type-page: 1.25rem;
+  /* The clock of a live dive, read from across the desk. */
+  --type-timer: 2.125rem;
 
   --space-1: 4px;
   --space-2: 8px;

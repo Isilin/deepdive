@@ -380,6 +380,10 @@ export const dive = pgTable(
     updated_at: timestamptz()
       .default(sql`now()`)
       .notNull(),
+    /** null: still being prepared. Set by private.start_dive. */
+    started_at: timestamptz(),
+    /** Goes up with each change of the live dive: what a screen has seen. */
+    revision: integer().default(0).notNull(),
   },
   (table) => [
     index('dive_created_by_idx').on(table.created_by),
@@ -525,6 +529,146 @@ export const dive_program = pgTable(
     check(
       'valid_dive_program_location',
       sql`location = ANY (ARRAY['embarque'::text, 'stocke'::text])`,
+    ),
+  ],
+);
+
+/**
+ * A member during the dive, as they were when it started: a sheet corrected
+ * since changes nothing here. Filled and emptied by private.start_dive and
+ * private.reset_dive: the preparation stays as it was.
+ */
+export const live_member = pgTable(
+  'live_member',
+  {
+    dive_id: uuid().notNull(),
+    player_id: text().notNull(),
+    /** Persona, or name of the player without a sheet. */
+    name: text().notNull(),
+    avatar_url: text(),
+    /** null: no sheet, storage and CPU are unknown. */
+    natural_uba: integer(),
+    equipment_uba: integer(),
+    pv: smallint().default(3).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.dive_id, table.player_id] }),
+    foreignKey({
+      name: 'live_member_member_fk',
+      columns: [table.dive_id, table.player_id],
+      foreignColumns: [dive_member.dive_id, dive_member.player_id],
+    }).onDelete('cascade'),
+    pgPolicy('Members and creator follow the divers', {
+      as: 'permissive',
+      for: 'select',
+      to: ['authenticated'],
+      using: sql`private.can_read_dive(dive_id)`,
+    }),
+    pgPolicy('Divers and operator count the wounds', {
+      as: 'permissive',
+      for: 'update',
+      to: ['authenticated'],
+      using: sql`player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)`,
+      withCheck: sql`player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)`,
+    }),
+    check('valid_live_pv', sql`pv BETWEEN 0 AND 3`),
+  ],
+);
+
+/**
+ * A program during the dive, in the version it had when it started. No link
+ * to the program: its author may delete it, the dive keeps what it used.
+ */
+export const live_program = pgTable(
+  'live_program',
+  {
+    dive_id: uuid().notNull(),
+    player_id: text().notNull(),
+    program_id: uuid().notNull(),
+    location: text().notNull(),
+    /** CPU taken while it runs; null: off. */
+    active_cpu: smallint(),
+    name: text().notNull(),
+    type: text().notNull(),
+    version_label: text().notNull(),
+    class: smallint().notNull(),
+    class_min: smallint(),
+    class_max: smallint(),
+    variable_cpu: boolean().notNull(),
+    scope: text(),
+    validated: boolean().notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.dive_id, table.player_id, table.program_id],
+    }),
+    foreignKey({
+      name: 'live_program_member_fk',
+      columns: [table.dive_id, table.player_id],
+      foreignColumns: [live_member.dive_id, live_member.player_id],
+    }).onDelete('cascade'),
+    pgPolicy('Members and creator follow the programs', {
+      as: 'permissive',
+      for: 'select',
+      to: ['authenticated'],
+      using: sql`private.can_read_dive(dive_id)`,
+    }),
+    pgPolicy('Divers and operator run the programs', {
+      as: 'permissive',
+      for: 'update',
+      to: ['authenticated'],
+      using: sql`player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)`,
+      withCheck: sql`player_id = (SELECT private.user_id()) OR private.is_dive_operator(dive_id)`,
+    }),
+    check(
+      'valid_live_program_state',
+      sql`(location = 'embarque'::text) OR (location = 'stocke'::text AND active_cpu IS NULL)`,
+    ),
+    check('valid_live_program_cpu', sql`active_cpu BETWEEN 1 AND 10`),
+  ],
+);
+
+/**
+ * Journal of a dive, with the names of the moment. Only private.log_live
+ * writes it, in the name of the caller.
+ */
+export const dive_event = pgTable(
+  'dive_event',
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    dive_id: uuid()
+      .notNull()
+      .references(() => dive.id, { onDelete: 'cascade' }),
+    at: timestamptz()
+      .default(sql`clock_timestamp()`)
+      .notNull(),
+    kind: text().notNull(),
+    actor_id: text().references(() => player.dreadcast_id, {
+      onDelete: 'set null',
+    }),
+    actor_name: text().notNull(),
+    /** Who it happened to. */
+    member_id: text(),
+    member_name: text(),
+    program_name: text(),
+    /** The program that left the implant in a swap. */
+    other_program_name: text(),
+    /** PV left, or CPU taken. */
+    value: smallint(),
+    /** New places of the member. */
+    roles: text().array(),
+  },
+  (table) => [
+    index('dive_event_dive_id_idx').on(table.dive_id, table.id),
+    pgPolicy('Members and creator read the journal', {
+      as: 'permissive',
+      for: 'select',
+      to: ['authenticated'],
+      using: sql`private.can_read_dive(dive_id)`,
+    }),
+    check(
+      'valid_dive_event_kind',
+      sql`kind = ANY (ARRAY['debut'::text, 'blessure'::text, 'soin'::text, 'active'::text, 'coupe'::text, 'echange'::text, 'poste'::text])`,
     ),
   ],
 );

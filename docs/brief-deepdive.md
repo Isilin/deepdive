@@ -83,7 +83,7 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 2. **Plongeurs et programmes** (fait le 2026-12-24). Fiche de plongeur avec stockage et CPU calculés, catalogue, fiche de
    programme, versions, diffusion, import des 59 programmes, rattachement par un administrateur.
 3. **Préparation** (fait le 2026-12-24). Plongées, équipe et postes, chargement embarqué et stocké, équipes types.
-4. **Direct.** Timer, activations, PV, échanges, journal, vues par poste, perte de connexion.
+4. **Direct** (fait le 2026-12-24). Timer, activations, PV, échanges, journal, vues par poste, perte de connexion.
 5. **Après la plongée.** Clôture, compte rendu, journal relisible, partage par lien.
 6. **Production.** Base sur `forge-pg`, Coolify, `deepdive.isilinbn.fr`, client dc-auth de prod, thème
    DeepDive sur la page de connexion de dc-auth.
@@ -107,3 +107,16 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 - Charger une équipe type ajoute ses plongeurs et leur donne ses postes, sans retirer personne. Une plongée créée avec elle prend exactement cette équipe. Une équipe type n'est visible que de son propriétaire.
 - Un joueur sans fiche peut plonger : son stockage est dit inconnu.
 - La date et le briefing refusent d'écraser une correction faite entre-temps ; postes et chargements s'enregistrent un geste à la fois.
+
+## Règles fixées à l'étape 4
+
+- Le créateur, le chef et l'opérateur lancent la plongée. Le timer compte le temps écoulé, sur l'horloge du serveur.
+- Au lancement, l'équipe, les chargements, le stockage, le CPU et la version des programmes sont figés : une fiche corrigée ou un programme supprimé ensuite ne change rien à la plongée en cours. Les postes et le briefing restent modifiables.
+- « Remettre à zéro » (le [CLEAR] du tableur) ramène la plongée en préparation, avec les chargements d'avant le lancement ; timer, PV et journal sont perdus.
+- Un chef qui n'est pas opérateur n'agit que sur son propre panneau. L'opérateur n'a ni PV ni programmes.
+- Qui devient opérateur en pleine plongée voit ses programmes coupés.
+- Un ordre dit l'état voulu (« 2 PV »), pas un écart : donné deux fois, par le plongeur et par l'opérateur, il ne compte qu'une fois.
+- Un échange peut se faire sans rien retirer de l'implant ; le stockage dépassé est alors signalé.
+- Un programme à CPU variable propose chaque CPU de la plage de son auteur ; l'interrupteur prend le plus petit.
+- À 0 PV, l'app ne coupe rien : elle le montre.
+- Connexion perdue : le dernier état et le timer restent affichés, les commandes sont grisées, l'écran réessaie seul.

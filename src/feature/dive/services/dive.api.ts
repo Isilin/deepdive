@@ -37,10 +37,12 @@ const WRITE: ApiCallOptions = {
   apiMessage: true,
 };
 
-const STALE_TIME = 10_000;
+const STALE_TIME = 5_000;
 /** The team prepares a dive together: each sees what the others do. */
-const TEAM_REFRESH = 10_000;
-const DIVES_KEY = ['dives'] as const;
+const TEAM_REFRESH = 5_000;
+export const DIVES_KEY = ['dives'] as const;
+/** The live screen of a dive (feature/live). */
+export const liveKey = (id: string) => [...DIVES_KEY, 'live', id] as const;
 
 export const divesQuery = queryOptions({
   queryKey: [...DIVES_KEY, 'list'],
@@ -59,7 +61,6 @@ export const diveQuery = (id: string) =>
   queryOptions({
     queryKey: [...DIVES_KEY, 'one', id],
     staleTime: STALE_TIME,
-    refetchInterval: TEAM_REFRESH,
     queryFn: async ({ signal }): Promise<DiveDetail | null> => {
       try {
         const { dive } = await callApi(
@@ -78,6 +79,9 @@ export const diveQuery = (id: string) =>
         throw error;
       }
     },
+    // Once it has started, the live screen follows it (feature/live).
+    refetchInterval: ({ state }) =>
+      state.data?.startedAt ? false : TEAM_REFRESH,
   });
 
 /** Ids of the programs a member can take, among those the player sees. */
@@ -156,6 +160,7 @@ const useKeepDive = () => {
   const queryClient = useQueryClient();
   return (dive: DiveDetail) => {
     queryClient.setQueryData(diveQuery(dive.id).queryKey, dive);
+    void queryClient.invalidateQueries({ queryKey: liveKey(dive.id) });
     void queryClient.invalidateQueries({ queryKey: divesQuery.queryKey });
   };
 };

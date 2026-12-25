@@ -26,7 +26,10 @@ const LoadoutPage = () => {
           </Link>
         );
         const canLoad =
-          member && !isOperator(member.roles) && (isOwn || dive.access.loadAll);
+          member &&
+          !dive.startedAt &&
+          !isOperator(member.roles) &&
+          (isOwn || dive.access.loadAll);
         return (
           <>
             <PageHeader
@@ -44,8 +47,9 @@ const LoadoutPage = () => {
               ) : (
                 <StatePanel title="Rien à charger ici" actions={back}>
                   <p>
-                    Seuls le plongeur et l’opérateur choisissent un chargement,
-                    et l’opérateur n’embarque rien pour lui-même.
+                    {dive.startedAt
+                      ? 'La plongée est lancée : les chargements ne changent plus. L’opérateur échange les programmes depuis l’écran de plongée.'
+                      : 'Seuls le plongeur et l’opérateur choisissent un chargement, et l’opérateur n’embarque rien pour lui-même.'}
                   </p>
                 </StatePanel>
               )}

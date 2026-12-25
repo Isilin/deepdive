@@ -1,0 +1,281 @@
+import { Menu } from '@base-ui/react/menu';
+import { useId } from 'react';
+
+import { formatRoles } from '../model/live.format';
+import { useLiveAction } from '../services/live.api';
+import styles from './DiverPanel.module.css';
+import { PvBadge, PvControl } from './Pv';
+
+import { formatClass } from '@/feature/program';
+import { Gauge, menuItemClass, MenuPopup, Switch } from '@/ui';
+import {
+  cpuChoices,
+  cpuUsed,
+  storageUsed,
+} from '@server/feature/dive/dive.rules';
+import type { LiveMember, LiveProgram } from '@server/feature/live/live.schema';
+
+interface DiverPanelProps {
+  diveId: string;
+  member: LiveMember;
+  isOwn: boolean;
+  /** The caller acts for this diver: themself, or the operator. */
+  canAct: boolean;
+  canSwap: boolean;
+  /** The connection is lost: nothing would arrive. */
+  isLost: boolean;
+  /** One's own panel, read at a glance beside the game. */
+  large?: boolean;
+}
+
+/** A diver in the Matrix: wounds, storage and CPU, programs. */
+export const DiverPanel = ({
+  diveId,
+  member,
+  isOwn,
+  canAct,
+  canSwap,
+  isLost,
+  large = false,
+}: DiverPanelProps) => {
+  const { act, error } = useLiveAction(diveId);
+  const { dreadcastId, name, programs } = member;
+  const loaded = programs.filter(({ location }) => location === 'embarque');
+  const stored = programs.filter(({ location }) => location === 'stocke');
+
+  return (
+    <section
+      id={panelId(dreadcastId)}
+      className={styles.panel}
+      data-size={large ? 'large' : undefined}
+      aria-label={name}
+    >
+      <div className={styles.header}>
+        <div className={styles.identity}>
+          <h2>
+            {name}
+            {isOwn ? <span className={styles.you}> (vous)</span> : null}
+          </h2>
+          <p>{formatRoles(member)}</p>
+        </div>
+        {canAct ? (
+          <PvControl member={member} disabled={isLost} onAct={act} />
+        ) : (
+          <PvBadge pv={member.pv} />
+        )}
+      </div>
+      <div className={styles.gauges}>
+        <Gauge
+          label="CPU"
+          used={cpuUsed(programs)}
+          max={member.cpu}
+          showLeft={large}
+        />
+        <Gauge
+          label="Stockage"
+          used={storageUsed(programs)}
+          max={member.storage}
+        />
+      </div>
+      {error ? (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      ) : null}
+      {loaded.length > 0 ? (
+        <ul className={styles.programs} aria-label="Embarqués">
+          {loaded.map((program) => (
+            <li key={program.id} data-active={program.activeCpu !== null}>
+              {canAct ? (
+                <ProgramSwitch
+                  program={program}
+                  disabled={isLost}
+                  onChange={(cpu) =>
+                    act({
+                      action: 'activation',
+                      dreadcastId,
+                      programId: program.id,
+                      cpu,
+                    })
+                  }
+                />
+              ) : (
+                <ProgramState program={program} />
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={styles.empty}>Implant vide.</p>
+      )}
+      {stored.length > 0 ? (
+        <div className={styles.stored}>
+          <h3>Stockés</h3>
+          <ul>
+            {stored.map((program) => (
+              <li key={program.id}>
+                <ProgramName program={program} />
+                {canSwap ? (
+                  <SwapMenu
+                    entering={program}
+                    loaded={loaded}
+                    memberName={name}
+                    disabled={isLost}
+                    onSwap={(leaving) =>
+                      act({
+                        action: 'swap',
+                        dreadcastId,
+                        entering: program.id,
+                        leaving,
+                      })
+                    }
+                  />
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </section>
+  );
+};
+
+/** Where the bar of a phone leads. */
+export const panelId = (dreadcastId: string) => `plongeur-${dreadcastId}`;
+
+/** The CPU it takes, when its class does not say it. */
+const cpuNote = ({
+  activeCpu,
+  variableCpu,
+  classMin,
+  class: cost,
+}: LiveProgram) => {
+  if (variableCpu) {
+    return activeCpu === null ? null : `${activeCpu} CPU`;
+  }
+  return classMin === null ? null : `${cost} CPU`;
+};
+
+const ProgramName = ({
+  program,
+  note = cpuNote(program),
+}: {
+  program: LiveProgram;
+  note?: string | null;
+}) => (
+  <span className={styles.program}>
+    <span className={styles.name}>{program.name}</span>
+    <span className={styles.kind}>
+      <span className={styles.type}>{program.type}, classe </span>
+      {formatClass(program)}
+      {note === null ? '' : `, ${note}`}
+    </span>
+  </span>
+);
+
+/** What the others see: a state, not something to press. */
+const ProgramState = ({ program }: { program: LiveProgram }) => (
+  <span className={styles.row}>
+    <span className={styles.mark} aria-hidden="true" />
+    <span className={styles.hidden}>
+      {program.activeCpu === null ? 'Éteint :' : 'Actif :'}
+    </span>
+    <ProgramName program={program} />
+  </span>
+);
+
+interface ProgramSwitchProps {
+  program: LiveProgram;
+  disabled: boolean;
+  onChange: (cpu: number | null) => void;
+}
+
+const ProgramSwitch = ({ program, disabled, onChange }: ProgramSwitchProps) => {
+  const choices = cpuChoices(program);
+  const id = useId();
+  return (
+    <>
+      <label className={styles.row} htmlFor={id}>
+        <Switch
+          id={id}
+          checked={program.activeCpu !== null}
+          disabled={disabled}
+          onChange={({ target }) =>
+            onChange(target.checked ? (choices[0] ?? program.class) : null)
+          }
+        />
+        {/* The buttons beside it already say a chosen CPU. */}
+        <ProgramName
+          program={program}
+          note={program.variableCpu ? null : undefined}
+        />
+      </label>
+      {program.variableCpu ? (
+        <fieldset
+          className={styles.choices}
+          aria-label={`CPU de ${program.name}`}
+        >
+          {choices.map((cpu) => (
+            <button
+              key={cpu}
+              type="button"
+              aria-label={`Activer ${program.name} avec ${cpu} CPU`}
+              aria-pressed={program.activeCpu === cpu}
+              disabled={disabled}
+              onClick={() => onChange(cpu)}
+            >
+              {cpu}
+            </button>
+          ))}
+        </fieldset>
+      ) : null}
+    </>
+  );
+};
+
+interface SwapMenuProps {
+  entering: LiveProgram;
+  loaded: ReadonlyArray<LiveProgram>;
+  memberName: string;
+  disabled: boolean;
+  onSwap: (leaving: string | null) => void;
+}
+
+/** The operator puts a stored program in the implant. */
+const SwapMenu = ({
+  entering,
+  loaded,
+  memberName,
+  disabled,
+  onSwap,
+}: SwapMenuProps) => (
+  <Menu.Root>
+    <Menu.Trigger
+      className={styles.swap}
+      disabled={disabled}
+      aria-label={`Échanger ${entering.name} pour ${memberName}`}
+    >
+      Échanger
+    </Menu.Trigger>
+    <MenuPopup>
+      <Menu.Group>
+        <Menu.GroupLabel className={styles.menuLabel}>
+          Embarquer {entering.name}
+        </Menu.GroupLabel>
+        {loaded.map((program) => (
+          <Menu.Item
+            key={program.id}
+            className={menuItemClass}
+            onClick={() => onSwap(program.id)}
+          >
+            À la place de {program.name}
+            {program.activeCpu === null ? '' : ' (actif, sera coupé)'}
+          </Menu.Item>
+        ))}
+        <Menu.Item className={menuItemClass} onClick={() => onSwap(null)}>
+          Sans rien retirer
+        </Menu.Item>
+      </Menu.Group>
+    </MenuPopup>
+  </Menu.Root>
+);

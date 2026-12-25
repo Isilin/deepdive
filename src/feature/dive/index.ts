@@ -1,7 +1,14 @@
-export { formatDiveDate, diverName } from './model/dive.format';
-export { isOperator } from './model/dive.team';
+export { formatDiveDate, formatHour, diverName } from './model/dive.format';
+export { isOperator, managesDive, teamAlerts } from './model/dive.team';
+export {
+  diveQuery,
+  divesQuery,
+  liveKey,
+  type DiveDetail,
+} from './services/dive.api';
 export { DiveForm } from './ui/DiveForm';
 export { DiveList } from './ui/DiveList';
 export { DivePage } from './ui/DivePage';
 export { DiveSheet } from './ui/DiveSheet';
 export { LoadoutEditor } from './ui/LoadoutEditor';
+export { PlaceSelects } from './ui/PlaceSelects';

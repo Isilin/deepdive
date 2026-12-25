@@ -77,6 +77,18 @@ export const CloseIcon = (props: IconProps) => (
   </Icon>
 );
 
+export const MinusIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M6 12h12" />
+  </Icon>
+);
+
+export const PlusIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M6 12h12M12 6v12" />
+  </Icon>
+);
+
 /** Something opens from here, up or down. */
 export const UpDownIcon = (props: IconProps) => (
   <Icon {...props}>

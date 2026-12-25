@@ -36,21 +36,34 @@ export const diverName = (member: {
 /** A dive stays "to come" for a while: it may be under way. */
 const UNDER_WAY_MS = 12 * 3_600_000;
 
-/** Soonest first; then without a date; then the past ones, latest first. */
+/** "21:20", in the player's own time zone. */
+const HOUR = new Intl.DateTimeFormat('fr-FR', {
+  hour: '2-digit',
+  minute: '2-digit',
+});
+export const formatHour = (timestamp: string): string =>
+  HOUR.format(new Date(timestamp));
+
+/** Under way first. Soonest first; then without a date; then the past ones, latest first. */
 export const groupDives = (
   dives: ReadonlyArray<DiveSummary>,
   now: number,
 ): Array<{ title: string; dives: DiveSummary[] }> => {
   const time = ({ scheduledAt }: DiveSummary) => Date.parse(scheduledAt ?? '');
-  const dated = dives
+  const waiting = dives.filter(({ startedAt }) => startedAt === null);
+  const dated = waiting
     .filter(({ scheduledAt }) => scheduledAt !== null)
     .sort((a, b) => time(a) - time(b));
   const isPast = (dive: DiveSummary) => time(dive) + UNDER_WAY_MS < now;
   return [
+    {
+      title: 'En cours',
+      dives: dives.filter(({ startedAt }) => startedAt !== null),
+    },
     { title: 'À venir', dives: dated.filter((dive) => !isPast(dive)) },
     {
       title: 'Date à fixer',
-      dives: dives.filter(({ scheduledAt }) => scheduledAt === null),
+      dives: waiting.filter(({ scheduledAt }) => scheduledAt === null),
     },
     { title: 'Passées', dives: dated.filter(isPast).reverse() },
   ].filter((group) => group.dives.length > 0);

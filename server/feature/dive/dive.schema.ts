@@ -19,6 +19,16 @@ export const MemberRoles = z
   .max(MEMBER_ROLES_MAX)
   .refine((roles) => new Set(roles).size === roles.length);
 
+/** What the caller may do. */
+export const DiveAccess = z.object({
+  /** Team, places, briefing, clock. */
+  manage: z.boolean(),
+  /** The operator: every diver's programs, not only their own. */
+  loadAll: z.boolean(),
+  /** The creator. */
+  remove: z.boolean(),
+});
+
 /** A program a diver takes along, in its current version. */
 export const DiveProgram = z
   .object({
@@ -71,14 +81,9 @@ export const DiveDetail = z
     briefing: z.string(),
     creator: z.object({ dreadcastId: z.string(), name: z.string() }).nullable(),
     updatedAt: z.string(),
-    /** What the caller may do. */
-    access: z.object({
-      /** Team, places, briefing. */
-      manage: z.boolean(),
-      /** Every diver's programs, not only their own. */
-      loadAll: z.boolean(),
-      remove: z.boolean(),
-    }),
+    /** null: still being prepared. */
+    startedAt: z.string().nullable(),
+    access: DiveAccess,
     members: z.array(DiveMember),
   })
   .openapi('DiveDetail');
@@ -90,6 +95,7 @@ export const DiveSummary = z
     name: z.string(),
     scheduledAt: z.string().nullable(),
     objective: z.string(),
+    startedAt: z.string().nullable(),
     members: z.array(
       z.object({
         dreadcastId: z.string(),

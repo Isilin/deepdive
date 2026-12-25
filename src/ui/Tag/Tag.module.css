@@ -14,6 +14,11 @@
     background: var(--warning-surface);
   }
 
+  &[data-tone='danger'] {
+    color: var(--danger);
+    background: var(--danger-surface);
+  }
+
   &[data-tone='success'] {
     color: var(--success);
     background: var(--success-surface);

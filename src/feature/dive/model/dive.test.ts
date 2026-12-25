@@ -14,6 +14,7 @@ const summary = (id: string, scheduledAt: string | null): DiveSummary => ({
   id,
   name: id,
   scheduledAt,
+  startedAt: null,
   objective: '',
   members: [],
 });
@@ -98,6 +99,11 @@ it('sorts the dives by when they happen', () => {
     ['Passées', ['past', 'older']],
   ]);
   expect(groupDives([], now)).toEqual([]);
+  // Launched, whatever its date said.
+  const live = { ...summary('live', null), startedAt: '2026-12-24T19:00:00Z' };
+  expect(groupDives([live], now)).toEqual([
+    { title: 'En cours', dives: [live] },
+  ]);
 });
 
 describe('alerts', () => {
