@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/Isilin/deepdive/compare/v0.1.0...v0.1.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **deps:** take the security fixes of the HTTP server, and update Vite+ and Base UI ([#11](https://github.com/Isilin/deepdive/issues/11)) ([1642180](https://github.com/Isilin/deepdive/commit/1642180d24409638d8003b33e86847e687792921))
+
 ## 0.1.0 (2026-12-25)
 
 
