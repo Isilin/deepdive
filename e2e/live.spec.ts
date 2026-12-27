@@ -200,7 +200,7 @@ test('what was forgotten is corrected during the dive', async ({
   await page.getByRole('menuitem', { name: 'Équipe et postes' }).click();
   await dialog.getByLabel('Inviter un plongeur').fill(late.player.name);
   await page.getByRole('option', { name: late.player.name }).click();
-  await expect(dialog.getByText('En attente')).toBeVisible();
+  await expect(dialog.getByText('En attente', { exact: true })).toBeVisible();
   await accept(late.page, 'Oublis');
   await expect(
     dialog.getByRole('button', {
