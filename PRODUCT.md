@@ -58,6 +58,7 @@ partagé.
 | 451 à 500              | 9       |     |                    |                 |
 | 501 et plus            | 10      |     |                    |                 |
 
+- L'UBA total (naturels et équipement) est calculé, sur la fiche comme pendant la saisie.
 - Le reste de la fiche est lisible par tous les joueurs connectés.
 
 ### Programmes

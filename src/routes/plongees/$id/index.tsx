@@ -27,7 +27,10 @@ const DiveSheetPage = () => {
             name={dive.name}
             view={vue}
             onView={(view) =>
-              void navigate({ search: { vue: view }, replace: true })
+              void navigate({
+                search: (current) => ({ ...current, vue: view }),
+                replace: true,
+              })
             }
           />
         ) : (

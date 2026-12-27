@@ -11,7 +11,7 @@ import {
 import { useSaveDive, type DiveDetail } from '../services/dive.api';
 import styles from './DiveForm.module.css';
 
-import { crewsQuery } from '@/feature/crew';
+import { CrewPreview, crewsQuery } from '@/feature/crew';
 import {
   Button,
   buttonClass,
@@ -45,9 +45,8 @@ export const DiveForm = ({ dive, initialCrewId = '' }: DiveFormProps) => {
   const [errors, setErrors] = useState<DiveErrors>({});
   const isDirty = useRef(false);
   const dateInput = useRef<HTMLInputElement>(null);
-  const crewId = crews.some(({ id }) => id === chosenCrewId)
-    ? chosenCrewId
-    : '';
+  const crew = crews.find(({ id }) => id === chosenCrewId);
+  const crewId = crew?.id ?? '';
 
   const change = (part: Partial<DiveDraft>) => {
     isDirty.current = true;
@@ -147,30 +146,33 @@ export const DiveForm = ({ dive, initialCrewId = '' }: DiveFormProps) => {
             )}
           </Field>
           {!dive && crews.length > 0 ? (
-            <Field
-              label="Équipe type"
-              optional
-              hint={
-                crewId
-                  ? 'Ses plongeurs et leurs postes. Vous pourrez ajuster ensuite.'
-                  : 'Sans elle, l’équipe commence avec vous seul.'
-              }
-            >
-              {(control) => (
-                <SelectInput
-                  {...control}
-                  value={crewId}
-                  onChange={(event) => setChosenCrewId(event.target.value)}
-                >
-                  <option value="">Aucune</option>
-                  {crews.map(({ id, name }) => (
-                    <option key={id} value={id}>
-                      {name}
-                    </option>
-                  ))}
-                </SelectInput>
-              )}
-            </Field>
+            <div>
+              <Field
+                label="Équipe type"
+                optional
+                hint={
+                  crewId
+                    ? 'Ses plongeurs et leurs postes. Vous pourrez ajuster ensuite.'
+                    : 'Sans elle, l’équipe commence avec vous seul.'
+                }
+              >
+                {(control) => (
+                  <SelectInput
+                    {...control}
+                    value={crewId}
+                    onChange={(event) => setChosenCrewId(event.target.value)}
+                  >
+                    <option value="">Aucune</option>
+                    {crews.map(({ id, name }) => (
+                      <option key={id} value={id}>
+                        {name}
+                      </option>
+                    ))}
+                  </SelectInput>
+                )}
+              </Field>
+              {crew ? <CrewPreview crew={crew} /> : null}
+            </div>
           ) : null}
         </div>
       </Panel>

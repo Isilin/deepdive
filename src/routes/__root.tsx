@@ -1,5 +1,7 @@
 import { Outlet, createRootRoute, useMatches } from '@tanstack/react-router';
 
+import { Sheets } from './-sheets';
+
 import { AccountMenu, SessionGate, TestAccountSwitcher } from '@/feature/auth';
 import {
   AppShell,
@@ -12,6 +14,7 @@ import {
   type AppShellNavLink,
 } from '@/ui';
 import Routes from '@/utils/routes';
+import { parseSheet } from '@/utils/sheets';
 
 declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {
@@ -53,12 +56,15 @@ const Root = () => {
         }
       >
         <Outlet />
+        <Sheets />
       </AppShell>
     </SessionGate>
   );
 };
 
 export const Route = createRootRoute({
+  // A sheet opens beside any page.
+  validateSearch: parseSheet,
   // Inside the shell: the menu stays on a dead link or a failed page.
   notFoundComponent: NotFoundPage,
   errorComponent: RouteError,

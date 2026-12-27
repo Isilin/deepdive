@@ -6,7 +6,7 @@ import { PageBody, PageHeader } from '@/ui';
 const EditProgramPage = () => {
   const { id } = Route.useParams();
   return (
-    <ProgramPage id={id} editorsOnly>
+    <ProgramPage id={id}>
       {(program) => (
         <>
           <PageHeader

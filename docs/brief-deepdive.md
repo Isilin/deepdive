@@ -147,3 +147,9 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 - Le portrait d'un joueur est celui du jeu, trouvé par son nom ; à défaut, son initiale.
 - Reprise des données : deux postes ordinaires, le premier reste ; opérateur et autre chose, l'opérateur reste ; plusieurs chefs, le premier arrivé.
 - La migration laisse les colonnes de la persona lisibles par le rôle de l'app, pour que la version précédente puisse encore tourner. Une migration suivante pourra retirer ce droit.
+
+## Listes et panneaux (décidés le 2026-12-27)
+
+- Le catalogue, les plongeurs et les plongées se trient par colonne ; l'adresse garde le tri. À valeur égale, l'ordre des noms ; les lignes sans valeur restent en bas dans les deux sens. Les plongées restent groupées par état et se trient dans chaque groupe.
+- Une fiche ouverte est dans l'adresse (`?programme=`, `?plongeur=`), sur n'importe quelle page. Revenir en arrière la ferme. Les anciens liens `/programmes/<id>` et `/plongeurs/<id>` ouvrent la liste avec la fiche.
+- Choisir une équipe type pour une plongée montre ses membres et leurs postes, et qui est déjà là.

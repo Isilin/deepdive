@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
 
 import { checkDiveDraft, toDiveDraft, toLocalInput } from './dive.draft';
-import { formatDiveDate, groupDives } from './dive.format';
+import { formatDiveDate, groupDives, type DiveSort } from './dive.format';
 import { programAlerts, teamAlerts } from './dive.team';
 
 import type {
@@ -117,6 +117,30 @@ it('sorts the dives by when they happen', () => {
     { title: 'En cours', dives: [live] },
     { title: 'Terminées', dives: [last, first] },
   ]);
+});
+
+it('sorts the dives inside their groups', () => {
+  const now = Date.parse('2026-12-24T20:00:00Z');
+  const ids = (sort: DiveSort) =>
+    groupDives(
+      [
+        summary('b', null),
+        summary('c', '2027-01-02T20:00:00Z'),
+        summary('a', '2027-02-02T20:00:00Z'),
+        {
+          ...summary('d', '2027-03-02T20:00:00Z'),
+          members: [{ dreadcastId: '10001', name: 'Alice', roles: ['chef'] }],
+        },
+      ],
+      now,
+      { sort, own: '10001' },
+    ).map(({ dives }) => dives.map(({ id }) => id).join(''));
+  expect(ids('nom')).toEqual(['acd', 'b']);
+  expect(ids('-date')).toEqual(['dac', 'b']);
+  expect(ids('-equipe')).toEqual(['dca', 'b']);
+  // Those without a place come last both ways.
+  expect(ids('poste')).toEqual(['dca', 'b']);
+  expect(ids('-poste')).toEqual(['dca', 'b']);
 });
 
 describe('alerts', () => {

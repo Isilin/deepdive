@@ -2,21 +2,38 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
-import { formatDiveDate, formatHour, groupDives } from '../model/dive.format';
+import {
+  formatDiveDate,
+  formatHour,
+  groupDives,
+  type DiveColumn,
+  type DiveSort,
+} from '../model/dive.format';
 import { divesQuery, type DiveSummary } from '../services/dive.api';
 import styles from './DiveList.module.css';
 
 import { useAuthUser } from '@/feature/auth';
-import { buttonClass, QueryState, StatePanel } from '@/ui';
+import { buttonClass, QueryState, SortHead, SortMenu, StatePanel } from '@/ui';
 import Routes from '@/utils/routes';
 import { DIVE_ROLE_LABELS } from '@server/feature/diver/diver.rules';
 
+const COLUMNS: ReadonlyArray<{ key: DiveColumn; label: string }> = [
+  { key: 'nom', label: 'Nom' },
+  { key: 'date', label: 'Date' },
+  { key: 'equipe', label: 'Équipe' },
+  { key: 'poste', label: 'Votre poste' },
+];
+
 interface DiveListProps {
+  /** Inside each group; none for the most urgent first. */
+  sort?: DiveSort;
+  onSort: (sort: DiveSort | undefined) => void;
   /** Those of the others too, for who may read them. */
   all?: boolean;
 }
 
-export const DiveList = ({ all = false }: DiveListProps) => {
+export const DiveList = ({ all = false, sort, onSort }: DiveListProps) => {
+  const user = useAuthUser();
   const query = useQuery(divesQuery);
   const [now] = useState(() => Date.now());
 
@@ -41,7 +58,23 @@ export const DiveList = ({ all = false }: DiveListProps) => {
           </StatePanel>
         ) : (
           <div className={styles.groups}>
-            {groupDives(dives, now).map((group) => (
+            <SortHead
+              columns={COLUMNS}
+              sort={sort}
+              onSort={onSort}
+              className={styles.head}
+            />
+            <SortMenu
+              columns={COLUMNS}
+              sort={sort}
+              onSort={onSort}
+              unsorted="Urgence"
+              className={styles.sort}
+            />
+            {groupDives(dives, now, {
+              sort,
+              own: user?.dreadcastId,
+            }).map((group) => (
               <section key={group.title}>
                 <h2>{group.title}</h2>
                 <ul className={styles.list}>

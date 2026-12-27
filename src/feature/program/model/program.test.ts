@@ -9,6 +9,8 @@ import {
   filterPrograms,
   parseProgramFilters,
   programsInView,
+  sortPrograms,
+  type ProgramSort,
 } from './program.filters';
 import { formatClass, formatDate, nextVersionLabel } from './program.format';
 
@@ -86,6 +88,21 @@ describe('filters', () => {
     expect(
       ids(filterPrograms(programs, { type: 'Booster', q: 'raven' })),
     ).toEqual([]);
+  });
+
+  it('sorts by a column, then by name', () => {
+    const programs = [
+      program({ name: 'Raven' }),
+      program({ name: 'Blip', class: 1, scope: 'soi' }),
+      program({ name: 'Lame', authors: [] }),
+    ];
+    const names = (sort?: ProgramSort) =>
+      sortPrograms(programs, sort).map(({ name }) => name);
+    expect(names()).toEqual(['Blip', 'Lame', 'Raven']);
+    expect(names('-classe')).toEqual(['Lame', 'Raven', 'Blip']);
+    // Without a scope or an author: last.
+    expect(names('portee')).toEqual(['Blip', 'Lame', 'Raven']);
+    expect(names('-auteurs')).toEqual(['Blip', 'Raven', 'Lame']);
   });
 });
 

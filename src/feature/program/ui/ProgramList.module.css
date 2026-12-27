@@ -15,6 +15,15 @@
   & li {
     border-top: 1px solid var(--border-subtle);
   }
+
+  &:first-child li:first-child {
+    border-top: 0;
+  }
+}
+
+.sort {
+  display: none;
+  padding: var(--space-3) var(--space-4);
 }
 
 .head,
@@ -39,7 +48,8 @@
   text-decoration: none;
   transition: background-color 120ms ease;
 
-  &:hover {
+  &:hover,
+  &[aria-current] {
     background: var(--surface-interactive);
   }
 
@@ -84,8 +94,8 @@
     display: none;
   }
 
-  .list li:first-child {
-    border-top: 0;
+  .sort {
+    display: flex;
   }
 
   .row {

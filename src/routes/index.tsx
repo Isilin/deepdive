@@ -1,12 +1,19 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { useAuthUser } from '@/feature/auth';
-import { DiveList } from '@/feature/dive';
+import { DIVE_COLUMN_KEYS, DiveList, type DiveSort } from '@/feature/dive';
 import { buttonClass, PageBody, PageHeader, ViewNav } from '@/ui';
 import Routes from '@/utils/routes';
+import { parseSort } from '@/utils/sort';
+
+interface DivesSearch {
+  vue?: 'toutes';
+  tri?: DiveSort;
+}
 
 const DivesPage = () => {
-  const { vue } = Route.useSearch();
+  const { vue, tri } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const user = useAuthUser();
   return (
     <>
@@ -33,14 +40,25 @@ const DivesPage = () => {
             ]}
           />
         ) : null}
-        <DiveList all={vue === 'toutes'} />
+        <DiveList
+          all={vue === 'toutes'}
+          sort={tri}
+          onSort={(sort) =>
+            void navigate({
+              search: (current) => ({ ...current, tri: sort }),
+              replace: true,
+            })
+          }
+        />
       </PageBody>
     </>
   );
 };
 
 export const Route = createFileRoute('/')({
-  validateSearch: (search: Record<string, unknown>): { vue?: 'toutes' } =>
-    search.vue === 'toutes' ? { vue: 'toutes' } : {},
+  validateSearch: (search: Record<string, unknown>): DivesSearch => ({
+    vue: search.vue === 'toutes' ? 'toutes' : undefined,
+    tri: parseSort(search.tri, DIVE_COLUMN_KEYS),
+  }),
   component: DivesPage,
 });

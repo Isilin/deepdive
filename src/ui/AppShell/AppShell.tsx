@@ -51,7 +51,7 @@ export const AppShell = ({
               key={to}
               to={to}
               className={styles.entry}
-              activeOptions={{ exact }}
+              activeOptions={{ exact, includeSearch: false }}
               aria-current={
                 section && pathname.startsWith(section) ? 'page' : undefined
               }
