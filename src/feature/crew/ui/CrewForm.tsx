@@ -10,9 +10,16 @@ import {
   type CrewDraft,
   type CrewErrors,
 } from '../model/crew.draft';
-import { useDeleteCrew, useSaveCrew, type Crew } from '../services/crew.api';
+import {
+  useDeleteCrew,
+  useInviteAgain,
+  useSaveCrew,
+  type Crew,
+} from '../services/crew.api';
 import styles from './Crew.module.css';
+import { CrewAnswer } from './CrewPreview';
 
+import { useAuthUser } from '@/feature/auth';
 import {
   diversQuery,
   PlayerPicker,
@@ -27,6 +34,7 @@ import {
   FormActions,
   LeaveGuard,
   Panel,
+  Tag,
   TextButton,
   TextInput,
 } from '@/ui';
@@ -34,10 +42,12 @@ import { focusFirstError } from '@/utils/form';
 import Routes from '@/utils/routes';
 import { defaultRoles } from '@server/feature/dive/dive.rules';
 
-/** A saved team: its name, its divers and their places. */
+/** A team the player leads: its name, its members and their places. */
 export const CrewForm = ({ crew }: { crew?: Crew }) => {
   const navigate = useNavigate();
   const save = useSaveCrew();
+  const inviteAgain = useInviteAgain();
+  const own = useAuthUser()?.dreadcastId;
   const { data: divers = [] } = useQuery(diversQuery);
   const [draft, setDraft] = useState(() => toCrewDraft(crew));
   const [errors, setErrors] = useState<CrewErrors>({});
@@ -81,7 +91,7 @@ export const CrewForm = ({ crew }: { crew?: Crew }) => {
   return (
     <form className={styles.form} noValidate onSubmit={submit}>
       <LeaveGuard isDirty={() => isDirty.current} />
-      <Panel title="Équipe type">
+      <Panel title="Équipe">
         <div className={styles.fields}>
           <Field label="Nom" error={errors.name}>
             {(control) => (
@@ -93,10 +103,36 @@ export const CrewForm = ({ crew }: { crew?: Crew }) => {
             )}
           </Field>
           {members.length > 0 ? (
-            <ul className={styles.people} aria-label="Plongeurs">
+            <ul className={styles.people} aria-label="Membres">
               {members.map((member) => (
                 <li key={member.dreadcastId}>
-                  <b className={styles.person}>{member.name}</b>
+                  <span className={styles.person}>
+                    {member.name}{' '}
+                    <Answer
+                      member={member}
+                      isOwn={member.dreadcastId === own}
+                      isPending={inviteAgain.isPending}
+                      onInvite={() => {
+                        if (crew) {
+                          const { dreadcastId } = member;
+                          inviteAgain.mutate(
+                            { id: crew.id, dreadcastId },
+                            {
+                              onSuccess: () =>
+                                setDraft((current) => ({
+                                  ...current,
+                                  members: current.members.map((other) =>
+                                    other.dreadcastId === dreadcastId
+                                      ? { ...other, status: 'pending' }
+                                      : other,
+                                  ),
+                                })),
+                            },
+                          );
+                        }
+                      }}
+                    />
+                  </span>
                   <RoleSelects
                     name={member.name}
                     roles={member.roles}
@@ -120,8 +156,8 @@ export const CrewForm = ({ crew }: { crew?: Crew }) => {
           ) : null}
           <div>
             <PlayerPicker
-              label="Ajouter un plongeur"
-              hint="Il arrive à son poste habituel."
+              label="Inviter un plongeur"
+              hint="Il accepte une fois, puis entre dans toutes les plongées de l’équipe."
               excluded={members.map(({ dreadcastId }) => dreadcastId)}
               onPick={add}
             />
@@ -133,9 +169,9 @@ export const CrewForm = ({ crew }: { crew?: Crew }) => {
           </div>
         </div>
       </Panel>
-      <FormActions error={save.error?.message}>
+      <FormActions error={(save.error ?? inviteAgain.error)?.message}>
         <Button type="submit" variant="primary" disabled={save.isPending}>
-          {save.isPending ? 'Enregistrement…' : 'Enregistrer l’équipe type'}
+          {save.isPending ? 'Enregistrement…' : 'Enregistrer l’équipe'}
         </Button>
         <Link to={Routes.crews} className={buttonClass()}>
           Annuler
@@ -151,6 +187,39 @@ export const CrewForm = ({ crew }: { crew?: Crew }) => {
         ) : null}
       </FormActions>
     </form>
+  );
+};
+
+const Answer = ({
+  member: { name, status },
+  isOwn,
+  isPending,
+  onInvite,
+}: {
+  member: CrewDraft['members'][number];
+  isOwn: boolean;
+  isPending: boolean;
+  onInvite: () => void;
+}) => {
+  if (isOwn || status === 'accepted') {
+    return null;
+  }
+  if (!status) {
+    return <Tag>Sera invité</Tag>;
+  }
+  return (
+    <>
+      <CrewAnswer status={status} />{' '}
+      {status === 'declined' ? (
+        <TextButton
+          aria-label={`Inviter ${name} de nouveau`}
+          disabled={isPending}
+          onClick={onInvite}
+        >
+          Inviter de nouveau
+        </TextButton>
+      ) : null}
+    </>
   );
 };
 
@@ -185,8 +254,8 @@ const Removal = ({
         onConfirm={() => remove.mutate(crew.id, { onSuccess: onRemoved })}
       >
         <p>
-          Les plongées préparées avec elle gardent leur équipe. Rien ne permet
-          de récupérer l’équipe type.
+          Elle disparaît pour tous ses membres, sans retour possible. Les
+          plongées préparées avec elle gardent leurs plongeurs.
         </p>
       </ConfirmDialog>
     </>

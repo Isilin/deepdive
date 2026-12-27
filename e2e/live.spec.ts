@@ -6,7 +6,7 @@ import {
   type Page,
 } from '@playwright/test';
 
-import { signInAsNewPlayer } from './session';
+import { accept, signInAsNewPlayer } from './session';
 
 const heading = (page: Page, name: string) =>
   page.getByRole('heading', { level: 1, name, exact: true });
@@ -78,12 +78,14 @@ test('a dive is lived by its operator and a diver', async ({
   await page.getByRole('button', { name: 'Créer la plongée' }).click();
   await expect(heading(page, 'Descente')).toBeVisible();
   const diveUrl = page.url();
-  await page.getByLabel('Ajouter un plongeur').fill(diver.player.name);
-  await page.getByRole('option', { name: diver.player.name }).click();
-  await expect(page.getByText(diver.player.name).first()).toBeVisible();
-  await page.getByLabel('Ajouter un plongeur').fill(witness.player.name);
-  await page.getByRole('option', { name: witness.player.name }).click();
-  await expect(page.getByText(witness.player.name).first()).toBeVisible();
+  const invitations = page.getByRole('list', { name: 'Invitations' });
+  for (const guest of [diver, witness]) {
+    const { name } = guest.player;
+    await page.getByLabel('Inviter un plongeur').fill(name);
+    await page.getByRole('option', { name }).click();
+    await expect(invitations.getByText(name)).toBeVisible();
+    await accept(guest.page, 'Descente');
+  }
   // Not yet: personas are for the dive itself.
   await expect(page.getByText(persona)).toHaveCount(0);
 
@@ -211,8 +213,10 @@ test('what was forgotten is corrected during the dive', async ({
   // Someone comes late, under both names.
   await page.getByRole('button', { name: 'Organiser' }).click();
   await page.getByRole('menuitem', { name: 'Équipe et postes' }).click();
-  await dialog.getByLabel('Ajouter un plongeur').fill(late.player.name);
+  await dialog.getByLabel('Inviter un plongeur').fill(late.player.name);
   await page.getByRole('option', { name: late.player.name }).click();
+  await expect(dialog.getByText('En attente')).toBeVisible();
+  await accept(late.page, 'Oublis');
   await expect(
     dialog.getByRole('button', {
       name: `Retirer ${late.player.name} de l’équipe`,

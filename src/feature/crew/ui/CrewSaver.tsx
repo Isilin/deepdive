@@ -8,7 +8,7 @@ import styles from './Crew.module.css';
 import { Button, Field, TextInput } from '@/ui';
 import Routes from '@/utils/routes';
 
-/** Keeps the team of a dive, places included, for the next ones. */
+/** Makes a team of those of a dive, places included. */
 export const CrewSaver = ({
   members,
 }: {
@@ -33,8 +33,8 @@ export const CrewSaver = ({
   return (
     <form className={styles.inline} noValidate onSubmit={submit}>
       <Field
-        label="Garder comme équipe type"
-        hint="Pour vous seul, avec les postes d’aujourd’hui."
+        label="En faire une équipe"
+        hint="Avec les postes d’aujourd’hui. Chacun est invité, puis entre dans vos plongées sans autre demande."
         error={error ?? save.error?.message}
       >
         {(control) => (
@@ -49,7 +49,7 @@ export const CrewSaver = ({
               }}
             />
             <Button type="submit" disabled={save.isPending}>
-              Garder
+              Créer
             </Button>
           </span>
         )}
@@ -57,8 +57,8 @@ export const CrewSaver = ({
       <output className={styles.saved}>
         {save.data && name === '' ? (
           <>
-            {save.data.name} est gardée dans vos{' '}
-            <Link to={Routes.crews}>équipes types</Link>.
+            {save.data.name} est dans vos <Link to={Routes.crews}>équipes</Link>
+            .
           </>
         ) : null}
       </output>

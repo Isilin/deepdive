@@ -6,7 +6,7 @@ import {
   type Page,
 } from '@playwright/test';
 
-import { signInAsNewPlayer } from './session';
+import { accept, signInAsNewPlayer } from './session';
 
 const heading = (page: Page, name: string) =>
   page.getByRole('heading', { level: 1, name, exact: true });
@@ -40,8 +40,13 @@ const createDive = async (page: Page, name: string) => {
   await expect(heading(page, name)).toBeVisible();
 };
 
-const addPlayer = async (page: Page, name: string) => {
-  await page.getByLabel('Ajouter un plongeur').fill(name);
+const guest = (page: Page, name: string) =>
+  page
+    .getByRole('list', { name: 'Invitations' })
+    .getByRole('listitem', { name });
+
+const invite = async (page: Page, name: string) => {
+  await page.getByLabel('Inviter un plongeur').fill(name);
   await page.getByRole('option', { name }).click();
 };
 
@@ -113,6 +118,7 @@ test('the team, its places and its loadouts', async ({
   request,
   browser,
 }) => {
+  test.slow();
   const chief = await signInAsNewPlayer(context, request);
   const diver = await joinAsAnother(browser, request);
   const { name } = diver.player;
@@ -127,9 +133,27 @@ test('the team, its places and its loadouts', async ({
     diver.page.getByRole('heading', { name: 'Plongée introuvable' }),
   ).toBeVisible();
 
-  await addPlayer(page, diver.player.name);
+  await invite(page, name);
+  await expect(guest(page, name)).toContainText('En attente');
+  // They read what it is about, not the briefing nor the rest.
+  await diver.page.goto('/');
+  await expect(
+    diver.page.getByText(`Invitation de ${chief.name}`),
+  ).toBeVisible();
+  await expect(diver.page.getByText('Votre poste : Éclaireur')).toBeVisible();
+  await expectNoOverflow(diver.page);
+  await diver.page.getByRole('button', { name: 'Refuser Descente' }).click();
+  await expect(diver.page.getByText(/^Invitation de/)).toHaveCount(0);
+  await expect(guest(page, name)).toContainText('Refusée', { timeout: 10_000 });
+  await expectNoOverflow(page);
+  await page
+    .getByRole('button', { name: `Inviter ${name} de nouveau` })
+    .click();
+  await accept(diver.page, 'Descente');
   const row = card(page, name);
-  await expect(row.getByLabel(`Poste de ${name}`)).toHaveValue('eclaireur');
+  await expect(row.getByLabel(`Poste de ${name}`)).toHaveValue('eclaireur', {
+    timeout: 10_000,
+  });
   await expect(page.getByText(persona)).toHaveCount(0);
   // Their sheet opens beside the dive.
   await row.getByRole('link', { name }).click();
@@ -219,23 +243,46 @@ test('a team is kept and dives again', async ({
   const chief = await signInAsNewPlayer(context, request);
   const other = await joinAsAnother(browser, request);
 
+  // On their list: no invitation between them.
+  await other.page.goto('/plongeurs/ma-fiche');
+  await other.page.getByLabel('Faire confiance à un joueur').fill(chief.name);
+  await other.page.getByRole('option', { name: chief.name }).click();
+  await expect(
+    other.page.getByRole('list', { name: 'Liste de confiance' }),
+  ).toContainText(chief.name);
+  await expectNoOverflow(other.page);
+
   await createDive(page, 'Première');
-  await addPlayer(page, other.player.name);
+  await invite(page, other.player.name);
   await card(page, other.player.name)
     .getByLabel(`Poste de ${other.player.name}`)
     .selectOption('defensif');
   await expect(page.getByLabel(`Poste de ${other.player.name}`)).toBeEnabled();
-  await page.getByLabel('Garder comme équipe type').fill('Duo de nuit');
-  await page.getByRole('button', { name: 'Garder' }).click();
-  await expect(page.getByText(/^Duo de nuit est gardée/)).toBeVisible();
+  await page.getByLabel('En faire une équipe').fill('Duo de nuit');
+  await page.getByRole('button', { name: 'Créer', exact: true }).click();
+  await expect(page.getByText(/^Duo de nuit est dans vos/)).toBeVisible();
 
   await page.goto('/equipes');
   await page.getByRole('link', { name: /^Duo de nuit/ }).click();
   await page.getByLabel('Nom', { exact: true }).fill('Duo de jour');
-  await page.getByRole('button', { name: 'Enregistrer l’équipe type' }).click();
+  await page.getByRole('button', { name: 'Enregistrer l’équipe' }).click();
+  await expect(
+    page.getByRole('link', { name: /^Duo de jour 1 en attente/ }),
+  ).toBeVisible();
+  // Trust is for the dives: a team always asks.
+  await other.page.goto('/');
+  await expect(
+    other.page
+      .getByRole('navigation', { name: 'Menu principal' })
+      .getByRole('link', { name: 'Équipes 1 invitation' }),
+  ).toBeVisible();
+  await accept(other.page, 'Duo de jour', '/equipes');
+  await expectNoOverflow(other.page);
   await page.getByRole('link', { name: /^Duo de jour/ }).click();
   await page.getByRole('link', { name: 'Préparer une plongée' }).click();
-  await expect(page.getByLabel(/^Équipe type/)).toHaveText(/Duo de jour/);
+  await expect(page.getByRole('combobox', { name: /^Équipe/ })).toHaveText(
+    /Duo de jour/,
+  );
   // Who that is, before the dive exists.
   const preview = page.getByRole('list', { name: 'Équipe Duo de jour' });
   await expect(preview.getByRole('listitem')).toHaveCount(2);
@@ -248,13 +295,22 @@ test('a team is kept and dives again', async ({
   ).toHaveValue('defensif');
 
   // The same before it joins a dive.
-  await page.getByLabel('Charger une équipe type').selectOption('Duo de jour');
+  await page.getByLabel('Charger une équipe').selectOption('Duo de jour');
   await expect(preview.getByText('Déjà dans l’équipe')).toHaveCount(2);
 
-  // Kept for its owner only.
+  // Read by its members, who may leave it.
   await other.page.goto('/equipes');
+  await other.page.getByRole('link', { name: /^Duo de jour/ }).click();
   await expect(
-    other.page.getByRole('heading', { name: 'Aucune équipe enregistrée' }),
+    other.page.getByText(`Équipe menée par ${chief.name}.`),
+  ).toBeVisible();
+  await other.page.getByRole('button', { name: 'Quitter l’équipe' }).click();
+  await other.page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Quitter' })
+    .click();
+  await expect(
+    other.page.getByRole('heading', { name: 'Aucune équipe' }),
   ).toBeVisible();
   await other.page.context().close();
 
@@ -266,7 +322,7 @@ test('a team is kept and dives again', async ({
     .getByRole('button', { name: 'Supprimer' })
     .click();
   await expect(
-    page.getByRole('heading', { name: 'Aucune équipe enregistrée' }),
+    page.getByRole('heading', { name: 'Aucune équipe' }),
   ).toBeVisible();
 });
 

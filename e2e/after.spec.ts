@@ -6,7 +6,7 @@ import {
   type Page,
 } from '@playwright/test';
 
-import { signInAsNewPlayer } from './session';
+import { accept, signInAsNewPlayer } from './session';
 
 const heading = (page: Page, name: string) =>
   page.getByRole('heading', { level: 1, name, exact: true });
@@ -29,16 +29,24 @@ const joinAsAnother = async (browser: Browser, request: APIRequestContext) => {
   return { page: await context.newPage(), player };
 };
 
-const launch = async (page: Page, dive: string, guest?: string) => {
+const launch = async (
+  page: Page,
+  dive: string,
+  guest?: { page: Page; player: { name: string } },
+) => {
   await page.goto('/plongees/nouvelle');
   await page.getByLabel('Nom', { exact: true }).fill(dive);
   await page.getByLabel(/^Briefing/).fill('Entrée par le conduit');
   await button(page, 'Créer la plongée').click();
   await expect(heading(page, dive)).toBeVisible();
   if (guest) {
-    await page.getByLabel('Ajouter un plongeur').fill(guest);
-    await page.getByRole('option', { name: guest }).click();
-    await expect(page.getByText(guest).first()).toBeVisible();
+    const { name } = guest.player;
+    await page.getByLabel('Inviter un plongeur').fill(name);
+    await page.getByRole('option', { name }).click();
+    await expect(
+      page.getByRole('list', { name: 'Invitations' }).getByText(name),
+    ).toBeVisible();
+    await accept(guest.page, dive);
   }
   await button(page, 'Lancer la plongée').click();
   await confirm(page, 'Lancer');
@@ -60,7 +68,7 @@ test('a dive is closed, told, shared, then the link is cut', async ({
   test.slow();
   const chief = await signInAsNewPlayer(context, request);
   const diver = await joinAsAnother(browser, request);
-  await launch(page, 'Retour', diver.player.name);
+  await launch(page, 'Retour', diver);
   await page
     .getByRole('button', { name: `Retirer 1 PV à ${chief.name}` })
     .click();

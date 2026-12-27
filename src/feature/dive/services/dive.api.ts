@@ -104,6 +104,7 @@ export const usableProgramsQuery = (id: string, dreadcastId: string) =>
 
 /** One precise order: two people can act without undoing each other. */
 export type DiveChange =
+  /** Invites them, or adds them if they agreed beforehand. */
   | { action: 'add'; dreadcastId: string }
   | {
       action: 'roles';
@@ -112,6 +113,8 @@ export type DiveChange =
       /** Who takes the lead these places give up. */
       successor?: string;
     }
+  | { action: 'uninvite'; dreadcastId: string }
+  | { action: 'late'; lateJoin: boolean }
   | { action: 'crew'; crewId: string }
   | {
       action: 'load';
@@ -134,6 +137,15 @@ const send = async (id: string, change: DiveChange): Promise<DiveDetail> => {
         return api.members[':dreadcastId'].roles.$put({
           param: { id, dreadcastId: change.dreadcastId },
           json: { roles: change.roles, successor: change.successor },
+        });
+      case 'uninvite':
+        return api.invitations[':dreadcastId'].$delete({
+          param: { id, dreadcastId: change.dreadcastId },
+        });
+      case 'late':
+        return api['late-join'].$put({
+          param: { id },
+          json: { lateJoin: change.lateJoin },
         });
       case 'crew':
         return api.crew.$post({

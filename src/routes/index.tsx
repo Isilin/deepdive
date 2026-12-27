@@ -2,7 +2,8 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { useAuthUser } from '@/feature/auth';
 import { DIVE_COLUMN_KEYS, DiveList, type DiveSort } from '@/feature/dive';
-import { buttonClass, PageBody, PageHeader, ViewNav } from '@/ui';
+import { DiveInvitations } from '@/feature/invitation';
+import { buttonClass, PageBody, PageHeader, Stack, ViewNav } from '@/ui';
 import Routes from '@/utils/routes';
 import { parseSort } from '@/utils/sort';
 
@@ -40,16 +41,19 @@ const DivesPage = () => {
             ]}
           />
         ) : null}
-        <DiveList
-          all={vue === 'toutes'}
-          sort={tri}
-          onSort={(sort) =>
-            void navigate({
-              search: (current) => ({ ...current, tri: sort }),
-              replace: true,
-            })
-          }
-        />
+        <Stack>
+          <DiveInvitations />
+          <DiveList
+            all={vue === 'toutes'}
+            sort={tri}
+            onSort={(sort) =>
+              void navigate({
+                search: (current) => ({ ...current, tri: sort }),
+                replace: true,
+              })
+            }
+          />
+        </Stack>
       </PageBody>
     </>
   );

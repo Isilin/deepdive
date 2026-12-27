@@ -17,6 +17,7 @@ import {
   CreateDivePayload,
   DiveResponse,
   DivesResponse,
+  LateJoinPayload,
   LeaveQuery,
   LoadPayload,
   ReportPayload,
@@ -95,13 +96,33 @@ export const diveRoutes = (
     method: 'post',
     path: '/dives/{id}/members',
     tags,
-    description: 'Adds a player, in the places of their specialties.',
+    description:
+      'Invites a player, in the places of their specialties. Those who trust the player join at once.',
     middleware: guards,
     request: { params: DiveId, body: jsonBody(AddMemberPayload) },
     responses: {
       ...theDive,
       ...errorResponses(400, 401, 403, 404, 409, 422, 500),
     },
+  });
+  const cancelRoute = createRoute({
+    method: 'delete',
+    path: '/dives/{id}/invitations/{dreadcastId}',
+    tags,
+    description: 'Takes an invitation back.',
+    middleware: guards,
+    request: { params: MemberParams },
+    responses: { ...theDive, ...errorResponses(400, 401, 403, 404, 500) },
+  });
+  const lateJoinRoute = createRoute({
+    method: 'put',
+    path: '/dives/{id}/late-join',
+    tags,
+    description:
+      'Says whether invitations sent before the launch still hold after it.',
+    middleware: guards,
+    request: { params: DiveId, body: jsonBody(LateJoinPayload) },
+    responses: { ...theDive, ...errorResponses(400, 401, 403, 404, 409, 500) },
   });
   const rolesRoute = createRoute({
     method: 'put',
@@ -132,7 +153,8 @@ export const diveRoutes = (
     method: 'post',
     path: '/dives/{id}/crew',
     tags,
-    description: 'Adds a saved team and gives its members their places.',
+    description:
+      'Adds a team of the player and gives its members their places.',
     middleware: guards,
     request: { params: DiveId, body: jsonBody(ApplyCrewPayload) },
     responses: { ...theDive, ...errorResponses(400, 401, 403, 404, 500) },
@@ -234,6 +256,18 @@ export const diveRoutes = (
       const dive = await divesOf(c.var.user).addMember(
         c.req.valid('param').id,
         c.req.valid('json').dreadcastId,
+      );
+      return c.json({ dive }, 200);
+    })
+    .openapi(cancelRoute, async (c) => {
+      const { id, dreadcastId } = c.req.valid('param');
+      const dive = await divesOf(c.var.user).cancelInvitation(id, dreadcastId);
+      return c.json({ dive }, 200);
+    })
+    .openapi(lateJoinRoute, async (c) => {
+      const dive = await divesOf(c.var.user).setLateJoin(
+        c.req.valid('param').id,
+        c.req.valid('json').lateJoin,
       );
       return c.json({ dive }, 200);
     })

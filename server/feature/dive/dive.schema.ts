@@ -71,6 +71,21 @@ export const DiveMember = z
   .openapi('DiveMember');
 export type DiveMember = z.infer<typeof DiveMember>;
 
+/** expired: sent before the launch, and the dive takes no latecomer. */
+export const INVITATION_STATUSES = ['pending', 'expired', 'declined'] as const;
+
+/** Someone asked to come, who is not in the team. */
+export const DiveGuest = z
+  .object({
+    dreadcastId: z.string(),
+    name: z.string(),
+    /** Places they get when they accept. */
+    roles: z.array(DiveRoleSchema),
+    status: z.enum(INVITATION_STATUSES),
+  })
+  .openapi('DiveGuest');
+export type DiveGuest = z.infer<typeof DiveGuest>;
+
 export const DiveDetail = z
   .object({
     id: z.string(),
@@ -91,7 +106,11 @@ export const DiveDetail = z
     /** Secret of the link, for those who run the dive. */
     shareToken: z.string().nullable(),
     access: DiveAccess,
+    /** Invitations sent before the launch still hold after it. */
+    lateJoin: z.boolean(),
     members: z.array(DiveMember),
+    /** Told to those who run the dive. */
+    guests: z.array(DiveGuest),
   })
   .openapi('DiveDetail');
 export type DiveDetail = z.infer<typeof DiveDetail>;
@@ -154,6 +173,7 @@ export const RolesPayload = z.object({
 });
 export const LeaveQuery = RolesPayload.pick({ successor: true });
 export const ApplyCrewPayload = z.object({ crewId: z.uuid() });
+export const LateJoinPayload = z.object({ lateJoin: z.boolean() });
 export const LoadPayload = z.object({ location: Location });
 
 /** Programs both the diver can take and the caller can see. */

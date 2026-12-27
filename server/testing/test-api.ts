@@ -8,6 +8,7 @@ import type { Deps } from '../deps.js';
 import { makeCrewRepo } from '../feature/crew/crew.repo.postgres.js';
 import { makeDiveRepo } from '../feature/dive/dive.repo.postgres.js';
 import { makeDiverRepo } from '../feature/diver/diver.repo.postgres.js';
+import { makeInvitationRepo } from '../feature/invitation/invitation.repo.postgres.js';
 import { makeLiveRepo } from '../feature/live/live.repo.postgres.js';
 import { makeProgramRepo } from '../feature/program/program.repo.postgres.js';
 import { makeRecordRepo } from '../feature/record/record.repo.postgres.js';
@@ -104,6 +105,7 @@ const makeDeps = async (fakes: Fakes): Promise<Deps> => {
     livesOf: (user) => makeLiveRepo(database(), user),
     records: () => makeRecordRepo(database()),
     crewsOf: (user) => makeCrewRepo(database(), user),
+    invitationsOf: (user) => makeInvitationRepo(database(), user),
     checkDatabase: fakes.checkDatabase ?? (async () => undefined),
   };
 };

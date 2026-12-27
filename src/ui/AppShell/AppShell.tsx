@@ -15,6 +15,8 @@ export interface AppShellNavLink {
   exact?: boolean;
   /** Also active under this path: the home page's own section. */
   section?: string;
+  /** Invitations that wait for an answer there. */
+  waiting?: number;
 }
 
 interface AppShellProps {
@@ -46,22 +48,41 @@ export const AppShell = ({
           DC DeepDive
         </Link>
         <nav className={styles.nav} aria-label="Menu principal">
-          {nav.map(({ to, label, icon: EntryIcon, exact = false, section }) => (
-            <Link
-              key={to}
-              to={to}
-              className={styles.entry}
-              activeOptions={{ exact, includeSearch: false }}
-              aria-current={
-                section && pathname.startsWith(section) ? 'page' : undefined
-              }
-            >
-              <span className={styles.entryIcon}>
-                <EntryIcon />
-              </span>
-              {label}
-            </Link>
-          ))}
+          {nav.map(
+            ({
+              to,
+              label,
+              icon: EntryIcon,
+              exact = false,
+              section,
+              waiting = 0,
+            }) => (
+              <Link
+                key={to}
+                to={to}
+                className={styles.entry}
+                activeOptions={{ exact, includeSearch: false }}
+                aria-current={
+                  section && pathname.startsWith(section) ? 'page' : undefined
+                }
+              >
+                <span className={styles.entryIcon}>
+                  <EntryIcon />
+                </span>
+                {label}
+                {waiting > 0 ? (
+                  <>
+                    <span className={styles.waiting} aria-hidden="true">
+                      {waiting}
+                    </span>
+                    <span className={styles.unseen}>
+                      {waiting > 1 ? `${waiting} invitations` : '1 invitation'}
+                    </span>
+                  </>
+                ) : null}
+              </Link>
+            ),
+          )}
         </nav>
         <div className={styles.account}>{account}</div>
       </div>

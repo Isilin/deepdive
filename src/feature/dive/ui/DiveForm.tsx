@@ -11,7 +11,8 @@ import {
 import { useSaveDive, type DiveDetail } from '../services/dive.api';
 import styles from './DiveForm.module.css';
 
-import { CrewPreview, crewsQuery } from '@/feature/crew';
+import { useAuthUser } from '@/feature/auth';
+import { CrewPreview, crewsQuery, ledBy } from '@/feature/crew';
 import {
   Button,
   buttonClass,
@@ -36,7 +37,9 @@ interface DiveFormProps {
 export const DiveForm = ({ dive, initialCrewId = '' }: DiveFormProps) => {
   const navigate = useNavigate();
   const save = useSaveDive();
-  const { data: crews = [] } = useQuery({ ...crewsQuery, enabled: !dive });
+  const user = useAuthUser();
+  const { data = [] } = useQuery({ ...crewsQuery, enabled: !dive });
+  const crews = ledBy(data, user?.dreadcastId);
   const [draft, setDraft] = useState(() => toDiveDraft(dive));
   // Read once: the dive refreshes behind the form, which must be refused if
   // someone else changed it meanwhile.
@@ -148,11 +151,11 @@ export const DiveForm = ({ dive, initialCrewId = '' }: DiveFormProps) => {
           {!dive && crews.length > 0 ? (
             <div>
               <Field
-                label="Équipe type"
+                label="Équipe"
                 optional
                 hint={
                   crewId
-                    ? 'Ses plongeurs et leurs postes. Vous pourrez ajuster ensuite.'
+                    ? 'Ses membres et leurs postes. Vous pourrez ajuster ensuite.'
                     : 'Sans elle, l’équipe commence avec vous seul.'
                 }
               >

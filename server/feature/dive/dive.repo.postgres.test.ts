@@ -10,12 +10,14 @@ import {
 } from '../../db/schema.js';
 import {
   createPlayer,
+  createTrust,
   makeTestDb,
   type TestDb,
 } from '../../db/testing/test-db.js';
 import { makeCrewRepo } from '../crew/crew.repo.postgres.js';
 import { makeDiverRepo } from '../diver/diver.repo.postgres.js';
 import type { DiveRole } from '../diver/diver.rules.js';
+import { makeInvitationRepo } from '../invitation/invitation.repo.postgres.js';
 import { makeProgramRepo } from '../program/program.repo.postgres.js';
 import { makeDiveRepo } from './dive.repo.postgres.js';
 import type { CreateDivePayload } from './dive.schema.js';
@@ -48,6 +50,7 @@ beforeAll(async () => {
   await createPlayer(testDb, '10003', { name: 'Carl' });
   await createPlayer(testDb, '10004', { name: 'Dana' });
   await createPlayer(testDb, '10009', { name: 'Admine', role: 'admin' });
+  await createTrust(testDb, ['10001', '10002', '10003', '10004']);
   await sheet(alice, ['chef', 'offensif']);
   await sheet(bob, ['operateur']);
   await sheet(carl, ['chef', 'eclaireur']);
@@ -439,6 +442,7 @@ describe('crews', () => {
 
   it('start a dive, or join one without removing anyone', async () => {
     const crew = await crews(alice).create({ name: 'Habituels', members });
+    await makeInvitationRepo(testDb.db, carl).answerCrew(crew.id, true);
     const started = await as(alice).create(payload({ crewId: crew.id }));
     expect(started.members).toMatchObject([
       { name: 'Carl', roles: ['chef', 'mobilite'] },
@@ -509,10 +513,10 @@ describe('row level security', () => {
     expect(
       await withUser(testDb.db, dana, (tx) => tx.select().from(dive_program)),
     ).toEqual([]);
-    expect(
-      await withUser(testDb.db, dana, (tx) =>
-        tx.select().from(crew_preset_member),
-      ),
-    ).toEqual([]);
+    // Bob's team asks her: she reads that one only.
+    const teams = await withUser(testDb.db, dana, (tx) =>
+      tx.select().from(crew_preset_member),
+    );
+    expect(teams.map((member) => member.player_id)).toEqual(['10002', '10004']);
   });
 });

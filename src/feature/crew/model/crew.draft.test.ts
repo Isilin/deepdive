@@ -15,7 +15,7 @@ const alice = {
 
 it('needs a name and someone in it', () => {
   expect(checkCrewDraft(toCrewDraft())).toEqual({
-    name: 'Nommez l’équipe type.',
+    name: 'Nommez l’équipe.',
     members: 'Ajoutez au moins un plongeur.',
   });
   expect(checkCrewDraft({ name: 'x'.repeat(81), members: [alice] })).toEqual({

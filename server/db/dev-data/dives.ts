@@ -50,8 +50,8 @@ export const seedTestDive = async (
       [TEST_DIVE_ID, playerId, roles],
     );
     await connection.query(
-      `INSERT INTO public.crew_preset_member (crew_id, player_id, position, roles)
-       VALUES ($1, $2, $3, $4::text[])`,
+      `INSERT INTO public.crew_preset_member (crew_id, player_id, position, roles, status)
+       VALUES ($1, $2, $3, $4::text[], 'accepted')`,
       [TEST_CREW_ID, playerId, position, roles],
     );
   }

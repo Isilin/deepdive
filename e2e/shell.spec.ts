@@ -36,7 +36,7 @@ test('the menu leads to the four places of the app', async ({
   await page.goto('/');
   const menu = page.getByRole('navigation', { name: 'Menu principal' });
 
-  for (const name of ['Équipes types', 'Programmes', 'Plongeurs', 'Plongées']) {
+  for (const name of ['Équipes', 'Programmes', 'Plongeurs', 'Plongées']) {
     const entry = menu.getByRole('link', { name });
     await entry.click();
     await expect(page.getByRole('heading', { ...heading, name })).toBeVisible();

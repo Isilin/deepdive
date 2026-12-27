@@ -50,6 +50,13 @@
       "when": 1798392742879,
       "tag": "0006_identities_and_places",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798394785092,
+      "tag": "0007_teams_and_invitations",
+      "breakpoints": true
     }
   ]
 }

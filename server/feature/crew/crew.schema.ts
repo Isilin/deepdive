@@ -8,16 +8,24 @@ import { DiveRoleSchema } from '../diver/diver.schema.js';
 /** Far above any team: only bounds the size of a request. */
 const CREW_SIZE_MAX = 100;
 
-/** A team kept from one dive to the next, for its owner alone. */
+/** declined: told to the owner alone. */
+export const CREW_ANSWERS = ['pending', 'accepted', 'declined'] as const;
+const CrewAnswer = z.enum(CREW_ANSWERS);
+
+/** A team led by its owner, whose members said yes once for all its dives. */
 export const Crew = z
   .object({
     id: z.string(),
     name: z.string(),
+    owner: z.object({ dreadcastId: z.string(), name: z.string() }),
+    /** The answer of the caller; null: they are not in the team. */
+    own: CrewAnswer.nullable(),
     members: z.array(
       z.object({
         dreadcastId: z.string(),
         name: z.string(),
         roles: z.array(DiveRoleSchema),
+        status: CrewAnswer,
       }),
     ),
   })

@@ -23,7 +23,7 @@ données et l'ordre des travaux. État : validé le 2026-12-24.
 | Plongée, préparation | Date, briefing, équipe et postes, chargement de chacun avec stockage calculé en direct |
 | Plongée, direct      | Timer, PV, CPU, programmes, échanges, journal                                          |
 | Plongée, terminée    | Compte rendu, journal relisible, lien de partage                                       |
-| Équipes types        | Compositions enregistrées, à recharger                                                 |
+| Équipes              | Groupes menés par leur créateur, dont chaque membre a accepté d'être                   |
 | Programmes           | Catalogue libre et catalogue perso, filtres par type, classe, portée et auteur         |
 | Fiche de programme   | Tous les champs, versions, diffusion (perso, donné à, libre)                           |
 | Plongeurs            | Recherche par nom ; fiche publique, sauf la persona ; édition de la sienne             |
@@ -48,7 +48,9 @@ visibles en haut.
 | `program_version`                   | Historique des versions                                                                |
 | `program_author`                    | Auteurs : un compte, ou un simple nom pour les programmes importés                     |
 | `program_grant`                     | Plongeurs à qui un programme perso est donné                                           |
-| `crew_preset`, `crew_preset_member` | Équipes types : plongeurs et postes                                                    |
+| `crew_preset`, `crew_preset_member` | Équipes : membres, postes et réponse de chacun                                         |
+| `dive_invitation`                   | Joueur invité à une plongée, poste prévu, refus éventuel                               |
+| `trusted_player`                    | Liste de confiance de chaque joueur                                                    |
 | `dive`                              | Plongée : date, briefing, statut, début, fin, compte rendu, jeton de partage, révision |
 | `dive_member`                       | Participant : postes, PV, stockage et CPU figés au démarrage                           |
 | `dive_program`                      | Programme embarqué ou stocké, actif ou non, CPU engagé                                 |
@@ -103,7 +105,7 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 - Toute l'équipe voit le nom, le type et la classe des programmes chargés, même personnels.
 - Un programme repris par son auteur reste au chargement, signalé.
 - Le chargement d'un joueur qui devient opérateur est gardé de côté et revient avec un autre poste.
-- Charger une équipe type ajoute ses plongeurs et leur donne ses postes, sans retirer personne. Une plongée créée avec elle prend exactement cette équipe. Une équipe type n'est visible que de son propriétaire.
+- Charger une équipe ajoute ses plongeurs et leur donne ses postes, sans retirer personne. Une plongée créée avec elle prend exactement cette équipe.
 - Un joueur sans fiche peut plonger : son stockage est dit inconnu.
 - La date et le briefing refusent d'écraser une correction faite entre-temps ; postes et chargements s'enregistrent un geste à la fois.
 
@@ -124,7 +126,7 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 
 - Seul l'opérateur touche à l'implant : lui seul embarque un programme oublié ou en retire un embarqué. Un plongeur ajoute et retire parmi ses propres stockés.
 - Un programme ajouté entre dans sa version du moment. Déjà présent à l'autre emplacement, il s'échange, il ne s'ajoute pas deux fois.
-- Le créateur, le chef et l'opérateur ajoutent un plongeur, qui entre aussitôt avec 3 PV, sans programme et sa fiche du moment, ou en retirent un. Le journal garde ce que le plongeur retiré a fait. Charger une équipe type reste réservé à la préparation.
+- Le créateur, le chef et l'opérateur invitent un plongeur, qui entre dès qu'il accepte avec 3 PV, sans programme et sa fiche du moment, ou en retirent un. Le journal garde ce que le plongeur retiré a fait. Charger une équipe reste réservé à la préparation.
 - L'heure de début se corrige sur les dernières 24 heures, jamais dans le futur. Le journal garde les heures qu'il a notées et dit de combien de minutes le début a bougé.
 
 ## Règles fixées à l'étape 5
@@ -141,7 +143,7 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 
 - Un poste par plongeur. Le chef est une case à cocher en plus du poste, pour une seule personne : la cocher pour quelqu'un la retire au chef précédent. L'opérateur ne cumule rien.
 - Le chef qui décoche la case, part ou devient opérateur désigne son successeur parmi les autres plongeurs. S'il n'y a personne d'autre, la plongée reste sans chef, ce que la fiche signale.
-- Charger une équipe type donne aussi son chef ; si elle n'en a pas, la plongée garde le sien.
+- Charger une équipe donne aussi son chef ; si elle n'en a pas, la plongée garde le sien.
 - La persona et son avatar ne partent du serveur que pour ceux qui y ont droit : le plongeur, et l'opérateur du lancement à la clôture. Pendant la préparation, personne d'autre ne les voit.
 - Le journal, le compte rendu et le lien de partage disent les vrais noms ; les anciennes plongées aussi.
 - Le portrait d'un joueur est celui du jeu, trouvé par son nom ; à défaut, son initiale.
@@ -152,4 +154,15 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 
 - Le catalogue, les plongeurs et les plongées se trient par colonne ; l'adresse garde le tri. À valeur égale, l'ordre des noms ; les lignes sans valeur restent en bas dans les deux sens. Les plongées restent groupées par état et se trient dans chaque groupe.
 - Une fiche ouverte est dans l'adresse (`?programme=`, `?plongeur=`), sur n'importe quelle page. Revenir en arrière la ferme. Les anciens liens `/programmes/<id>` et `/plongeurs/<id>` ouvrent la liste avec la fiche.
-- Choisir une équipe type pour une plongée montre ses membres et leurs postes, et qui est déjà là.
+- Choisir une équipe pour une plongée montre ses membres et leurs postes, et qui est déjà là.
+
+## Équipes et invitations (décidés le 2026-12-27)
+
+- Une équipe type devient une équipe : un groupe mené par son créateur, seul à le modifier et à préparer des plongées avec. Ses membres la lisent et peuvent la quitter ; ils restent alors dans les plongées où ils sont déjà.
+- Chaque membre accepte l'équipe une fois, même s'il fait confiance à son créateur. Reprise des données : les membres des équipes types existantes reçoivent une invitation, sauf leur propriétaire.
+- Charger une équipe fait entrer ceux qui l'ont acceptée. Ceux qui n'ont pas encore répondu à l'équipe reçoivent une invitation à la plongée, avec leur poste ; ceux qui ont refusé l'équipe sont laissés tranquilles.
+- Une invitation à une plongée montre le nom, la date, l'objectif et les participants, jamais le briefing ni les chargements. L'invité trouve son poste en acceptant ; si quelqu'un d'autre est devenu chef entre-temps, il garde son poste sans le rôle de chef.
+- Qui est dans la liste de confiance de l'invité l'ajoute sans attendre. L'app ne dit à personne qu'il est dans une liste, mais un ajout immédiat le laisse deviner.
+- « Rejoindre en cours » est un réglage de la plongée, éteint au départ, que le créateur, le chef et l'opérateur changent quand ils veulent. Éteint, une invitation envoyée avant le lancement ne vaut plus après ; la rallumer la rend valable. Une invitation envoyée pendant la plongée vaut jusqu'à la clôture.
+- Un refus se voit de ceux qui organisent, qui peuvent inviter de nouveau ou retirer l'invitation. Les autres membres ne voient pas les invitations.
+- Un administrateur lit toutes les équipes, sans les modifier.

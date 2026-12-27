@@ -6,7 +6,7 @@ L'outil des équipes de netrunners de [Dreadcast](https://dreadcast.net) : prép
 - L'interface : [DESIGN.md](DESIGN.md)
 - Le plan et le modèle de données : [docs/brief-deepdive.md](docs/brief-deepdive.md)
 
-**État** : en ligne sur <https://deepdive.isilinbn.fr>. Fiches de plongeurs, programmes, préparation des plongées (équipe, postes, chargements), équipes types, suivi en direct, clôture, compte rendu et partage par lien fonctionnent.
+**État** : en ligne sur <https://deepdive.isilinbn.fr>. Fiches de plongeurs, programmes, préparation des plongées (équipe, postes, chargements), équipes et invitations, suivi en direct, clôture, compte rendu et partage par lien fonctionnent.
 
 ## Lancer en local
 

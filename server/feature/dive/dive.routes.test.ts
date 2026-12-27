@@ -9,6 +9,7 @@ import {
   makeTestApi,
   TEST_ADMIN,
   TEST_USER,
+  ADMIN_TOKEN,
   VALID_TOKEN,
 } from '../../testing/test-api.js';
 import type { Crew } from '../crew/crew.schema.js';
@@ -26,8 +27,12 @@ beforeAll(async () => {
 
 afterAll(() => testDb.close());
 
-const call = (path: string, method = 'GET', body?: unknown) =>
-  request(`/api${path}`, { method, token: VALID_TOKEN, body });
+const call = (
+  path: string,
+  method = 'GET',
+  body?: unknown,
+  token = VALID_TOKEN,
+) => request(`/api${path}`, { method, token, body });
 
 const body = {
   name: 'Sous-réseau',
@@ -143,13 +148,37 @@ describe('dives', () => {
         scheduledAt: null,
         members: [
           { roles: ['soutien'], programs: [{ name: 'Raven', class: 2 }] },
-          { roles: ['chef'], programs: [] },
         ],
+        guests: [{ name: TEST_ADMIN.name, roles: ['chef'], status: 'pending' }],
       },
     });
     expect((await call(`${me}/programs/${program.id}`, 'DELETE')).status).toBe(
       200,
     );
+
+    const late = await call(`${path}/late-join`, 'PUT', { lateJoin: true });
+    expect(await late.json()).toMatchObject({ dive: { lateJoin: true } });
+    const asked = await call('/invitations', 'GET', undefined, ADMIN_TOKEN);
+    expect(await asked.json()).toMatchObject({
+      dives: [{ id: dive.id, name: 'Autre', invitedBy: TEST_USER.name }],
+      crews: [{ id: crew.id }],
+    });
+    const answer = async (to: string) =>
+      (await call(`/invitations/${to}`, 'PUT', { accepts: true }, ADMIN_TOKEN))
+        .status;
+    expect(await answer(`dives/${dive.id}`)).toBe(204);
+    expect(await answer(`dives/${dive.id}`)).toBe(409);
+    expect(await answer(`crews/${crew.id}`)).toBe(204);
+    expect(
+      (
+        await call(
+          `/crews/${crew.id}/members/me`,
+          'DELETE',
+          undefined,
+          ADMIN_TOKEN,
+        )
+      ).status,
+    ).toBe(204);
 
     // They lead: someone does after them.
     expect((await call(other, 'DELETE')).status).toBe(422);

@@ -6,7 +6,15 @@ import { DIVE_ROLE_LABELS } from '@server/feature/diver/diver.rules';
 
 const NOBODY: ReadonlyArray<string> = [];
 
-/** Who a saved team is made of, before it joins a dive. */
+/** What a member said to the team, unless they said yes. */
+export const CrewAnswer = ({ status }: { status: 'pending' | 'declined' }) =>
+  status === 'pending' ? (
+    <Tag>En attente</Tag>
+  ) : (
+    <Tag tone="danger">A refusé</Tag>
+  );
+
+/** Who a team is made of. */
 export const CrewPreview = ({
   crew,
   present = NOBODY,
@@ -16,13 +24,14 @@ export const CrewPreview = ({
   present?: ReadonlyArray<string>;
 }) => (
   <ul className={styles.preview} aria-label={`Équipe ${crew.name}`}>
-    {crew.members.map(({ dreadcastId, name, roles }) => (
+    {crew.members.map(({ dreadcastId, name, roles, status }) => (
       <li key={dreadcastId}>
         <span className={styles.person}>{name}</span>
         <span className={styles.places}>
           {roles.map((role) => DIVE_ROLE_LABELS[role]).join(', ') ||
             'Sans poste'}
         </span>
+        {status === 'accepted' ? null : <CrewAnswer status={status} />}
         {present.includes(dreadcastId) ? <Tag>Déjà dans l’équipe</Tag> : null}
       </li>
     ))}
