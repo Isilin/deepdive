@@ -48,6 +48,10 @@ it('goes from the closing to a link read without an account', async () => {
   expect(
     (await request(`/api/shared/${shareToken}?since=${revision}`)).status,
   ).toBe(204);
+  // More than the database counts.
+  expect(
+    (await request(`/api/shared/${shareToken}?since=99999999999`)).status,
+  ).toBe(400);
 
   const { updatedAt } = await diveOf(await call(`${path}/end`, 'POST'));
   expect((await request(`/api${path}/record`)).status).toBe(401);

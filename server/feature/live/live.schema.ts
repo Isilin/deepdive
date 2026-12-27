@@ -101,7 +101,7 @@ export const LiveResponse = z.object({ live: LiveDive.nullable() });
 
 export const LiveQuery = z.object({
   /** Revision the screen already shows: nothing is sent if it is current. */
-  since: z.coerce.number().int().min(0).optional(),
+  since: z.coerce.number().int().min(0).max(2_147_483_647).optional(),
 });
 export const PvPayload = z.object({ pv: z.number().int().min(0).max(PV_MAX) });
 export const ActivationPayload = z.object({
