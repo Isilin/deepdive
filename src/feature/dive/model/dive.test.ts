@@ -17,6 +17,7 @@ const summary = (id: string, scheduledAt: string | null): DiveSummary => ({
   startedAt: null,
   endedAt: null,
   isOwn: true,
+  isObserved: false,
   objective: '',
   members: [],
 });

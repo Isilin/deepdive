@@ -1,7 +1,7 @@
 import { z } from '@hono/zod-openapi';
 
 import { DiveRoleSchema } from '../diver/diver.schema.js';
-import { LIVE_EVENTS } from '../live/live.schema.js';
+import { LIVE_EVENTS, LiveProgram } from '../live/live.schema.js';
 
 /** Someone of the team, as they dived. No player id: a link shows it. */
 export const RecordMember = z
@@ -47,5 +47,37 @@ export const DiveRecord = z
   })
   .openapi('DiveRecord');
 export type DiveRecord = z.infer<typeof DiveRecord>;
+
+/** The dive under way, as its link shows it: no id, no persona, no briefing. */
+export const SharedLive = z
+  .object({
+    name: z.string(),
+    startedAt: z.string(),
+    /** Clock of the server. */
+    now: z.string(),
+    members: z.array(
+      RecordMember.extend({
+        /** null: no sheet, unknown. */
+        storage: z.number().nullable(),
+        cpu: z.number().nullable(),
+        programs: z.array(LiveProgram),
+      }),
+    ),
+    /** Latest first, as many as the live screen shows. */
+    events: z.array(RecordEvent.extend({ id: z.number() })),
+  })
+  .openapi('SharedLive');
+export type SharedLive = z.infer<typeof SharedLive>;
+
+/** What a link shows. Neither: the dive is not launched yet. */
+export const SharedDive = z
+  .object({
+    /** Goes up with each change, until the dive is closed. */
+    revision: z.number(),
+    live: SharedLive.nullable(),
+    record: DiveRecord.nullable(),
+  })
+  .openapi('SharedDive');
+export type SharedDive = z.infer<typeof SharedDive>;
 
 export const RecordResponse = z.object({ record: DiveRecord });

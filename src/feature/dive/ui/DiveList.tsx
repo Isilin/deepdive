@@ -119,7 +119,9 @@ const DiveRow = ({ dive }: { dive: DiveSummary }) => {
           {own
             ? own.roles.map((role) => DIVE_ROLE_LABELS[role]).join(', ') ||
               'Sans poste'
-            : 'Hors de l’équipe'}
+            : dive.isObserved
+              ? 'Observateur'
+              : 'Hors de l’équipe'}
         </span>
       </Link>
     </li>

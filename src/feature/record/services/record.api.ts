@@ -1,9 +1,13 @@
-import { queryOptions } from '@tanstack/react-query';
+import { queryOptions, type QueryClient } from '@tanstack/react-query';
 
 import { DIVES_KEY } from '@/feature/dive';
 import { callApi } from '@/utils/api-client';
 import { createRepositoryErrorClass } from '@/utils/repository-error';
-import type { DiveRecord } from '@server/feature/record/record.schema';
+import type {
+  DiveRecord,
+  SharedDive,
+  SharedLive,
+} from '@server/feature/record/record.schema';
 
 export type { DiveRecord };
 
@@ -30,18 +34,54 @@ export const recordQuery = (id: string, endedAt: string) =>
       ).record,
   });
 
+/** Watched from afar: a little behind the team is fine. */
+const LIVE_REFRESH = 2_000;
+const WAITING_REFRESH = 10_000;
+/** A silent network never answers: past this, the connection is lost. */
+const TIMEOUT = 6_000;
+
+/** What a link shows, with what the clock of this computer lacks. */
+export type SharedView = Omit<SharedDive, 'live'> & {
+  live: (SharedLive & { clockOffset: number }) | null;
+};
+
+const view = ({ live, ...shared }: SharedDive): SharedView => ({
+  ...shared,
+  live: live && {
+    ...live,
+    clockOffset: Date.parse(live.now) - Date.now(),
+  },
+});
+
 /** null: no such link, or it was cut. */
-export const sharedRecordQuery = (token: string) =>
+export const sharedDiveQuery = (queryClient: QueryClient, token: string) =>
   queryOptions({
     queryKey: ['shared', token],
     staleTime: 0,
-    queryFn: async ({ signal }): Promise<DiveRecord | null> => {
+    // As the live screen of the team: offline, it says so.
+    networkMode: 'always',
+    retry: 1,
+    retryDelay: 1_000,
+    queryFn: async ({ signal }): Promise<SharedView | null> => {
+      const known = queryClient.getQueryData<SharedView | null>([
+        'shared',
+        token,
+      ]);
       try {
-        const { record } = await callApi(
-          (client) => client.api.shared[':token'].$get({ param: { token } }),
-          { ...READ, signal },
+        const body = await callApi(
+          (client) =>
+            client.api.shared[':token'].$get({
+              param: { token },
+              // A record may change without a new revision: its report.
+              query:
+                known && !known.record ? { since: String(known.revision) } : {},
+            }),
+          {
+            ...READ,
+            signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT)]),
+          },
         );
-        return record;
+        return body && 'revision' in body ? view(body) : (known ?? null);
       } catch (error) {
         // 400: the address was cut short on its way.
         if (
@@ -52,5 +92,11 @@ export const sharedRecordQuery = (token: string) =>
         }
         throw error;
       }
+    },
+    refetchInterval: ({ state: { data } }) => {
+      if (!data || data.record) {
+        return false;
+      }
+      return data.live ? LIVE_REFRESH : WAITING_REFRESH;
     },
   });

@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { useResetDive, type FollowedDive } from '../services/live.api';
+import { ObserversDialog } from './ObserversDialog';
 import { StartDialog } from './StartDialog';
 import { TeamDialog } from './TeamDialog';
 
@@ -25,7 +26,9 @@ export const LiveMenu = ({
 }) => {
   const { id } = live;
   const reset = useResetDive(id);
-  const [asking, setAsking] = useState<'team' | 'start' | 'reset' | null>(null);
+  const [asking, setAsking] = useState<
+    'team' | 'observers' | 'start' | 'reset' | null
+  >(null);
   const close = (open: boolean) => {
     if (!open) {
       setAsking(null);
@@ -45,6 +48,12 @@ export const LiveMenu = ({
             onClick={() => setAsking('team')}
           >
             Équipe et postes
+          </Menu.Item>
+          <Menu.Item
+            className={menuItemClass}
+            onClick={() => setAsking('observers')}
+          >
+            Observateurs et lien
           </Menu.Item>
           <Menu.Item
             className={menuItemClass}
@@ -71,6 +80,11 @@ export const LiveMenu = ({
         </MenuPopup>
       </Menu.Root>
       <TeamDialog id={id} open={asking === 'team'} onOpenChange={close} />
+      <ObserversDialog
+        id={id}
+        open={asking === 'observers'}
+        onOpenChange={close}
+      />
       <StartDialog live={live} open={asking === 'start'} onOpenChange={close} />
       <ConfirmDialog
         open={asking === 'reset'}

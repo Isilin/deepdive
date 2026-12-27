@@ -1,7 +1,7 @@
 import { z } from '@hono/zod-openapi';
 
 import { ACTIVE_CPU_MAX, PV_MAX } from '../dive/dive.rules.js';
-import { DiveAccess, DiveProgram } from '../dive/dive.schema.js';
+import { DiveAccess, DiveObserver, DiveProgram } from '../dive/dive.schema.js';
 import { DiveRoleSchema } from '../diver/diver.schema.js';
 
 /** A program during the dive, as it was when it was loaded. */
@@ -87,6 +87,9 @@ export const LiveDive = z
     now: z.string(),
     access: DiveAccess,
     members: z.array(LiveMember),
+    observers: z.array(DiveObserver),
+    /** Whoever holds the link watches too: the team is told. */
+    isShared: z.boolean(),
     /** Latest first, the last EVENTS_SHOWN. */
     events: z.array(LiveEvent),
   })
@@ -98,7 +101,7 @@ export const LiveResponse = z.object({ live: LiveDive.nullable() });
 
 export const LiveQuery = z.object({
   /** Revision the screen already shows: nothing is sent if it is current. */
-  since: z.coerce.number().int().min(0).optional(),
+  since: z.coerce.number().int().min(0).max(2_147_483_647).optional(),
 });
 export const PvPayload = z.object({ pv: z.number().int().min(0).max(PV_MAX) });
 export const ActivationPayload = z.object({

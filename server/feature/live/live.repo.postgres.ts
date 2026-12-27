@@ -20,6 +20,7 @@ import {
   accessOf,
   decodeRoles,
   diveEnded,
+  observersOf,
   requireManager,
   requireUsable,
   rolesOf,
@@ -137,6 +138,7 @@ const getLive = async (tx: Tx, caller: Caller, id: string) => {
         revision: dive.revision,
         startedAt: dive.started_at,
         endedAt: dive.ended_at,
+        isShared: sql<boolean>`${dive.share_token} IS NOT NULL`,
       })
       .from(dive)
       .where(eq(dive.id, id)),
@@ -167,6 +169,7 @@ const getLive = async (tx: Tx, caller: Caller, id: string) => {
     now: new Date().toISOString(),
     access,
     members: await membersOf(tx, id),
+    observers: await observersOf(tx, id),
     events,
   });
 };

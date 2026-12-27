@@ -4,10 +4,13 @@ import { recordQuery } from '../services/record.api';
 import { RecordMenu } from './RecordMenu';
 import { RecordSheet } from './RecordSheet';
 import { ReportEditor, ReportPanel } from './Report';
-import { SharePanel } from './SharePanel';
 
-import { formatDiveDate, type DiveDetail } from '@/feature/dive';
-import { PageBody, PageHeader, Panel, QueryState } from '@/ui';
+import {
+  formatDiveDate,
+  ObservationPanel,
+  type DiveDetail,
+} from '@/feature/dive';
+import { PageBody, PageHeader, QueryState } from '@/ui';
 
 interface EndedDiveProps {
   dive: DiveDetail;
@@ -37,23 +40,11 @@ export const EndedDive = ({ dive, endedAt }: EndedDiveProps) => {
                   <ReportPanel report={dive.report} />
                 )
               }
-              tools={<Tools dive={dive} />}
+              tools={<ObservationPanel dive={dive} />}
             />
           )}
         </QueryState>
       </PageBody>
     </>
   );
-};
-
-const Tools = ({ dive }: { dive: DiveDetail }) => {
-  if (dive.access.manage) {
-    return <SharePanel dive={dive} />;
-  }
-  return dive.isShared ? (
-    <Panel title="Partage">
-      Cette plongée se lit aussi par un lien, sans compte. Le briefing reste à
-      l’équipe.
-    </Panel>
-  ) : null;
 };

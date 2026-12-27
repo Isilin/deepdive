@@ -1,9 +1,15 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 
 import type { Caller, Tx } from '../../db/client.js';
 import { decodeRows, firstOrNull } from '../../db/rows.js';
-import { dive, dive_member, program } from '../../db/schema.js';
+import {
+  dive,
+  dive_member,
+  dive_observer,
+  player,
+  program,
+} from '../../db/schema.js';
 import {
   conflict,
   forbidden,
@@ -40,6 +46,7 @@ const readAccess = async (tx: Tx, caller: Caller, id: string) => {
         createdBy: dive.created_by,
         startedAt: dive.started_at,
         endedAt: dive.ended_at,
+        observes: sql<boolean>`private.is_observer(${dive.id})`,
       })
       .from(dive)
       .where(eq(dive.id, id)),
@@ -55,11 +62,21 @@ const readAccess = async (tx: Tx, caller: Caller, id: string) => {
       manage: isCreator || managesDive(roles),
       loadAll: isOperator(roles),
       remove: isCreator,
+      observe: row.observes,
     },
   };
 };
 
-/** What the caller is to the dive; 404 when they are not in it. */
+/** Who watches the dive, in the order they came. */
+export const observersOf = (tx: Tx, id: string) =>
+  tx
+    .select({ dreadcastId: player.dreadcast_id, name: player.name })
+    .from(dive_observer)
+    .innerJoin(player, eq(player.dreadcast_id, dive_observer.player_id))
+    .where(eq(dive_observer.dive_id, id))
+    .orderBy(asc(dive_observer.created_at));
+
+/** What the caller is to the dive; 404 when they may not read it. */
 export const accessOf = async (tx: Tx, caller: Caller, id: string) =>
   (await readAccess(tx, caller, id)).access;
 
@@ -117,7 +134,7 @@ export const requireUsable = async (
 export const diveEnded = () =>
   conflict('Cette plongée est clôturée : elle ne change plus.', 'DIVE_ENDED');
 
-/** The report and the link come once the dive is closed. */
+/** The report comes once the dive is closed. */
 export const requireEnded = async (tx: Tx, caller: Caller, id: string) => {
   if ((await requireManager(tx, caller, id)) !== 'ended') {
     throw conflict('Clôturez d’abord cette plongée.', 'DIVE_NOT_ENDED');

@@ -9,8 +9,8 @@ import type {
 } from './dive.schema.js';
 
 /**
- * Dives of the signed-in player: those they created or are a member of; an
- * admin reads them all. Any other is a 404, a change they may not make a 403. Each change answers with
+ * Dives of the signed-in player: those they created, are a member of or
+ * watch; an admin reads them all. Any other is a 404, a change they may not make a 403. Each change answers with
  * the dive as it now stands.
  */
 export interface DiveRepo {
@@ -46,6 +46,16 @@ export interface DiveRepo {
     dreadcastId: string,
     successor?: string,
   ) => Promise<void>;
+  /**
+   * Asks a player to watch the dive, until it is closed; whoever trusts the
+   * caller does at once.
+   */
+  readonly addObserver: (
+    id: string,
+    dreadcastId: string,
+  ) => Promise<DiveDetail>;
+  /** An observer may leave; only a manager removes someone else. */
+  readonly removeObserver: (id: string, dreadcastId: string) => Promise<void>;
   /** Takes an invitation back. */
   readonly cancelInvitation: (
     id: string,
@@ -82,13 +92,16 @@ export interface DiveRepo {
   ) => Promise<DiveDetail>;
   /** Stops the clock and freezes the journal. Managers only, as below. */
   readonly end: (id: string) => Promise<DiveDetail>;
-  /** Undoes a closing made too soon; cuts the link. */
+  /** Undoes a closing made too soon. */
   readonly reopen: (id: string) => Promise<DiveDetail>;
   readonly saveReport: (
     id: string,
     payload: ReportPayload,
   ) => Promise<DiveDetail>;
-  /** Opens the read-only link; the same one if there is one. */
+  /**
+   * Opens the read-only link; the same one if there is one. It shows the dive
+   * from its launch on.
+   */
   readonly share: (id: string) => Promise<DiveDetail>;
   /** The link stops working for good. */
   readonly unshare: (id: string) => Promise<DiveDetail>;

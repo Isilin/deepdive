@@ -12,6 +12,7 @@ import {
 import styles from './DiveSheet.module.css';
 import { Guests } from './Guests';
 import { MemberCard } from './MemberCard';
+import { ObservationPanel } from './Observation';
 import { RemovalDialog } from './RemovalDialog';
 
 import { useAuthUser } from '@/feature/auth';
@@ -56,6 +57,7 @@ export const DiveSheet = ({ dive }: { dive: DiveDetail }) => {
       </div>
       <div className={styles.tools}>
         <TeamPanel dive={dive} isMember={members.some(isOwn)} />
+        <ObservationPanel dive={dive} />
         <EndPanel dive={dive} own={members.find(isOwn)} />
       </div>
     </div>

@@ -7,7 +7,7 @@ import {
 } from '../../db/testing/test-db.js';
 import { makeTestApi, TEST_USER, VALID_TOKEN } from '../../testing/test-api.js';
 import type { DiveDetail } from '../dive/dive.schema.js';
-import type { DiveRecord } from './record.schema.js';
+import type { DiveRecord, SharedDive } from './record.schema.js';
 
 let testDb: TestDb;
 let request: ReturnType<typeof makeTestApi>;
@@ -41,7 +41,17 @@ it('goes from the closing to a link read without an account', async () => {
   expect((await call(`${path}/end`, 'POST')).status).toBe(409);
   await call(`${path}/live`, 'POST');
   expect((await call(`${path}/record`)).status).toBe(404);
-  expect((await call(`${path}/share`, 'POST')).status).toBe(409);
+  const { shareToken } = await diveOf(await call(`${path}/share`, 'POST'));
+  const watched = await request(`/api/shared/${shareToken}`);
+  const { live, revision } = (await watched.json()) as SharedDive;
+  expect(live?.members).toMatchObject([{ name: TEST_USER.name, pv: 3 }]);
+  expect(
+    (await request(`/api/shared/${shareToken}?since=${revision}`)).status,
+  ).toBe(204);
+  // More than the database counts.
+  expect(
+    (await request(`/api/shared/${shareToken}?since=99999999999`)).status,
+  ).toBe(400);
 
   const { updatedAt } = await diveOf(await call(`${path}/end`, 'POST'));
   expect((await request(`/api${path}/record`)).status).toBe(401);
@@ -59,7 +69,6 @@ it('goes from the closing to a link read without an account', async () => {
       updatedAt,
     }),
   );
-  const { shareToken } = await diveOf(await call(`${path}/share`, 'POST'));
 
   const shared = await request(`/api/shared/${shareToken}`);
   expect(shared.status).toBe(200);

@@ -64,8 +64,8 @@ export const DivePage = ({
                 }
               >
                 <p>
-                  Elle a été supprimée, ou vous ne faites pas partie de
-                  l’équipe.
+                  Elle a été supprimée, ou vous ne faites pas partie de l’équipe
+                  ni des observateurs.
                 </p>
               </StatePanel>
             )

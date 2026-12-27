@@ -12,6 +12,74 @@ const STATUS = {
   declined: { label: 'Refusée', tone: 'danger' },
 } as const;
 
+/** Those asked to dive, or to watch: each beside who already does. */
+export const GuestList = ({
+  dive,
+  label,
+  observers = false,
+}: {
+  dive: DiveDetail;
+  label: string;
+  observers?: boolean;
+}) => {
+  const change = useChangeDive(dive.id);
+  const guests = dive.guests.filter(
+    ({ isObserver }) => isObserver === observers,
+  );
+  if (guests.length === 0) {
+    return null;
+  }
+  return (
+    <>
+      <ul className={styles.list} aria-label={label}>
+        {guests.map(({ dreadcastId, name, roles, status }) => (
+          <li key={dreadcastId} aria-label={name}>
+            <span className={styles.who}>
+              <b>{name}</b>
+              {roles.length > 0 ? (
+                <span className={styles.muted}>
+                  {roles.map((role) => DIVE_ROLE_LABELS[role]).join(', ')}
+                </span>
+              ) : null}
+              <Tag tone={STATUS[status].tone}>{STATUS[status].label}</Tag>
+            </span>
+            <span className={styles.actions}>
+              {status === 'pending' ? null : (
+                <TextButton
+                  aria-label={`Inviter ${name} de nouveau`}
+                  disabled={change.isPending}
+                  onClick={() =>
+                    change.mutate({
+                      action: observers ? 'observer' : 'add',
+                      dreadcastId,
+                    })
+                  }
+                >
+                  Inviter de nouveau
+                </TextButton>
+              )}
+              <TextButton
+                aria-label={`Retirer l’invitation de ${name}`}
+                disabled={change.isPending}
+                onClick={() =>
+                  change.mutate({ action: 'uninvite', dreadcastId })
+                }
+              >
+                Retirer
+              </TextButton>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {change.error ? (
+        <p className={styles.error} role="alert">
+          {change.error.message}
+        </p>
+      ) : null}
+    </>
+  );
+};
+
 /** Who was asked to come and is not in the team yet, for those who run it. */
 export const Guests = ({ dive }: { dive: DiveDetail }) => {
   const change = useChangeDive(dive.id);
@@ -21,45 +89,7 @@ export const Guests = ({ dive }: { dive: DiveDetail }) => {
   }
   return (
     <div className={styles.guests}>
-      {dive.guests.length > 0 ? (
-        <ul className={styles.list} aria-label="Invitations">
-          {dive.guests.map(({ dreadcastId, name, roles, status }) => (
-            <li key={dreadcastId} aria-label={name}>
-              <span className={styles.who}>
-                <b>{name}</b>
-                {roles.length > 0 ? (
-                  <span className={styles.muted}>
-                    {roles.map((role) => DIVE_ROLE_LABELS[role]).join(', ')}
-                  </span>
-                ) : null}
-                <Tag tone={STATUS[status].tone}>{STATUS[status].label}</Tag>
-              </span>
-              <span className={styles.actions}>
-                {status === 'pending' ? null : (
-                  <TextButton
-                    aria-label={`Inviter ${name} de nouveau`}
-                    disabled={change.isPending}
-                    onClick={() =>
-                      change.mutate({ action: 'add', dreadcastId })
-                    }
-                  >
-                    Inviter de nouveau
-                  </TextButton>
-                )}
-                <TextButton
-                  aria-label={`Retirer l’invitation de ${name}`}
-                  disabled={change.isPending}
-                  onClick={() =>
-                    change.mutate({ action: 'uninvite', dreadcastId })
-                  }
-                >
-                  Retirer
-                </TextButton>
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <GuestList dive={dive} label="Invitations" />
       <label className={styles.late} htmlFor={id}>
         <span>
           <b>Rejoindre en cours</b>

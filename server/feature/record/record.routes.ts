@@ -8,13 +8,14 @@ import {
   jsonContent,
   middlewares,
 } from '../../platform/router.js';
+import { LiveQuery } from '../live/live.schema.js';
 import type { RecordRepo } from './record.repo.js';
-import { RecordResponse } from './record.schema.js';
+import { RecordResponse, SharedDive } from './record.schema.js';
 
 /** As dive.repo.postgres.ts makes it: 24 bytes in base64url. */
 const ShareToken = z.string().regex(/^[\w-]{32}$/);
 
-/** Closed dives: report, team, whole journal. */
+/** Closed dives, and what the link of a dive shows. */
 export const recordRoutes = (
   { requireUser }: Auth,
   records: () => RecordRepo,
@@ -38,10 +39,14 @@ export const recordRoutes = (
     path: '/shared/{token}',
     tags,
     description:
-      'A closed dive, for whoever holds its link: no account, no player id, no briefing.',
+      'A dive for whoever holds its link: under way, then its record. No account, no player id, no persona, no briefing. Empty (204) while `since` is still its revision.',
     middleware: middlewares(noStore),
-    request: { params: z.object({ token: ShareToken }) },
-    responses: { ...theRecord, ...errorResponses(400, 404, 500) },
+    request: { params: z.object({ token: ShareToken }), query: LiveQuery },
+    responses: {
+      200: jsonContent(SharedDive, 'The dive as its link shows it'),
+      204: { description: 'Nothing changed' },
+      ...errorResponses(400, 404, 500),
+    },
   });
 
   return featureRouter()
@@ -53,7 +58,10 @@ export const recordRoutes = (
       return c.json({ record }, 200);
     })
     .openapi(linkRoute, async (c) => {
-      const record = await records().byLink(c.req.valid('param').token);
-      return c.json({ record }, 200);
+      const shared = await records().byLink(
+        c.req.valid('param').token,
+        c.req.valid('query').since,
+      );
+      return shared === 'unchanged' ? c.body(null, 204) : c.json(shared, 200);
     });
 };

@@ -106,7 +106,12 @@ partagé.
 - Créateur, chef et opérateur administrent la plongée : équipe, postes, timer, clôture.
 - Aucun maximum fixe de plongeurs, de programmes embarqués ou de programmes stockés.
 - Un dépassement de stockage ou de CPU est signalé, jamais bloqué.
-- Visible des participants seulement ; un responsable peut la partager par un lien en lecture seule.
+- Visible des participants seulement. Un responsable peut l'ouvrir à d'autres, en lecture seule :
+  - des **observateurs**, invités avec leur compte. Ils lisent le briefing, le direct et le journal sans
+    rien changer, sans PV ni programmes, et ne comptent pas dans l'équipe ;
+  - un **lien**, coupé par défaut, valable sans compte. Il montre le direct et le journal, puis le compte
+    rendu ; jamais le briefing ni les personas.
+- L'équipe sait qui observe, et si un lien est ouvert.
 
 ### Direct
 

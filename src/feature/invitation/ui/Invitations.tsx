@@ -44,6 +44,12 @@ export const DiveInvitations = () => {
             {dive.objective ? (
               <p className={styles.objective}>{dive.objective}</p>
             ) : null}
+            {dive.isObserver ? (
+              <p>
+                En <b>observateur</b> : vous suivez la plongée sans y prendre
+                part.
+              </p>
+            ) : null}
             <p>
               {dive.roles.length > 0 ? (
                 <>

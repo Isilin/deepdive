@@ -23,6 +23,7 @@ export { DiveSheet } from './ui/DiveSheet';
 export { Guests } from './ui/Guests';
 export { LoadoutEditor } from './ui/LoadoutEditor';
 export { LoadoutLists } from './ui/LoadoutLists';
+export { ObservationPanel, Observers, Watchers } from './ui/Observation';
 export { PlaceSelects } from './ui/PlaceSelects';
 export { ProgramPicker } from './ui/ProgramPicker';
 export { RemovalDialog } from './ui/RemovalDialog';

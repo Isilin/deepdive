@@ -76,7 +76,9 @@ export const RecordMenu = ({ dive }: { dive: DiveDetail }) => {
           Le direct reprend pour toute l’équipe et le timer compte depuis le
           lancement, comme s’il ne s’était pas arrêté. Le compte rendu est
           gardé.
-          {dive.isShared ? ' Le lien de partage est coupé pour de bon.' : null}
+          {dive.isShared
+            ? ' Le lien de partage montre de nouveau le direct.'
+            : null}
         </p>
       </ConfirmDialog>
       <ConfirmDialog
