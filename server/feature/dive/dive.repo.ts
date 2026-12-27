@@ -22,7 +22,10 @@ export interface DiveRepo {
     payload: UpdateDivePayload,
   ) => Promise<DiveDetail>;
   readonly remove: (id: string) => Promise<void>;
-  /** Places come from the player's specialties. Also during the dive. */
+  /**
+   * Invites a player, once more if they declined; whoever trusts the caller
+   * joins at once. Places come from their specialties. Also during the dive.
+   */
   readonly addMember: (id: string, dreadcastId: string) => Promise<DiveDetail>;
   /**
    * Taking the lead relieves the former leader. Giving it up names a
@@ -43,7 +46,17 @@ export interface DiveRepo {
     dreadcastId: string,
     successor?: string,
   ) => Promise<void>;
-  /** Adds the crew's members and gives them its places; keeps the others. */
+  /** Takes an invitation back. */
+  readonly cancelInvitation: (
+    id: string,
+    dreadcastId: string,
+  ) => Promise<DiveDetail>;
+  /** Whether invitations sent before the launch still hold after it. */
+  readonly setLateJoin: (id: string, lateJoin: boolean) => Promise<DiveDetail>;
+  /**
+   * Adds the crew's members and gives them its places; keeps the others.
+   * Those who have not answered the crew yet are invited to the dive.
+   */
   readonly applyCrew: (id: string, crewId: string) => Promise<DiveDetail>;
   readonly usablePrograms: (
     id: string,

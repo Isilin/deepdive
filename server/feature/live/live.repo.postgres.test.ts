@@ -10,6 +10,7 @@ import {
 } from '../../db/schema.js';
 import {
   createPlayer,
+  createTrust,
   makeTestDb,
   type TestDb,
 } from '../../db/testing/test-db.js';
@@ -51,6 +52,7 @@ beforeAll(async () => {
   ] as const) {
     await createPlayer(testDb, id, { name });
   }
+  await createTrust(testDb, ['10001', '10002', '10003', '10004']);
   await createPlayer(testDb, '10009', { name: 'Admine', role: 'admin' });
   await sheet(alice, 'Aria');
   await sheet(carl, 'Kern');

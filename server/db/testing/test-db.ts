@@ -65,3 +65,15 @@ export const createPlayer = async (
   );
   return dreadcastId;
 };
+
+/** These players join each other's dives without being asked. */
+export const createTrust = async (
+  { admin }: TestDb,
+  ids: ReadonlyArray<string>,
+): Promise<void> => {
+  await admin.query(
+    `INSERT INTO public.trusted_player (player_id, trusted_id)
+     SELECT a, b FROM unnest($1::text[]) a, unnest($1::text[]) b WHERE a <> b`,
+    [ids],
+  );
+};

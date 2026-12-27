@@ -85,6 +85,35 @@ const migrationsBefore = async (tag: string) => {
   return dir;
 };
 
+describe('0007_teams_and_invitations', () => {
+  it('asks the members of the saved teams, but not their owner', async () => {
+    const connection = pgliteConnection(client);
+    const dir = await migrationsBefore('0007_teams_and_invitations');
+    await migrate(connection, dir);
+    await rm(dir, { recursive: true });
+    const id = '00000000-0000-4000-8000-000000000001';
+    await client.exec(`
+      INSERT INTO public.player (dreadcast_id, name) VALUES
+        ('10001', 'Alice'), ('10002', 'Bob');
+      INSERT INTO public.crew_preset (id, owner_id, name) VALUES ('${id}', '10001', 'Avant');
+      INSERT INTO public.crew_preset_member (crew_id, player_id, position) VALUES
+        ('${id}', '10001', 0), ('${id}', '10002', 1);
+    `);
+
+    await migrate(connection, MIGRATIONS_DIR);
+
+    const { rows } = await client.query(
+      'SELECT player_id, status FROM public.crew_preset_member ORDER BY 1',
+      [],
+      { rowMode: 'array' },
+    );
+    expect(rows).toEqual([
+      ['10001', 'accepted'],
+      ['10002', 'pending'],
+    ]);
+  });
+});
+
 describe('0006_identities_and_places', () => {
   it('keeps one place, one leader, and takes personas out of the journal', async () => {
     const connection = pgliteConnection(client);

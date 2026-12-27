@@ -1,22 +1,26 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { CrewList } from '@/feature/crew';
-import { buttonClass, PageBody, PageHeader } from '@/ui';
+import { CrewInvitations } from '@/feature/invitation';
+import { buttonClass, PageBody, PageHeader, Stack } from '@/ui';
 import Routes from '@/utils/routes';
 
 export const Route = createFileRoute('/equipes/')({
   component: () => (
     <>
       <PageHeader
-        title="Équipes types"
+        title="Équipes"
         actions={
           <Link to={Routes.newCrew} className={buttonClass('primary')}>
-            Nouvelle équipe type
+            Nouvelle équipe
           </Link>
         }
       />
       <PageBody>
-        <CrewList />
+        <Stack>
+          <CrewInvitations />
+          <CrewList />
+        </Stack>
       </PageBody>
     </>
   ),

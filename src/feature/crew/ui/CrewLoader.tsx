@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { ledBy } from '../model/crew.draft';
 import { crewsQuery } from '../services/crew.api';
 import styles from './Crew.module.css';
 import { CrewPreview } from './CrewPreview';
 
+import { useAuthUser } from '@/feature/auth';
 import { Button, Field, SelectInput } from '@/ui';
 
 interface CrewLoaderProps {
@@ -14,9 +16,11 @@ interface CrewLoaderProps {
   disabled?: boolean;
 }
 
-/** Adds a saved team to a dive. Nothing to show without one. */
+/** Adds one of the player's teams to a dive. Nothing to show without one. */
 export const CrewLoader = ({ present, onLoad, disabled }: CrewLoaderProps) => {
-  const { data: crews = [] } = useQuery(crewsQuery);
+  const user = useAuthUser();
+  const { data = [] } = useQuery(crewsQuery);
+  const crews = ledBy(data, user?.dreadcastId);
   const [chosen, setChosen] = useState('');
   const crew = crews.find(({ id }) => id === chosen);
   if (crews.length === 0) {
@@ -25,8 +29,8 @@ export const CrewLoader = ({ present, onLoad, disabled }: CrewLoaderProps) => {
   return (
     <div className={styles.inline}>
       <Field
-        label="Charger une équipe type"
-        hint="Ajoute ses plongeurs et leur donne ses postes. Les autres restent."
+        label="Charger une équipe"
+        hint="Ses membres entrent à leur poste. Ceux qui n’ont pas encore répondu à l’équipe reçoivent une invitation."
       >
         {(control) => (
           <span className={styles.pair}>

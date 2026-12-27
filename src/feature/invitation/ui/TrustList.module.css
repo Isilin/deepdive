@@ -1,0 +1,38 @@
+.trust {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.hint,
+.error {
+  margin: 0;
+}
+
+.hint {
+  color: var(--text-secondary);
+}
+
+.error {
+  color: var(--danger);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: var(--control-height);
+    border-top: 1px solid var(--border-subtle);
+    overflow-wrap: anywhere;
+
+    &:first-child {
+      border-top: 0;
+    }
+  }
+}

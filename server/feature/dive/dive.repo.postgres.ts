@@ -6,6 +6,7 @@ import { withUser, type Caller, type Db, type Tx } from '../../db/client.js';
 import { decodeRows, firstOrNull } from '../../db/rows.js';
 import {
   dive,
+  dive_invitation,
   dive_member,
   dive_program,
   diver,
@@ -110,6 +111,7 @@ const getDetail = async (tx: Tx, caller: Caller, id: string) => {
         endedAt: dive.ended_at,
         report: dive.report,
         shareToken: dive.share_token,
+        lateJoin: dive.late_join,
         creatorId: player.dreadcast_id,
         creatorName: player.name,
       })
@@ -136,6 +138,21 @@ const getDetail = async (tx: Tx, caller: Caller, id: string) => {
     // In the order they joined: a card stays where it is when it changes.
     .orderBy(asc(dive_member.arrival));
   const programs = await loadedPrograms(tx, id);
+  // Hidden from the other members.
+  const guests = await tx
+    .select({
+      dreadcastId: player.dreadcast_id,
+      name: player.name,
+      roles: dive_invitation.roles,
+      status: sql<string>`CASE
+        WHEN ${dive_invitation.declined} THEN 'declined'
+        WHEN private.is_invitation_open(${dive_invitation.dive_id}, ${dive_invitation.player_id}) THEN 'pending'
+        ELSE 'expired' END`,
+    })
+    .from(dive_invitation)
+    .innerJoin(player, eq(player.dreadcast_id, dive_invitation.player_id))
+    .where(eq(dive_invitation.dive_id, id))
+    .orderBy(asc(dive_invitation.created_at));
 
   return decodeDetail({
     ...rest,
@@ -143,6 +160,7 @@ const getDetail = async (tx: Tx, caller: Caller, id: string) => {
     shareToken: access.manage ? shareToken : null,
     creator: creatorId && { dreadcastId: creatorId, name: creatorName },
     access,
+    guests,
     members: members.map(
       ({ dreadcastId, name, roles, naturalUba, equipmentUba }) => ({
         dreadcastId,
@@ -176,7 +194,8 @@ const requirePlayer = async (tx: Tx, dreadcastId: string) => {
   return decodeRoles(row.specialties ?? []);
 };
 
-const join = async (tx: Tx, id: string, dreadcastId: string) => {
+/** The caller joins, and whoever trusts them; anyone else is invited. */
+const invite = async (tx: Tx, id: string, dreadcastId: string) => {
   const specialties = await requirePlayer(tx, dreadcastId);
   // One at a time: two newcomers may both be used to lead.
   await tx
@@ -189,14 +208,10 @@ const join = async (tx: Tx, id: string, dreadcastId: string) => {
     .from(dive_member)
     .where(eq(dive_member.dive_id, id));
   const taken = decodeRoles(team.flatMap(({ roles }) => roles));
-  await tx
-    .insert(dive_member)
-    .values({
-      dive_id: id,
-      player_id: dreadcastId,
-      roles: defaultRoles(specialties, taken),
-    })
-    .onConflictDoNothing();
+  const roles = defaultRoles(specialties, taken);
+  await tx.execute(
+    sql`SELECT private.invite_to_dive(${id}::uuid, ${dreadcastId}, ${sql.param(roles)}::text[])`,
+  );
 };
 
 const joinCrew = async (tx: Tx, id: string, crewId: string) => {
@@ -205,7 +220,7 @@ const joinCrew = async (tx: Tx, id: string, crewId: string) => {
   );
   // Someone else's crew is hidden: same answer.
   if (!rows[0]?.joined) {
-    throw notFound('Équipe type introuvable.');
+    throw notFound('Équipe introuvable.');
   }
 };
 
@@ -309,7 +324,7 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
         created_by: caller.dreadcastId,
       });
       await (payload.crewId === null
-        ? join(tx, id, caller.dreadcastId)
+        ? invite(tx, id, caller.dreadcastId)
         : joinCrew(tx, id, payload.crewId));
       return getDetail(tx, caller, id);
     }),
@@ -347,11 +362,28 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
   addMember: (id, dreadcastId) =>
     withUser(db, caller, async (tx) => {
       requireOpen(await requireManager(tx, caller, id));
-      await join(tx, id, dreadcastId);
-      // Nothing to do while the dive is being prepared.
-      await tx.execute(
-        sql`SELECT private.join_live(${id}::uuid, ${dreadcastId})`,
-      );
+      await invite(tx, id, dreadcastId);
+      return getDetail(tx, caller, id);
+    }),
+
+  cancelInvitation: (id, dreadcastId) =>
+    withUser(db, caller, async (tx) => {
+      await requireManager(tx, caller, id);
+      await tx
+        .delete(dive_invitation)
+        .where(
+          and(
+            eq(dive_invitation.dive_id, id),
+            eq(dive_invitation.player_id, dreadcastId),
+          ),
+        );
+      return getDetail(tx, caller, id);
+    }),
+
+  setLateJoin: (id, lateJoin) =>
+    withUser(db, caller, async (tx) => {
+      requireOpen(await requireManager(tx, caller, id));
+      await tx.update(dive).set({ late_join: lateJoin }).where(eq(dive.id, id));
       return getDetail(tx, caller, id);
     }),
 

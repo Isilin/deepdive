@@ -6,6 +6,7 @@ import type { Deps } from './deps.js';
 import { makeCrewRepo } from './feature/crew/crew.repo.postgres.js';
 import { makeDiveRepo } from './feature/dive/dive.repo.postgres.js';
 import { makeDiverRepo } from './feature/diver/diver.repo.postgres.js';
+import { makeInvitationRepo } from './feature/invitation/invitation.repo.postgres.js';
 import { makeLiveRepo } from './feature/live/live.repo.postgres.js';
 import { makePlayerRepo } from './feature/player/player.repo.postgres.js';
 import { makeProgramRepo } from './feature/program/program.repo.postgres.js';
@@ -33,6 +34,7 @@ export const makeLiveDeps = (
     livesOf: (user) => makeLiveRepo(db, user),
     records: () => makeRecordRepo(db),
     crewsOf: (user) => makeCrewRepo(db, user),
+    invitationsOf: (user) => makeInvitationRepo(db, user),
     checkDatabase: () => checkDatabase(db),
   };
 };

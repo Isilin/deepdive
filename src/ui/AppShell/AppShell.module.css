@@ -55,6 +55,7 @@
 }
 
 .entry {
+  position: relative;
   display: flex;
   align-items: center;
   min-height: 38px;
@@ -74,6 +75,28 @@
     background: var(--surface-interactive);
     font-weight: 600;
   }
+}
+
+.waiting {
+  min-width: 20px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 10px;
+  color: var(--text-strong);
+  background: var(--action-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* Read aloud only. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 /* The words are enough beside a wide screen. */
@@ -154,6 +177,13 @@
 
   .entryIcon {
     display: grid;
+  }
+
+  .waiting {
+    position: absolute;
+    top: 2px;
+    left: calc(50% + 8px);
+    margin: 0;
   }
 
   .account {

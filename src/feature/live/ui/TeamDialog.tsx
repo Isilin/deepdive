@@ -7,6 +7,7 @@ import styles from './TeamDialog.module.css';
 import { useAuthUser } from '@/feature/auth';
 import {
   diveQuery,
+  Guests,
   PlaceSelects,
   RemovalDialog,
   useChangeDive,
@@ -20,6 +21,9 @@ interface TeamDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
+/** Someone may accept while it is open. */
+const REFRESH = 3_000;
 
 /** Who is in the dive, and their places, once it has started. */
 export const TeamDialog = ({ id, open, onOpenChange }: TeamDialogProps) => (
@@ -36,7 +40,7 @@ export const TeamDialog = ({ id, open, onOpenChange }: TeamDialogProps) => (
 );
 
 const Team = ({ id }: { id: string }) => {
-  const query = useQuery(diveQuery(id));
+  const query = useQuery({ ...diveQuery(id), refetchInterval: REFRESH });
   return (
     <QueryState query={query} loading="Lecture de l’équipe…">
       {(dive) => (dive ? <Members dive={dive} /> : null)}
@@ -55,9 +59,11 @@ const Members = ({ dive }: { dive: DiveDetail }) => {
   return (
     <div className={styles.team}>
       <PlayerPicker
-        label="Ajouter un plongeur"
-        hint="Entre dans la plongée aussitôt, avec 3 PV et sans programme."
-        excluded={dive.members.map(({ dreadcastId }) => dreadcastId)}
+        label="Inviter un plongeur"
+        hint="Il entre en plongée dès qu’il accepte, avec 3 PV et sans programme."
+        excluded={[...dive.members, ...dive.guests].map(
+          ({ dreadcastId }) => dreadcastId,
+        )}
         disabled={change.isPending}
         onPick={({ dreadcastId }) =>
           change.mutate({ action: 'add', dreadcastId })
@@ -68,6 +74,7 @@ const Members = ({ dive }: { dive: DiveDetail }) => {
           {change.error.message}
         </p>
       ) : null}
+      <Guests dive={dive} />
       <ul className={styles.members} aria-label="Équipe">
         {dive.members.map((member) => {
           const isOwn = member.dreadcastId === user?.dreadcastId;

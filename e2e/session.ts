@@ -1,4 +1,9 @@
-import type { BrowserContext, APIRequestContext } from '@playwright/test';
+import {
+  expect,
+  type APIRequestContext,
+  type BrowserContext,
+  type Page,
+} from '@playwright/test';
 
 const API = 'http://localhost:3101';
 
@@ -27,4 +32,15 @@ export const signInAsNewPlayer = async (
     },
   ]);
   return { dreadcastId, name };
+};
+
+/** Answers yes to a dive, and ends on its page; or to a team. */
+export const accept = async (page: Page, name: string, where = '/') => {
+  await page.goto(where);
+  await page.getByRole('button', { name: `Accepter ${name}` }).click();
+  await (where === '/'
+    ? expect(page).toHaveURL(/plongees/)
+    : expect(
+        page.getByRole('link', { name: new RegExp(`^${name}`) }),
+      ).toBeVisible());
 };

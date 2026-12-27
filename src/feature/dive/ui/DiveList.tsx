@@ -52,7 +52,7 @@ export const DiveList = ({ all = false, sort, onSort }: DiveListProps) => {
           >
             <p>
               Fixez une date, réunissez l’équipe, répartissez les postes et les
-              programmes. Les plongées où l’on vous ajoute s’affichent ici
+              programmes. Les plongées où l’on vous invite s’affichent ici
               aussi.
             </p>
           </StatePanel>

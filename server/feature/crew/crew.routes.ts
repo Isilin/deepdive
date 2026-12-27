@@ -2,6 +2,7 @@ import { createRoute, z } from '@hono/zod-openapi';
 
 import type { Auth, User } from '../../platform/auth.js';
 import { noStore } from '../../platform/cache.js';
+import { DreadcastId } from '../../platform/fields.js';
 import { errorResponses } from '../../platform/http-errors.js';
 import {
   featureRouter,
@@ -14,7 +15,7 @@ import { CrewPayload, CrewResponse, CrewsResponse } from './crew.schema.js';
 
 const CrewId = z.object({ id: z.uuid() });
 
-/** Teams a player keeps from one dive to the next. */
+/** Teams led by a player, who invites the others. */
 export const crewRoutes = (
   { requireUser }: Auth,
   crewsOf: (user: User) => CrewRepo,
@@ -26,7 +27,7 @@ export const crewRoutes = (
     method: 'get',
     path: '/crews',
     tags,
-    description: 'Teams kept by the player.',
+    description: 'Teams the player leads or is in.',
     middleware: guards,
     responses: {
       200: jsonContent(CrewsResponse, 'Crews'),
@@ -37,7 +38,7 @@ export const crewRoutes = (
     method: 'post',
     path: '/crews',
     tags,
-    description: 'Keeps a team.',
+    description: 'Creates a team and invites its members.',
     middleware: guards,
     request: { body: jsonBody(CrewPayload) },
     responses: {
@@ -49,7 +50,8 @@ export const crewRoutes = (
     method: 'put',
     path: '/crews/{id}',
     tags,
-    description: 'Replaces the name and members of a crew.',
+    description:
+      'Replaces the name and members of a crew, and invites the newcomers.',
     middleware: guards,
     request: { params: CrewId, body: jsonBody(CrewPayload) },
     responses: {
@@ -62,6 +64,30 @@ export const crewRoutes = (
     path: '/crews/{id}',
     tags,
     description: 'Deletes a crew. The dives it served keep their team.',
+    middleware: guards,
+    request: { params: CrewId },
+    responses: {
+      204: { description: 'Done' },
+      ...errorResponses(400, 401, 404, 500),
+    },
+  });
+  const inviteRoute = createRoute({
+    method: 'post',
+    path: '/crews/{id}/members/{dreadcastId}/invitation',
+    tags,
+    description: 'Invites someone who declined once more.',
+    middleware: guards,
+    request: { params: CrewId.extend({ dreadcastId: DreadcastId }) },
+    responses: {
+      200: jsonContent(CrewResponse, 'Changed crew'),
+      ...errorResponses(400, 401, 409, 500),
+    },
+  });
+  const leaveRoute = createRoute({
+    method: 'delete',
+    path: '/crews/{id}/members/me',
+    tags,
+    description: 'Leaves a team. Its dives under preparation are not left.',
     middleware: guards,
     request: { params: CrewId },
     responses: {
@@ -87,6 +113,15 @@ export const crewRoutes = (
     })
     .openapi(removeRoute, async (c) => {
       await crewsOf(c.var.user).remove(c.req.valid('param').id);
+      return c.body(null, 204);
+    })
+    .openapi(inviteRoute, async (c) => {
+      const { id, dreadcastId } = c.req.valid('param');
+      const crew = await crewsOf(c.var.user).inviteAgain(id, dreadcastId);
+      return c.json({ crew }, 200);
+    })
+    .openapi(leaveRoute, async (c) => {
+      await crewsOf(c.var.user).leave(c.req.valid('param').id);
       return c.body(null, 204);
     });
 };

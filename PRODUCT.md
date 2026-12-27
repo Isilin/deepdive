@@ -78,10 +78,14 @@ partagé.
 
 ### Plongée
 
-- L'équipe se compose à chaque plongée. Une composition (plongeurs et postes) s'enregistre comme
-  **équipe type**, à recharger puis ajuster.
-- Les plongeurs inscrits dans l'app sont ajoutés directement, sans invitation à accepter ; un plongeur
-  peut se retirer d'une plongée.
+- L'équipe se compose à chaque plongée, à la main ou à partir d'une **équipe** : un groupe mené par
+  son créateur, seul à inviter, retirer et donner les postes. Chacun accepte l'équipe une fois, puis
+  entre dans ses plongées sans autre demande ; il la voit et peut la quitter.
+- Hors équipe, on **invite** quelqu'un à une plongée. Il voit le nom, la date, l'objectif et les
+  participants, puis accepte ou refuse. La plongée peut partir sans lui.
+- Chacun tient une **liste de confiance** : ces joueurs l'ajoutent à leurs plongées sans attendre son
+  accord. Personne d'autre ne sait qui y est.
+- Un plongeur peut se retirer d'une plongée.
 - Un seul poste par plongeur, choisi à chaque plongée : Éclaireur, Offensif, Défensif, Soutien ou
   Mobilité. Les spécialités de la fiche sont proposées par défaut.
 - Le chef de plongée est un plongeur coché en plus de son poste ; il n'y en a qu'un. S'il rend le rôle

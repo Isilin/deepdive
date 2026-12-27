@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 
-import { CrewForm, crewsQuery } from '@/feature/crew';
+import { useAuthUser } from '@/feature/auth';
+import { CrewForm, CrewSheet, crewsQuery } from '@/feature/crew';
 import {
   buttonClass,
   PageBody,
@@ -15,13 +16,14 @@ const CrewPage = () => {
   const { id } = Route.useParams();
   const query = useQuery(crewsQuery);
   const crew = query.data?.find((other) => other.id === id);
+  const isOwn = useAuthUser()?.dreadcastId === crew?.owner.dreadcastId;
 
   return (
     <>
       <PageHeader
-        title={crew?.name ?? 'Équipe type'}
+        title={crew?.name ?? 'Équipe'}
         actions={
-          crew ? (
+          crew && isOwn ? (
             <Link
               to={Routes.newDive}
               search={{ equipe: id }}
@@ -36,19 +38,21 @@ const CrewPage = () => {
         <QueryState query={query} loading="Lecture de l’équipe…">
           {() =>
             crew ? (
-              <CrewForm key={id} crew={crew} />
+              isOwn ? (
+                <CrewForm key={id} crew={crew} />
+              ) : (
+                <CrewSheet crew={crew} />
+              )
             ) : (
               <StatePanel
-                title="Équipe type introuvable"
+                title="Équipe introuvable"
                 actions={
                   <Link to={Routes.crews} className={buttonClass('primary')}>
-                    Retour aux équipes types
+                    Retour aux équipes
                   </Link>
                 }
               >
-                <p>
-                  Elle a été supprimée, ou elle appartient à un autre joueur.
-                </p>
+                <p>Elle a été supprimée, ou vous n’en faites pas partie.</p>
               </StatePanel>
             )
           }

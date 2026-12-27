@@ -7,6 +7,7 @@ import { authRoutes } from './feature/auth/auth.routes.js';
 import { crewRoutes } from './feature/crew/crew.routes.js';
 import { diveRoutes } from './feature/dive/dive.routes.js';
 import { diverRoutes } from './feature/diver/diver.routes.js';
+import { invitationRoutes } from './feature/invitation/invitation.routes.js';
 import { liveRoutes } from './feature/live/live.routes.js';
 import { programRoutes } from './feature/program/program.routes.js';
 import { recordRoutes } from './feature/record/record.routes.js';
@@ -31,6 +32,7 @@ export const createApp = (deps: Deps) => {
     .route('/', liveRoutes(auth, deps.livesOf))
     .route('/', recordRoutes(auth, deps.records))
     .route('/', crewRoutes(auth, deps.crewsOf))
+    .route('/', invitationRoutes(auth, deps.invitationsOf))
     .route('/', healthRoutes(deps.checkDatabase));
 
   // The account switcher's routes go first: they take over the sign-out of

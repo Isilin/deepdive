@@ -10,6 +10,7 @@ import {
   type DiveMember,
 } from '../services/dive.api';
 import styles from './DiveSheet.module.css';
+import { Guests } from './Guests';
 import { MemberCard } from './MemberCard';
 import { RemovalDialog } from './RemovalDialog';
 
@@ -49,7 +50,7 @@ export const DiveSheet = ({ dive }: { dive: DiveDetail }) => {
           </ul>
         ) : (
           <StatePanel title="Personne dans l’équipe">
-            <p>Ajoutez un plongeur, ou chargez une équipe type.</p>
+            <p>Invitez un plongeur, ou chargez une équipe.</p>
           </StatePanel>
         )}
       </div>
@@ -113,13 +114,16 @@ const TeamPanel = ({
         {dive.access.manage ? (
           <>
             <PlayerPicker
-              label="Ajouter un plongeur"
-              hint="Il verra la plongée aussitôt, à son poste habituel."
-              excluded={dive.members.map(({ dreadcastId }) => dreadcastId)}
+              label="Inviter un plongeur"
+              hint="Il entre dans l’équipe quand il accepte, à son poste habituel."
+              excluded={[...dive.members, ...dive.guests].map(
+                ({ dreadcastId }) => dreadcastId,
+              )}
               onPick={({ dreadcastId }) =>
                 change.mutate({ action: 'add', dreadcastId })
               }
             />
+            <Guests dive={dive} />
             <CrewLoader
               present={dive.members.map(({ dreadcastId }) => dreadcastId)}
               disabled={change.isPending}
@@ -184,7 +188,7 @@ const EndPanel = ({ dive, own }: { dive: DiveDetail; own?: DiveMember }) => {
           Votre chargement sera perdu.{' '}
           {isCreator
             ? 'Vous pourrez toujours organiser la plongée.'
-            : 'Vous ne verrez plus cette plongée, sauf si l’on vous y remet.'}
+            : 'Vous ne verrez plus cette plongée, sauf si l’on vous y invite de nouveau.'}
         </p>
       </RemovalDialog>
       <ConfirmDialog

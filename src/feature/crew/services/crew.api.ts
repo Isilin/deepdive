@@ -20,13 +20,13 @@ const options = (message: string) => ({
 
 const WRITE: ApiCallOptions = {
   ...options(
-    'L’équipe type n’a pas été enregistrée. Vérifiez votre connexion, puis réessayez.',
+    'L’équipe n’a pas été enregistrée. Vérifiez votre connexion, puis réessayez.',
   ),
   apiMessage: true,
 };
 
-/** Only their owner changes them, but names move. */
-const STALE_TIME = 30_000;
+/** Their members answer at any time. */
+const STALE_TIME = 5_000;
 
 export const crewsQuery = queryOptions({
   queryKey: ['crews'],
@@ -35,7 +35,7 @@ export const crewsQuery = queryOptions({
     (
       await callApi((client) => client.api.crews.$get(), {
         ...options(
-          'Les équipes types ne répondent pas. Vérifiez votre connexion, puis réessayez.',
+          'Les équipes ne répondent pas. Vérifiez votre connexion, puis réessayez.',
         ),
         signal,
       })
@@ -69,6 +69,38 @@ export const useSaveCrew = () => {
     },
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: crewsQuery.queryKey }),
+  });
+};
+
+/** Asks someone who declined once more. */
+export const useInviteAgain = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (param: { id: string; dreadcastId: string }) =>
+      callApi(
+        (client) =>
+          client.api.crews[':id'].members[':dreadcastId'].invitation.$post({
+            param,
+          }),
+        WRITE,
+      ),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: crewsQuery.queryKey }),
+  });
+};
+
+export const useLeaveCrew = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      callApi(
+        (client) =>
+          client.api.crews[':id'].members.me.$delete({ param: { id } }),
+        WRITE,
+      ),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: crewsQuery.queryKey });
+    },
   });
 };
 

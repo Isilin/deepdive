@@ -398,6 +398,8 @@ export const dive = pgTable(
     report: text().default('').notNull(),
     /** Secret of the read-only link; null: only the team reads it. */
     share_token: text().unique(),
+    /** Invitations sent before the launch still hold after it. */
+    late_join: boolean().default(false).notNull(),
   },
   (table) => [
     index('dive_created_by_idx').on(table.created_by),
@@ -723,6 +725,12 @@ export const crew_preset = pgTable(
       using: sql`owner_id = (SELECT private.user_id())`,
       withCheck: sql`owner_id = (SELECT private.user_id())`,
     }),
+    pgPolicy('Members read a crew', {
+      as: 'permissive',
+      for: 'select',
+      to: ['authenticated'],
+      using: sql`private.can_read_crew(id)`,
+    }),
     check(
       'valid_crew_name',
       sql`(char_length(btrim(name)) >= 1) AND (char_length(name) <= 80)`,
@@ -744,9 +752,30 @@ export const crew_preset_member = pgTable(
       .array()
       .default(sql`'{}'::text[]`)
       .notNull(),
+    /**
+     * The answer of the player; the owner needs none. Written by
+     * private.fill_crew, answer_crew and invite_to_crew_again.
+     */
+    status: text().default('pending').notNull(),
   },
   (table) => [
     primaryKey({ columns: [table.crew_id, table.player_id] }),
+    pgPolicy('Members read their crew', {
+      as: 'permissive',
+      for: 'select',
+      to: ['authenticated'],
+      using: sql`private.can_read_crew(crew_id) AND (status <> 'declined'::text OR private.is_admin())`,
+    }),
+    pgPolicy('Members leave their crew', {
+      as: 'permissive',
+      for: 'delete',
+      to: ['authenticated'],
+      using: sql`player_id = (SELECT private.user_id())`,
+    }),
+    check(
+      'valid_crew_member_status',
+      sql`status = ANY (ARRAY['pending'::text, 'accepted'::text, 'declined'::text])`,
+    ),
     index('crew_preset_member_player_id_idx').on(table.player_id),
     uniqueIndex('crew_preset_member_leader_key')
       .on(table.crew_id)
@@ -792,5 +821,81 @@ export const session = privateSchema.table(
     index('session_subject_idx').on(table.subject),
     index('session_expires_at_idx').on(table.expires_at),
     index('session_user_id_idx').on(table.user_id),
+  ],
+);
+
+/**
+ * A player asked to join a dive, until they do: dive_member takes over. Read
+ * by those who run the dive; the player sees theirs through
+ * private.dive_invitations. Written by private.invite_to_dive, join_crew and
+ * answer_dive.
+ */
+export const dive_invitation = pgTable(
+  'dive_invitation',
+  {
+    dive_id: uuid()
+      .notNull()
+      .references(() => dive.id, { onDelete: 'cascade' }),
+    player_id: text()
+      .notNull()
+      .references(() => player.dreadcast_id, { onDelete: 'cascade' }),
+    invited_by: text().references(() => player.dreadcast_id, {
+      onDelete: 'set null',
+    }),
+    /** Places they get when they accept. */
+    roles: text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
+    /** Kept to tell those who run the dive, until they ask again. */
+    declined: boolean().default(false).notNull(),
+    /** Asked before the launch, it may no longer hold: see dive.late_join. */
+    created_at: timestamptz()
+      .default(sql`now()`)
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.dive_id, table.player_id] }),
+    index('dive_invitation_player_id_idx').on(table.player_id),
+    pgPolicy('Managers read the invitations', {
+      as: 'permissive',
+      for: 'select',
+      to: ['authenticated'],
+      using: sql`private.is_dive_manager(dive_id) OR private.is_admin()`,
+    }),
+    pgPolicy('Managers cancel an invitation', {
+      as: 'permissive',
+      for: 'delete',
+      to: ['authenticated'],
+      using: sql`private.is_dive_manager(dive_id)`,
+    }),
+    check('valid_dive_invitation_roles', PLACES_SQL),
+  ],
+);
+
+/**
+ * Players who add this one to their dives without asking. A secret of its
+ * owner: nobody is told whether they are on it.
+ */
+export const trusted_player = pgTable(
+  'trusted_player',
+  {
+    player_id: text()
+      .notNull()
+      .references(() => player.dreadcast_id, { onDelete: 'cascade' }),
+    trusted_id: text()
+      .notNull()
+      .references(() => player.dreadcast_id, { onDelete: 'cascade' }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.player_id, table.trusted_id] }),
+    pgPolicy('Players keep their own list', {
+      as: 'permissive',
+      for: 'all',
+      to: ['authenticated'],
+      using: sql`player_id = (SELECT private.user_id())`,
+      withCheck: sql`player_id = (SELECT private.user_id())`,
+    }),
+    check('valid_trusted_player', sql`player_id <> trusted_id`),
   ],
 );

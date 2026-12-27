@@ -5,6 +5,7 @@ import { withAnon, withUser, type Caller } from '../../db/client.js';
 import { dive, live_member } from '../../db/schema.js';
 import {
   createPlayer,
+  createTrust,
   makeTestDb,
   type TestDb,
 } from '../../db/testing/test-db.js';
@@ -34,6 +35,7 @@ beforeAll(async () => {
   ] as const) {
     await createPlayer(testDb, id, { name });
   }
+  await createTrust(testDb, ['10001', '10002', '10003', '10004']);
   await makeDiverRepo(testDb.db, carl).saveOwn({
     persona: 'Kern',
     avatarUrl: null,

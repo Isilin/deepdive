@@ -1,8 +1,10 @@
+import { useQuery } from '@tanstack/react-query';
 import { Outlet, createRootRoute, useMatches } from '@tanstack/react-router';
 
 import { Sheets } from './-sheets';
 
 import { AccountMenu, SessionGate, TestAccountSwitcher } from '@/feature/auth';
+import { invitationsQuery } from '@/feature/invitation';
 import {
   AppShell,
   CrewIcon,
@@ -31,7 +33,7 @@ const NAV: ReadonlyArray<AppShellNavLink> = [
     exact: true,
     section: '/plongees/',
   },
-  { to: Routes.crews, label: 'Équipes types', icon: CrewIcon },
+  { to: Routes.crews, label: 'Équipes', icon: CrewIcon },
   { to: Routes.programs, label: 'Programmes', icon: ProgramIcon },
   { to: Routes.divers, label: 'Plongeurs', icon: DiverIcon },
 ];
@@ -46,19 +48,31 @@ const Root = () => {
   }
   return (
     <SessionGate>
-      <AppShell
-        nav={NAV}
-        account={
-          <>
-            <TestAccountSwitcher compact />
-            <AccountMenu />
-          </>
-        }
-      >
-        <Outlet />
-        <Sheets />
-      </AppShell>
+      <Shell />
     </SessionGate>
+  );
+};
+
+/** Once signed in: the menu says what waits for an answer. */
+const Shell = () => {
+  const { data } = useQuery(invitationsQuery);
+  const waiting: Partial<Record<Routes, number>> = {
+    [Routes.dives]: data?.dives.length,
+    [Routes.crews]: data?.crews.length,
+  };
+  return (
+    <AppShell
+      nav={NAV.map((entry) => ({ ...entry, waiting: waiting[entry.to] }))}
+      account={
+        <>
+          <TestAccountSwitcher compact />
+          <AccountMenu />
+        </>
+      }
+    >
+      <Outlet />
+      <Sheets />
+    </AppShell>
   );
 };
 
