@@ -1,30 +1,22 @@
-import { useQuery } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 
 import { useAuthUser } from '@/feature/auth';
-import { DiverForm, diverQuery } from '@/feature/diver';
 import { TrustList } from '@/feature/invitation';
-import { Columns, PageBody, PageHeader, QueryState, Stack } from '@/ui';
+import { DiverEditor } from '@/feature/profile';
+import { PageBody, PageHeader } from '@/ui';
 
 const OwnDiverPage = () => {
   const user = useAuthUser();
-  const query = useQuery(diverQuery(user?.dreadcastId ?? ''));
-
   return (
     <>
       <PageHeader
         title="Ma fiche"
-        subtitle="Les plongeurs inscrits la lisent, sauf votre persona. Vous seul la modifiez."
+        subtitle="Les plongeurs inscrits lisent votre poste favori et vos UBA. L’opérateur d’une plongée que vous avez acceptée lit aussi vos profils, et peut corriger la fiche jusqu’à la clôture."
       />
       <PageBody>
-        <Stack>
-          <QueryState query={query} loading="Lecture de votre fiche…">
-            {(diver) => <DiverForm diver={diver ?? undefined} />}
-          </QueryState>
-          <Columns aside={null}>
-            <TrustList />
-          </Columns>
-        </Stack>
+        <DiverEditor dreadcastId={user?.dreadcastId ?? ''} isOwn>
+          <TrustList />
+        </DiverEditor>
       </PageBody>
     </>
   );

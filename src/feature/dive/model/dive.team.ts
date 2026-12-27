@@ -6,6 +6,7 @@ import {
 } from '@server/feature/dive/dive.rules';
 import type { DiveMember, DiveProgram } from '@server/feature/dive/dive.schema';
 import { diverCpu, diverStorage } from '@server/feature/diver/diver.rules';
+import type { DiverProfile } from '@server/feature/diver/profile.schema';
 
 export { isOperator, managesDive };
 
@@ -18,6 +19,25 @@ export const capacityOf = ({ diver, programs }: DiveMember) => ({
   storage: diver && diverStorage(diver),
   cpu: diver && diverCpu(diver),
 });
+
+/**
+ * The loadout is no longer the one of the profile it came from: another
+ * profile would undo what was chosen by hand.
+ */
+export const isHandMade = (
+  programs: ReadonlyArray<DiveProgram>,
+  profile: DiverProfile | undefined,
+): boolean => {
+  const keys = (list: ReadonlyArray<DiveProgram>) =>
+    list
+      .map(({ id, location }) => `${id} ${location}`)
+      .sort()
+      .join();
+  return (
+    keys(programs) !==
+    keys((profile?.programs ?? []).filter(({ usable }) => usable))
+  );
+};
 
 /** What the team should look at before diving. Never blocking. */
 export const teamAlerts = (members: ReadonlyArray<DiveMember>): string[] => {

@@ -43,7 +43,10 @@ visibles en haut.
 | Table                               | Rôle                                                                                   |
 | ----------------------------------- | -------------------------------------------------------------------------------------- |
 | `player`                            | Compte dc-auth (id de personnage, nom, rôle)                                           |
-| `diver`                             | Fiche : persona, avatar, spécialités, UBA naturels, bonus d'équipement                 |
+| `diver`                             | Fiche : persona, avatar, UBA naturels                                                  |
+| `diver_profile`                     | Profil : nom, poste, bonus d'équipement, favori ou non                                 |
+| `diver_profile_program`             | Programme embarqué ou stocké par un profil                                             |
+| `diver_change`                      | Trace : qui a modifié une fiche, et quand                                              |
 | `program`                           | Fiche de programme, diffusion perso ou libre, CPU variable ou non                      |
 | `program_version`                   | Historique des versions                                                                |
 | `program_author`                    | Auteurs : un compte, ou un simple nom pour les programmes importés                     |
@@ -112,7 +115,7 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 ## Règles fixées à l'étape 4
 
 - Le créateur, le chef et l'opérateur lancent la plongée. Le timer compte le temps écoulé, sur l'horloge du serveur.
-- Au lancement, le stockage, le CPU et la version des programmes sont figés : une fiche corrigée ou un programme supprimé ensuite ne change rien à la plongée en cours. Les postes et le briefing restent modifiables ; l'équipe et les chargements se corrigent depuis l'écran de plongée (règles plus bas).
+- Au lancement, la version des programmes est figée : un programme corrigé ou supprimé ensuite ne change rien à la plongée en cours. Une fiche corrigée compte tout de suite (règles plus bas) ; après la clôture, plus rien ne bouge. Les postes et le briefing restent modifiables ; l'équipe et les chargements se corrigent depuis l'écran de plongée (règles plus bas).
 - « Remettre à zéro » (le [CLEAR] du tableur) ramène la plongée en préparation, avec les chargements d'avant les échanges ; timer, PV et journal sont perdus, les corrections de l'équipe et des chargements restent.
 - Un chef qui n'est pas opérateur n'agit que sur son propre panneau. L'opérateur n'a ni PV ni programmes.
 - Qui devient opérateur en pleine plongée voit ses programmes coupés.
@@ -166,3 +169,15 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 - « Rejoindre en cours » est un réglage de la plongée, éteint au départ, que le créateur, le chef et l'opérateur changent quand ils veulent. Éteint, une invitation envoyée avant le lancement ne vaut plus après ; la rallumer la rend valable. Une invitation envoyée pendant la plongée vaut jusqu'à la clôture.
 - Un refus se voit de ceux qui organisent, qui peuvent inviter de nouveau ou retirer l'invitation. Les autres membres ne voient pas les invitations.
 - Un administrateur lit toutes les équipes, sans les modifier.
+
+## Profils et fiches (décidés le 2026-12-27)
+
+- Les profils remplacent les spécialités et le bonus d'équipement. Reprise des données : le bonus et la première spécialité hors chef deviennent un « Profil principal », favori et sans programme.
+- Il y a toujours un favori dès qu'il y a un profil : le premier créé, puis celui qu'on désigne. S'il est supprimé, le plus ancien des autres le remplace.
+- En entrant dans une plongée, un plongeur prend son profil pour le poste prévu, le favori d'abord s'il en a plusieurs, sinon son favori. Un poste changé avant le lancement change le profil de même.
+- Un chargement retouché à la main n'est jamais remplacé sans demander : ni par un changement de poste, ni par une correction du profil. Resté tel quel, il suit son profil dans les plongées à venir. Le bonus d'équipement, lui, suit toujours.
+- Un programme repris par son auteur reste dans le profil, signalé, mais n'entre plus dans les plongées.
+- Dans une plongée, l'équipe voit toujours ce que chacun emporte ; elle ne voit ni le nom des profils, ni les autres chargements.
+- L'opérateur modifie la fiche et les profils des plongeurs de sa plongée, de leur arrivée à la clôture, même pour créer la fiche. Avant le lancement, il ne voit pas la persona et ne peut pas l'écrire : elle est donc facultative.
+- Une fiche corrigée pendant une plongée y compte aussitôt : persona, stockage et CPU. Avant, elle était figée au lancement.
+- Les modifications d'un administrateur ne se lisent que par les administrateurs.

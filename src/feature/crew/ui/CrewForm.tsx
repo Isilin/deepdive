@@ -63,7 +63,7 @@ export const CrewForm = ({ crew }: { crew?: Crew }) => {
   const add = ({ dreadcastId, name }: Player) => {
     const sheet = divers.find((diver) => diver.dreadcastId === dreadcastId);
     const roles = defaultRoles(
-      sheet?.specialties ?? [],
+      sheet?.role,
       members.flatMap((member) => member.roles),
     );
     change({ members: [...members, { dreadcastId, name, roles }] });

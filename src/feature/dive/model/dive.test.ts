@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { checkDiveDraft, toDiveDraft, toLocalInput } from './dive.draft';
 import { formatDiveDate, groupDives, type DiveSort } from './dive.format';
-import { programAlerts, teamAlerts } from './dive.team';
+import { isHandMade, programAlerts, teamAlerts } from './dive.team';
 
 import type {
   DiveMember,
@@ -44,8 +44,38 @@ const member = (change: Partial<DiveMember> = {}): DiveMember => ({
   roles: ['soutien'],
   // Storage 3, CPU 1.
   diver: { naturalUba: 150, equipmentUba: 0 },
+  profile: null,
   programs: [],
   ...change,
+});
+
+describe('isHandMade', () => {
+  const profile = (programs: DiveProgram[]) => ({
+    id: 'x',
+    name: 'Appui',
+    role: null,
+    equipmentUba: 0,
+    isFavorite: true,
+    programs,
+  });
+
+  it('compares the loadout with its profile', () => {
+    const blade = program({ id: 'a' });
+    const shield = program({ id: 'b', location: 'stocke' });
+    expect(isHandMade([shield, blade], profile([blade, shield]))).toBe(false);
+    expect(isHandMade([blade], profile([blade, shield]))).toBe(true);
+    expect(
+      isHandMade([{ ...blade, location: 'stocke' }], profile([blade])),
+    ).toBe(true);
+    // Never came along: its author took it back.
+    const gone = program({ id: 'c', usable: false });
+    expect(isHandMade([blade], profile([blade, gone]))).toBe(false);
+  });
+
+  it('counts any program without a profile', () => {
+    expect(isHandMade([], undefined)).toBe(false);
+    expect(isHandMade([program()], undefined)).toBe(true);
+  });
 });
 
 describe('dates', () => {

@@ -1,11 +1,12 @@
 import { Dialog } from '@base-ui/react/dialog';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { shownName } from '../model/live.format';
 import { useLiveAction } from '../services/live.api';
 import styles from './LoadoutDialog.module.css';
 
-import { ProgramPicker } from '@/feature/dive';
+import { ProgramPicker, usableProgramsQuery } from '@/feature/dive';
 import { formatClass, type ProgramSummary } from '@/feature/program';
 import { Gauge, Modal, TextButton } from '@/ui';
 import { withDe } from '@/utils/text';
@@ -96,6 +97,7 @@ const Correction = ({
 }: LoadoutDialogProps) => {
   const { act, error } = useLiveAction(diveId);
   const { dreadcastId, programs, storage } = member;
+  const usable = useQuery(usableProgramsQuery(diveId, dreadcastId));
   const canTouch = (location: ProgramLocation) =>
     isOperator || location === 'stocke';
 
@@ -147,8 +149,7 @@ const Correction = ({
       </div>
       <h3>Ajouter un programme</h3>
       <ProgramPicker
-        diveId={diveId}
-        dreadcastId={dreadcastId}
+        usable={usable}
         isOwn={isOwn}
         loaded={new Map(programs.map(({ id, location }) => [id, location]))}
         places={isOperator ? undefined : ['stocke']}

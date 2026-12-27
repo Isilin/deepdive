@@ -33,7 +33,7 @@ import {
 
 const COLUMNS: ReadonlyArray<{ key: DiverColumn; label: string }> = [
   { key: 'nom', label: 'Nom' },
-  { key: 'specialites', label: 'Spécialités' },
+  { key: 'poste', label: 'Poste favori' },
   { key: 'uba', label: 'UBA' },
   { key: 'stockage', label: 'Stockage' },
   { key: 'cpu', label: 'CPU' },
@@ -132,8 +132,8 @@ const DiverRow = ({ diver }: { diver: Diver }) => (
         <span className={styles.name}>{diver.name}</span>
         <span className={styles.persona}>{diver.persona}</span>
       </span>
-      <span className={styles.specialties}>
-        {diver.specialties.map((role) => DIVE_ROLE_LABELS[role]).join(', ')}
+      <span className={styles.role}>
+        {diver.role && DIVE_ROLE_LABELS[diver.role]}
       </span>
       <span className={styles.capacity}>
         <span>

@@ -1,7 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 
-import { usableProgramsQuery } from '../services/dive.api';
 import styles from './ProgramPicker.module.css';
 
 import {
@@ -28,9 +27,9 @@ const PLACES: ReadonlyArray<{ location: ProgramLocation; label: string }> = [
 ];
 
 interface ProgramPickerProps {
-  diveId: string;
-  /** The diver who takes the programs along. */
-  dreadcastId: string;
+  /** Ids of the programs the diver can take along. */
+  usable: UseQueryResult<ReadonlyArray<string>>;
+  /** The reader is that diver. */
   isOwn: boolean;
   /** Where each program already taken along is. */
   loaded: ReadonlyMap<string, ProgramLocation>;
@@ -43,12 +42,7 @@ interface ProgramPickerProps {
 }
 
 /** The programs a diver can take along: theirs, and the shared catalogue. */
-export const ProgramPicker = ({
-  diveId,
-  dreadcastId,
-  ...picker
-}: ProgramPickerProps) => {
-  const usable = useQuery(usableProgramsQuery(diveId, dreadcastId));
+export const ProgramPicker = ({ usable, ...picker }: ProgramPickerProps) => {
   const programs = useQuery(programsQuery);
   return (
     <QueryState query={usable} loading="Lecture du catalogue…">
@@ -77,7 +71,7 @@ const Catalogue = ({
   isBusy,
   onLoad,
   children,
-}: Omit<ProgramPickerProps, 'diveId' | 'dreadcastId'> & {
+}: Omit<ProgramPickerProps, 'usable'> & {
   programs: ReadonlyArray<ProgramSummary>;
 }) => {
   const [search, setSearch] = useState('');

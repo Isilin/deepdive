@@ -6,7 +6,7 @@ import {
   type Page,
 } from '@playwright/test';
 
-import { accept, signInAsNewPlayer } from './session';
+import { accept, addProfile, keepSheet, signInAsNewPlayer } from './session';
 
 const heading = (page: Page, name: string) =>
   page.getByRole('heading', { level: 1, name, exact: true });
@@ -16,21 +16,6 @@ const joinAsAnother = async (browser: Browser, request: APIRequestContext) => {
   const context = await browser.newContext();
   const player = await signInAsNewPlayer(context, request);
   return { page: await context.newPage(), player };
-};
-
-const keepSheet = async (
-  page: Page,
-  name: string,
-  persona: string,
-  specialty: string,
-) => {
-  await page.goto('/plongeurs/ma-fiche');
-  await page.getByLabel('Persona', { exact: true }).fill(persona);
-  await page.getByLabel(specialty).check();
-  // Storage 3, CPU 1.
-  await page.getByLabel('UBA naturels').fill('150');
-  await page.getByRole('button', { name: 'Enregistrer ma fiche' }).click();
-  await expect(page.getByRole('dialog', { name })).toBeVisible();
 };
 
 const createDive = async (page: Page, name: string) => {
@@ -123,7 +108,7 @@ test('the team, its places and its loadouts', async ({
   const diver = await joinAsAnother(browser, request);
   const { name } = diver.player;
   const persona = `Raie ${diver.player.dreadcastId}`;
-  await keepSheet(diver.page, name, persona, 'Éclaireur');
+  await keepSheet(diver.page, persona, 'Éclaireur');
 
   await createDive(page, 'Descente');
   const diveUrl = page.url();
@@ -213,6 +198,30 @@ test('the team, its places and its loadouts', async ({
     diver.page.getByText(`${name} dépasse son stockage de 1 classe.`),
   ).toBeVisible();
 
+  // Another profile takes the place of that loadout, once confirmed.
+  await addProfile(diver.page, 'Repli', 'Mobilité', '101');
+  await diver.page.goto(diveUrl);
+  const profile = diver.page.getByLabel(`Profil de ${name}`);
+  await profile.selectOption('Repli (Mobilité)');
+  await expectNoOverflow(diver.page);
+  await diver.page.getByRole('button', { name: 'Remplacer' }).click();
+  await expect(diver.page.getByText('Profil non favori')).toBeVisible();
+  await expect(diver.page.getByText('0 sur 5')).toBeVisible();
+  await profile.selectOption('Principal (Éclaireur)');
+  await expect(diver.page.getByText('Profil non favori')).toHaveCount(0);
+  await diver.page
+    .getByRole('link', { name: 'Choisir les programmes' })
+    .click();
+  for (const program of ['Neon Edge', 'Raven']) {
+    await catalogue.getByLabel('Chercher un programme').fill(program);
+    await catalogue
+      .getByRole('button', { name: `Embarquer ${program}`, exact: true })
+      .click();
+    await expect(
+      catalogue.getByText('Embarqué', { exact: true }),
+    ).toBeVisible();
+  }
+
   // The operator sees it and moves one to the storage.
   await page.reload();
   await row.getByRole('button', { name: 'Stocker Raven' }).click();
@@ -221,7 +230,21 @@ test('the team, its places and its loadouts', async ({
   ).toBeVisible();
   await expect(row.getByText('2 sur 3')).toBeVisible();
   await expectNoOverflow(page);
+  // They correct the sheet, signed; the persona waits for the dive.
+  await row.getByRole('link', { name, exact: true }).click();
+  await page.getByRole('link', { name: 'Modifier la fiche' }).click();
+  await expect(page.getByText('Sa persona est secrète')).toBeVisible();
+  await expect(page.getByText(persona)).toHaveCount(0);
+  await page.getByLabel('UBA naturels').fill('201');
+  await page.getByRole('button', { name: 'Enregistrer la fiche' }).click();
+  await expect(
+    page.getByText(`${chief.name} a modifié la fiche`),
+  ).toBeVisible();
+  await expectNoOverflow(page);
+  await page.goto(diveUrl);
+  await expect(row.getByText('2 sur 4')).toBeVisible();
 
+  await diver.page.goto(diveUrl);
   await diver.page.getByRole('button', { name: 'Quitter l’équipe' }).click();
   await diver.page
     .getByRole('dialog')

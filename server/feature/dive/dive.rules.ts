@@ -1,4 +1,4 @@
-import type { DiveRole } from '../diver/diver.rules.js';
+import type { DiveRole, ProfileRole } from '../diver/diver.rules.js';
 
 export const DIVE_NAME_MAX = 80;
 export const OBJECTIVE_MAX = 200;
@@ -55,27 +55,16 @@ export const successorsOf = <
   );
 
 /**
- * Places proposed to a player who joins, from their usual specialties. A
- * dive has one leader and one operator: a place already held is not
- * proposed again. An operator does nothing else.
+ * Place proposed to a player who joins: that of their favorite profile. A
+ * dive has one operator, so that place is not proposed twice.
  */
 export const defaultRoles = (
-  specialties: ReadonlyArray<DiveRole>,
+  favorite: ProfileRole | null | undefined,
   taken: ReadonlyArray<DiveRole>,
-): DiveRole[] => {
-  const free = specialties.filter(
-    (role) =>
-      !((role === 'chef' || role === 'operateur') && taken.includes(role)),
-  );
-  if (free[0] === 'operateur') {
-    return ['operateur'];
-  }
-  const place = placeOf(free.filter((role) => role !== 'operateur'));
-  return [
-    ...(isLeader(free) ? (['chef'] as const) : []),
-    ...(place ? [place] : []),
-  ];
-};
+): DiveRole[] =>
+  !favorite || (favorite === 'operateur' && taken.includes('operateur'))
+    ? []
+    : [favorite];
 
 export const REPORT_MAX = 8000;
 

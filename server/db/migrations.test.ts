@@ -85,6 +85,36 @@ const migrationsBefore = async (tag: string) => {
   return dir;
 };
 
+describe('0008_profiles', () => {
+  it('turns the bonus and the first post of a sheet into a profile', async () => {
+    const connection = pgliteConnection(client);
+    const dir = await migrationsBefore('0008_profiles');
+    await migrate(connection, dir);
+    await rm(dir, { recursive: true });
+    await client.exec(`
+      INSERT INTO public.player (dreadcast_id, name) VALUES
+        ('10001', 'Alice'), ('10002', 'Bob'), ('10003', 'Carl');
+      INSERT INTO public.diver
+        (player_id, persona, specialties, equipment_uba) VALUES
+        ('10001', 'Aria', '{chef,offensif,soutien}', 0),
+        ('10002', 'Bix', '{chef}', 40),
+        ('10003', 'Kern', '{}', 0);
+    `);
+
+    await migrate(connection, MIGRATIONS_DIR);
+
+    const { rows } = await client.query(
+      'SELECT player_id, role, equipment_uba, favorite FROM public.diver_profile ORDER BY 1',
+      [],
+      { rowMode: 'array' },
+    );
+    expect(rows).toEqual([
+      ['10001', 'offensif', 0, true],
+      ['10002', null, 40, true],
+    ]);
+  }, 60_000);
+});
+
 describe('0007_teams_and_invitations', () => {
   it('asks the members of the saved teams, but not their owner', async () => {
     const connection = pgliteConnection(client);

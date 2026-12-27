@@ -84,7 +84,7 @@
 }
 
 .persona,
-.specialties,
+.role,
 .capacity {
   color: var(--text-secondary);
 }
@@ -127,22 +127,48 @@
   color: var(--text-secondary);
 }
 
-.roles {
-  display: flex;
-  flex-wrap: wrap;
+.saved {
+  color: var(--text-secondary);
+}
+
+.changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--border-subtle);
+
+    &:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+  }
+
+  & time {
+    display: block;
+    color: var(--text-secondary);
+  }
+}
+
+.profiles {
+  display: grid;
   gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
-}
 
-.total {
-  margin: 0;
-  color: var(--text-secondary);
-
-  & b {
-    color: var(--text-primary);
-    font-weight: 600;
+  & li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    overflow-wrap: anywhere;
   }
 }
 
@@ -202,7 +228,7 @@
     clip-path: none;
   }
 
-  .specialties {
+  .role {
     grid-row: 2;
     grid-column: 2;
 

@@ -34,6 +34,34 @@ export const signInAsNewPlayer = async (
   return { dreadcastId, name };
 };
 
+/** On one's own sheet, which must exist. */
+export const addProfile = async (
+  page: Page,
+  name: string,
+  role: string,
+  equipment = '0',
+) => {
+  await page.goto('/plongeurs/ma-fiche');
+  await page.getByRole('link', { name: 'Ajouter un profil' }).click();
+  await page.getByLabel('Nom', { exact: true }).fill(name);
+  await page.getByLabel('Poste').selectOption(role);
+  await page.getByLabel('Bonus d’équipement').fill(equipment);
+  await page.getByRole('button', { name: 'Enregistrer le profil' }).click();
+  await expect(
+    page.getByRole('list', { name: 'Profils' }).getByRole('listitem', { name }),
+  ).toBeVisible();
+};
+
+/** A sheet with one profile: storage 3, CPU 1. */
+export const keepSheet = async (page: Page, persona: string, role: string) => {
+  await page.goto('/plongeurs/ma-fiche');
+  await page.getByLabel(/^Persona/).fill(persona);
+  await page.getByLabel('UBA naturels').fill('150');
+  await page.getByRole('button', { name: 'Enregistrer la fiche' }).click();
+  await expect(page.getByText('Fiche enregistrée.')).toBeVisible();
+  await addProfile(page, 'Principal', role);
+};
+
 /** Answers yes to a dive, and ends on its page; or to a team. */
 export const accept = async (page: Page, name: string, where = '/') => {
   await page.goto(where);

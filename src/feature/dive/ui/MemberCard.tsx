@@ -6,6 +6,7 @@ import type { DiveDetail, DiveMember } from '../services/dive.api';
 import { Loadout } from './Loadout';
 import styles from './MemberCard.module.css';
 import { PlaceSelects } from './PlaceSelects';
+import { ProfileSelect } from './ProfileSelect';
 import { RemovalDialog } from './RemovalDialog';
 
 import { buttonClass, PlayerAvatar, SheetLink, Tag, TextButton } from '@/ui';
@@ -29,7 +30,7 @@ export const MemberCard = ({ dive, member, isOwn }: MemberCardProps) => {
         <PlayerAvatar name={name} />
         <span className={styles.identity}>
           <h2>
-            {diver ? <SheetLink diver={dreadcastId}>{name}</SheetLink> : name}
+            <SheetLink diver={dreadcastId}>{name}</SheetLink>
             {isOwn ? <span className={styles.you}> (vous)</span> : null}
           </h2>
           {diver ? null : (
@@ -56,6 +57,7 @@ export const MemberCard = ({ dive, member, isOwn }: MemberCardProps) => {
         </p>
       ) : (
         <>
+          {canLoad ? <ProfileSelect diveId={dive.id} member={member} /> : null}
           <Loadout diveId={dive.id} member={member} canLoad={canLoad} />
           {canLoad ? (
             <Link

@@ -35,6 +35,9 @@ export const TextButton = ({
   />
 );
 
+/** The look of a TextButton, for a link that leads to a page. */
+export const textLinkClass = styles.text;
+
 /** The look of a button, for a link that leads to a page. */
 export const buttonClass = (
   variant: ButtonVariant = 'secondary',

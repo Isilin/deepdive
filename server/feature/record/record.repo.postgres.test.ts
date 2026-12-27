@@ -5,12 +5,12 @@ import { withAnon, withUser, type Caller } from '../../db/client.js';
 import { dive, live_member } from '../../db/schema.js';
 import {
   createPlayer,
+  createSheet,
   createTrust,
   makeTestDb,
   type TestDb,
 } from '../../db/testing/test-db.js';
 import { makeDiveRepo } from '../dive/dive.repo.postgres.js';
-import { makeDiverRepo } from '../diver/diver.repo.postgres.js';
 import { makeLiveRepo } from '../live/live.repo.postgres.js';
 import { makeRecordRepo } from './record.repo.postgres.js';
 
@@ -36,13 +36,7 @@ beforeAll(async () => {
     await createPlayer(testDb, id, { name });
   }
   await createTrust(testDb, ['10001', '10002', '10003', '10004']);
-  await makeDiverRepo(testDb.db, carl).saveOwn({
-    persona: 'Kern',
-    avatarUrl: null,
-    specialties: [],
-    naturalUba: 230,
-    equipmentUba: 30,
-  });
+  await createSheet(testDb, carl, { persona: 'Kern' });
 }, 60_000);
 
 afterAll(() => testDb.close());

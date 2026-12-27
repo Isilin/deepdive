@@ -57,6 +57,13 @@
       "when": 1798394785092,
       "tag": "0007_teams_and_invitations",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798396304980,
+      "tag": "0008_profiles",
+      "breakpoints": true
     }
   ]
 }

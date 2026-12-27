@@ -1,5 +1,8 @@
+import { useQuery } from '@tanstack/react-query';
+
 import { capacityOf } from '../model/dive.team';
 import {
+  usableProgramsQuery,
   useChangeDive,
   type DiveDetail,
   type DiveMember,
@@ -21,6 +24,7 @@ export const LoadoutEditor = ({ dive, member, isOwn }: LoadoutEditorProps) => {
   const change = useChangeDive(dive.id);
   const { used, storage } = capacityOf(member);
   const { dreadcastId, programs } = member;
+  const usable = useQuery(usableProgramsQuery(dive.id, dreadcastId));
 
   return (
     <Columns
@@ -34,8 +38,7 @@ export const LoadoutEditor = ({ dive, member, isOwn }: LoadoutEditorProps) => {
       }
     >
       <ProgramPicker
-        diveId={dive.id}
-        dreadcastId={dreadcastId}
+        usable={usable}
         isOwn={isOwn}
         loaded={new Map(programs.map(({ id, location }) => [id, location]))}
         isBusy={(programId) =>

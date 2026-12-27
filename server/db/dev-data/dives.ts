@@ -13,7 +13,7 @@ const TEAM = [
   { playerId: '00005', roles: ['soutien'] },
 ];
 
-/** By name, in the shared catalogue (imported-programs/). */
+/** What their favorite profile takes along, from the shared catalogue. */
 const LOADOUT = [
   { playerId: '00003', program: 'Neon Edge', location: 'embarque' },
   { playerId: '00003', program: 'BLIP', location: 'embarque' },
@@ -38,6 +38,20 @@ export const seedTestDive = async (
        'Donnée de test. Entrée discrète, puis repli au premier signal.', '00003')`,
     [TEST_DIVE_ID],
   );
+  let loaded = 0;
+  for (const { playerId, program, location } of LOADOUT) {
+    const { rows } = await connection.query(
+      `INSERT INTO public.diver_profile_program (profile_id, program_id, location)
+       SELECT d.id, p.id, $3
+       FROM public.diver_profile d, public.program p
+       WHERE d.player_id = $1 AND d.favorite
+         AND p.name = $2 AND p.import_key IS NOT NULL
+       RETURNING program_id`,
+      [playerId, program, location],
+    );
+    loaded += rows.length;
+  }
+  // Each member then comes with their profile.
   await connection.query(
     `INSERT INTO public.crew_preset (id, owner_id, name)
      VALUES ($1, '00003', 'Équipe d’essai')`,
@@ -54,17 +68,6 @@ export const seedTestDive = async (
        VALUES ($1, $2, $3, $4::text[], 'accepted')`,
       [TEST_CREW_ID, playerId, position, roles],
     );
-  }
-  let loaded = 0;
-  for (const { playerId, program, location } of LOADOUT) {
-    const { rows } = await connection.query(
-      `INSERT INTO public.dive_program (dive_id, player_id, program_id, location)
-       SELECT $1, $2, id, $4 FROM public.program
-       WHERE name = $3 AND import_key IS NOT NULL
-       RETURNING program_id`,
-      [TEST_DIVE_ID, playerId, program, location],
-    );
-    loaded += rows.length;
   }
   await seedEndedDive(connection);
   return loaded;

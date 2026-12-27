@@ -1,12 +1,16 @@
-import type { DiveRole } from '../../feature/diver/diver.rules.js';
+import type { ProfileRole } from '../../feature/diver/diver.rules.js';
 import type { MigrationConnection } from '../migrate.js';
 
 interface TestDiver {
   readonly playerId: string;
   readonly persona: string;
-  readonly specialties: ReadonlyArray<DiveRole>;
   readonly naturalUba: number;
-  readonly equipmentUba: number;
+  /** The favorite first. */
+  readonly profiles: ReadonlyArray<{
+    readonly name: string;
+    readonly role: ProfileRole;
+    readonly equipmentUba: number;
+  }>;
 }
 
 /** Sheets of the test accounts; "Nouveau test" has none. */
@@ -14,30 +18,29 @@ const TEST_DIVERS: ReadonlyArray<TestDiver> = [
   {
     playerId: '00002',
     persona: 'v4r',
-    specialties: ['operateur'],
     naturalUba: 120,
-    equipmentUba: 0,
+    profiles: [{ name: 'Console', role: 'operateur', equipmentUba: 0 }],
   },
   {
     playerId: '00003',
     persona: 'Abysse',
-    specialties: ['chef', 'offensif'],
     naturalUba: 262,
-    equipmentUba: 95,
+    profiles: [{ name: 'Assaut', role: 'offensif', equipmentUba: 95 }],
   },
   {
     playerId: '00004',
     persona: 'Lucarne',
-    specialties: ['eclaireur', 'mobilite'],
     naturalUba: 190,
-    equipmentUba: 60,
+    profiles: [
+      { name: 'Reconnaissance', role: 'eclaireur', equipmentUba: 60 },
+      { name: 'Repli', role: 'mobilite', equipmentUba: 110 },
+    ],
   },
   {
     playerId: '00005',
     persona: 'Contrepoids',
-    specialties: ['soutien', 'defensif'],
     naturalUba: 230,
-    equipmentUba: 45,
+    profiles: [{ name: 'Appui', role: 'soutien', equipmentUba: 45 }],
   },
 ];
 
@@ -49,17 +52,25 @@ export const seedTestDivers = async (
 ): Promise<number> => {
   for (const diver of TEST_DIVERS) {
     await connection.query(
-      `INSERT INTO public.diver
-         (player_id, persona, specialties, natural_uba, equipment_uba)
-       VALUES ($1, $2, $3::text[], $4, $5)`,
-      [
-        diver.playerId,
-        diver.persona,
-        diver.specialties,
-        diver.naturalUba,
-        diver.equipmentUba,
-      ],
+      `INSERT INTO public.diver (player_id, persona, natural_uba)
+       VALUES ($1, $2, $3)`,
+      [diver.playerId, diver.persona, diver.naturalUba],
     );
+    for (const [index, profile] of diver.profiles.entries()) {
+      await connection.query(
+        `INSERT INTO public.diver_profile
+           (player_id, name, role, equipment_uba, favorite, created_at)
+         VALUES ($1, $2, $3, $4, $5, now() + make_interval(secs => $6))`,
+        [
+          diver.playerId,
+          profile.name,
+          profile.role,
+          profile.equipmentUba,
+          index === 0,
+          index,
+        ],
+      );
+    }
   }
   await connection.query('DELETE FROM public.program WHERE id = $1', [
     TEST_PROGRAM_ID,
