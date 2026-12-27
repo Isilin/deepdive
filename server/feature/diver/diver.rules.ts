@@ -1,4 +1,4 @@
-/** Places a player can hold in a dive (also their usual specialties). */
+/** Places a player can hold in a dive. */
 export const DIVE_ROLES = [
   'chef',
   'operateur',
@@ -19,6 +19,22 @@ export const DIVE_ROLE_LABELS: Readonly<Record<DiveRole, string>> = {
   soutien: 'Soutien',
   mobilite: 'Mobilité',
 };
+
+/** Post of a profile: the lead comes on top of one, in a dive. */
+export const PROFILE_ROLES = [
+  'operateur',
+  'eclaireur',
+  'offensif',
+  'defensif',
+  'soutien',
+  'mobilite',
+] as const satisfies ReadonlyArray<DiveRole>;
+export type ProfileRole = (typeof PROFILE_ROLES)[number];
+
+export const PROFILE_NAME_MAX = 40;
+export const PROFILE_PROGRAMS_MAX = 60;
+/** Profiles per diver. */
+export const PROFILES_MAX = 12;
 
 export const PERSONA_MAX = 60;
 /** Highest UBA the sheet accepts, natural or from the equipment. */
@@ -59,7 +75,7 @@ const classesAt = (tiers: ReadonlyArray<Tier>, uba: number): number =>
 export interface DiverUba {
   /** Race and implants. */
   readonly naturalUba: number;
-  /** Bonus of the equipment, on top of the natural UBA. */
+  /** Bonus of the equipment of a profile, on top of the natural UBA. */
   readonly equipmentUba: number;
 }
 

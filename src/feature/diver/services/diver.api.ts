@@ -11,11 +11,12 @@ import type {
   DiverPayload,
   PlayersResponse,
 } from '@server/feature/diver/diver.schema';
+import type { DiverSheet } from '@server/feature/diver/profile.schema';
 
-export type { Diver };
+export type { Diver, DiverSheet };
 export type Player = PlayersResponse['players'][number];
 
-const DiverError = createRepositoryErrorClass('DiverError');
+export const DiverError = createRepositoryErrorClass('DiverError');
 
 const options = (message: string) => ({
   ErrorClass: DiverError,
@@ -41,19 +42,19 @@ export const diversQuery = queryOptions({
     ).divers,
 });
 
-/** null: the player has no sheet. */
+/** null: no such player. Their sheet may still be empty. */
 export const diverQuery = (dreadcastId: string) =>
   queryOptions({
     queryKey: ['divers', 'one', dreadcastId],
     staleTime: STALE_TIME,
-    queryFn: async ({ signal }): Promise<Diver | null> => {
+    queryFn: async ({ signal }): Promise<DiverSheet | null> => {
       try {
-        const { diver } = await callApi(
+        const { sheet } = await callApi(
           (client) =>
             client.api.divers[':dreadcastId'].$get({ param: { dreadcastId } }),
           { ...options(READ_FAILED), signal },
         );
-        return diver;
+        return sheet;
       } catch (error) {
         // 400: the address holds no id at all.
         if (
@@ -79,20 +80,40 @@ export const playersQuery = queryOptions({
     ).players,
 });
 
-export const useSaveDiver = () => {
+/**
+ * The answer is the sheet as it now stands. The dives follow it: the UBA of
+ * the team, and the loadouts that come from a profile.
+ */
+export const useKeepSheet = () => {
   const queryClient = useQueryClient();
+  return (sheet: DiverSheet) => {
+    queryClient.setQueryData(diverQuery(sheet.dreadcastId).queryKey, sheet);
+    void queryClient.invalidateQueries({ queryKey: diversQuery.queryKey });
+    void queryClient.invalidateQueries({ queryKey: ['dives'] });
+  };
+};
+
+export const WRITE = {
+  ...options(
+    'La fiche n’a pas été enregistrée. Vérifiez votre connexion, puis réessayez.',
+  ),
+  apiMessage: true,
+};
+
+export const useSaveDiver = (dreadcastId: string) => {
+  const keep = useKeepSheet();
   return useMutation({
-    mutationFn: (payload: DiverPayload) =>
-      callApi((client) => client.api.divers.me.$put({ json: payload }), {
-        ...options(
-          'La fiche n’a pas été enregistrée. Vérifiez votre connexion, puis réessayez.',
-        ),
-        apiMessage: true,
-      }),
-    onSuccess: ({ diver }) => {
-      queryClient.setQueryData(diverQuery(diver.dreadcastId).queryKey, diver);
-      void queryClient.invalidateQueries({ queryKey: diversQuery.queryKey });
-      return queryClient.invalidateQueries({ queryKey: playersQuery.queryKey });
-    },
+    mutationFn: async (payload: DiverPayload) =>
+      (
+        await callApi(
+          (client) =>
+            client.api.divers[':dreadcastId'].$put({
+              param: { dreadcastId },
+              json: payload,
+            }),
+          WRITE,
+        )
+      ).sheet,
+    onSuccess: keep,
   });
 };

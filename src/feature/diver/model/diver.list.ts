@@ -9,8 +9,7 @@ import type { Diver } from '@server/feature/diver/diver.schema';
 
 const DIVER_COLUMNS = {
   nom: ({ name }: Diver) => name,
-  specialites: ({ specialties: [first] }: Diver) =>
-    first ? DIVE_ROLES.indexOf(first) : null,
+  poste: ({ role }: Diver) => (role ? DIVE_ROLES.indexOf(role) : null),
   uba: totalUba,
   stockage: diverStorage,
   cpu: diverCpu,

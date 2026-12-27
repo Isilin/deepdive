@@ -24,7 +24,7 @@ export interface DiveRepo {
   readonly remove: (id: string) => Promise<void>;
   /**
    * Invites a player, once more if they declined; whoever trusts the caller
-   * joins at once. Places come from their specialties. Also during the dive.
+   * joins at once. Their place comes from their favorite profile. Also during the dive.
    */
   readonly addMember: (id: string, dreadcastId: string) => Promise<DiveDetail>;
   /**
@@ -62,6 +62,12 @@ export interface DiveRepo {
     id: string,
     dreadcastId: string,
   ) => Promise<string[]>;
+  /** Replaces what the diver takes along by one of their profiles. */
+  readonly applyProfile: (
+    id: string,
+    dreadcastId: string,
+    profileId: string,
+  ) => Promise<DiveDetail>;
   /** Takes a program along, or moves it in or out of the implant. */
   readonly load: (
     id: string,

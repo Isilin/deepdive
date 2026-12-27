@@ -6,7 +6,7 @@ import {
   type Page,
 } from '@playwright/test';
 
-import { accept, signInAsNewPlayer } from './session';
+import { accept, keepSheet, signInAsNewPlayer } from './session';
 
 const heading = (page: Page, name: string) =>
   page.getByRole('heading', { level: 1, name, exact: true });
@@ -15,21 +15,6 @@ const joinAsAnother = async (browser: Browser, request: APIRequestContext) => {
   const context = await browser.newContext();
   const player = await signInAsNewPlayer(context, request);
   return { page: await context.newPage(), player };
-};
-
-const keepSheet = async (
-  page: Page,
-  name: string,
-  persona: string,
-  specialty: string,
-) => {
-  await page.goto('/plongeurs/ma-fiche');
-  await page.getByLabel('Persona', { exact: true }).fill(persona);
-  await page.getByLabel(specialty).check();
-  // Storage 3, CPU 1.
-  await page.getByLabel('UBA naturels').fill('150');
-  await page.getByRole('button', { name: 'Enregistrer ma fiche' }).click();
-  await expect(page.getByRole('dialog', { name })).toBeVisible();
 };
 
 const panel = (page: Page, name: string) =>
@@ -70,8 +55,8 @@ test('a dive is lived by its operator and a diver', async ({
   const diver = await joinAsAnother(browser, request);
   const witness = await joinAsAnother(browser, request);
   const persona = `Raie ${diver.player.dreadcastId}`;
-  await keepSheet(page, operator.name, 'Tour', 'Opérateur');
-  await keepSheet(diver.page, diver.player.name, persona, 'Éclaireur');
+  await keepSheet(page, 'Tour', 'Opérateur');
+  await keepSheet(diver.page, persona, 'Éclaireur');
 
   await page.goto('/plongees/nouvelle');
   await page.getByLabel('Nom', { exact: true }).fill('Descente');
@@ -199,8 +184,8 @@ test('what was forgotten is corrected during the dive', async ({
   const operator = await signInAsNewPlayer(context, request);
   const late = await joinAsAnother(browser, request);
   const persona = `Orque ${late.player.dreadcastId}`;
-  await keepSheet(page, operator.name, 'Tour', 'Opérateur');
-  await keepSheet(late.page, late.player.name, persona, 'Éclaireur');
+  await keepSheet(page, 'Tour', 'Opérateur');
+  await keepSheet(late.page, persona, 'Éclaireur');
   await page.goto('/plongees/nouvelle');
   await page.getByLabel('Nom', { exact: true }).fill('Oublis');
   await page.getByRole('button', { name: 'Créer la plongée' }).click();

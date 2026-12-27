@@ -4,7 +4,7 @@ import Routes from '@/utils/routes';
 import { diverSheet } from '@/utils/sheets';
 
 /** Links from before the side panel. */
-export const Route = createFileRoute('/plongeurs/$dreadcastId')({
+export const Route = createFileRoute('/plongeurs/$dreadcastId/')({
   beforeLoad: ({ params }) => {
     throw redirect({
       to: Routes.divers,

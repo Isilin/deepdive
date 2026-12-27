@@ -13,7 +13,7 @@ import {
   REPORT_MAX,
 } from './dive.rules.js';
 
-const Location = z.enum(PROGRAM_LOCATIONS);
+export const Location = z.enum(PROGRAM_LOCATIONS);
 
 /** The lead if they have it, then the place of a member. */
 export const MemberRoles = z
@@ -62,8 +62,16 @@ export const DiveMember = z
     diver: z
       .object({
         naturalUba: z.number(),
+        /** Of that profile, their favorite otherwise. */
         equipmentUba: z.number(),
       })
+      .nullable(),
+    /**
+     * What their loadout started from: told to the diver, the operator and
+     * the admins. null: none, or not the caller's to know.
+     */
+    profile: z
+      .object({ id: z.string(), name: z.string(), isFavorite: z.boolean() })
       .nullable(),
     /** Empty for an operator. */
     programs: z.array(DiveProgram),
@@ -174,6 +182,7 @@ export const RolesPayload = z.object({
 export const LeaveQuery = RolesPayload.pick({ successor: true });
 export const ApplyCrewPayload = z.object({ crewId: z.uuid() });
 export const LateJoinPayload = z.object({ lateJoin: z.boolean() });
+export const ApplyProfilePayload = z.object({ profileId: z.uuid() });
 export const LoadPayload = z.object({ location: Location });
 
 /** Programs both the diver can take and the caller can see. */

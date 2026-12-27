@@ -10,23 +10,25 @@ import {
 } from '../../db/schema.js';
 import {
   createPlayer,
+  createSheet,
   createTrust,
   makeTestDb,
   type TestDb,
 } from '../../db/testing/test-db.js';
 import { makeCrewRepo } from '../crew/crew.repo.postgres.js';
 import { makeDiverRepo } from '../diver/diver.repo.postgres.js';
-import type { DiveRole } from '../diver/diver.rules.js';
+import type { DiveRole, ProfileRole } from '../diver/diver.rules.js';
 import { makeInvitationRepo } from '../invitation/invitation.repo.postgres.js';
 import { makeProgramRepo } from '../program/program.repo.postgres.js';
 import { makeDiveRepo } from './dive.repo.postgres.js';
-import type { CreateDivePayload } from './dive.schema.js';
+import type { CreateDivePayload, DiveDetail } from './dive.schema.js';
 
 const user = (dreadcastId: string): Caller => ({ dreadcastId, role: 'user' });
 const alice = user('10001');
 const bob = user('10002');
 const carl = user('10003');
 const dana = user('10004');
+const eve = user('10005');
 const admin: Caller = { dreadcastId: '10009', role: 'admin' };
 
 let testDb: TestDb;
@@ -34,14 +36,8 @@ const as = (caller: Caller) => makeDiveRepo(testDb.db, caller);
 const crews = (caller: Caller) => makeCrewRepo(testDb.db, caller);
 const programs = (caller: Caller) => makeProgramRepo(testDb.db, caller);
 
-const sheet = (caller: Caller, specialties: DiveRole[]) =>
-  makeDiverRepo(testDb.db, caller).saveOwn({
-    persona: `P${caller.dreadcastId}`,
-    avatarUrl: null,
-    specialties,
-    naturalUba: 230,
-    equipmentUba: 30,
-  });
+const sheet = (caller: Caller, role: ProfileRole) =>
+  createSheet(testDb, caller, { persona: `P${caller.dreadcastId}`, role });
 
 beforeAll(async () => {
   testDb = await makeTestDb();
@@ -49,11 +45,12 @@ beforeAll(async () => {
   await createPlayer(testDb, '10002', { name: 'Bob' });
   await createPlayer(testDb, '10003', { name: 'Carl' });
   await createPlayer(testDb, '10004', { name: 'Dana' });
+  await createPlayer(testDb, '10005', { name: 'Eve' });
   await createPlayer(testDb, '10009', { name: 'Admine', role: 'admin' });
-  await createTrust(testDb, ['10001', '10002', '10003', '10004']);
-  await sheet(alice, ['chef', 'offensif']);
-  await sheet(bob, ['operateur']);
-  await sheet(carl, ['chef', 'eclaireur']);
+  await createTrust(testDb, ['10001', '10002', '10003', '10004', '10005']);
+  await sheet(alice, 'offensif');
+  await sheet(bob, 'operateur');
+  await sheet(carl, 'eclaireur');
 }, 60_000);
 
 afterAll(() => testDb.close());
@@ -69,9 +66,10 @@ const payload = (
   ...change,
 });
 
-/** Alice's dive, Bob its operator, Carl its scout. */
+/** Alice's dive, which she leads, Bob its operator, Carl its scout. */
 const team = async () => {
   const { id } = await as(alice).create(payload());
+  await as(alice).setRoles(id, alice.dreadcastId, ['chef', 'offensif']);
   await as(alice).addMember(id, bob.dreadcastId);
   await as(alice).addMember(id, carl.dreadcastId);
   return id;
@@ -107,15 +105,129 @@ const program = async (
 
 const refused = (status: number) => ({ status });
 
+describe('profiles', () => {
+  const divers = (caller: Caller) => makeDiverRepo(testDb.db, caller);
+  const loadout = (dive: DiveDetail, { dreadcastId }: Caller) => {
+    const member = dive.members.find((m) => m.dreadcastId === dreadcastId);
+    return {
+      profile: member?.profile?.name,
+      bonus: member?.diver?.equipmentUba,
+      programs: member?.programs.map(({ name }) => name),
+    };
+  };
+  /** Eve has a favorite and a profile for support, each with its program. */
+  const profiles = async () => {
+    const blade = await program(alice, 'libre', 'Fil');
+    const shield = await program(alice, 'libre', 'Rempart');
+    await divers(eve).save(eve.dreadcastId, { naturalUba: 200 });
+    for (const { id } of (await divers(eve).get(eve.dreadcastId)).profiles) {
+      await divers(eve).removeProfile(eve.dreadcastId, id);
+    }
+    const add = (name: string, role: ProfileRole, id: string, bonus: number) =>
+      divers(eve).saveProfile(eve.dreadcastId, null, {
+        name,
+        role,
+        equipmentUba: bonus,
+        isFavorite: false,
+        programs: [{ id, location: 'embarque' }],
+      });
+    await add('Assaut', 'offensif', blade, 40);
+    const sheet = await add('Appui', 'soutien', shield, 80);
+    return { blade, shield, saved: sheet.profiles };
+  };
+
+  it('bring the favorite, or the one for the post', async () => {
+    await profiles();
+    const id = await team();
+    const joined = await as(alice).addMember(id, eve.dreadcastId);
+    expect(joined.members.at(-1)).toMatchObject({
+      roles: ['offensif'],
+      profile: null,
+      diver: { naturalUba: 200, equipmentUba: 40 },
+      programs: [{ name: 'Fil' }],
+    });
+    expect(loadout(await as(eve).get(id), eve).profile).toBe('Assaut');
+
+    await as(alice).setRoles(id, eve.dreadcastId, ['soutien']);
+    expect(loadout(await as(bob).get(id), eve)).toEqual({
+      profile: 'Appui',
+      bonus: 80,
+      programs: ['Rempart'],
+    });
+    // No profile for it: back to the favorite.
+    await as(alice).setRoles(id, eve.dreadcastId, ['mobilite']);
+    expect(loadout(await as(eve).get(id), eve).programs).toEqual(['Fil']);
+  });
+
+  it('leave a loadout made by hand as it is', async () => {
+    const { shield, blade, saved } = await profiles();
+    const id = await team();
+    await as(alice).addMember(id, eve.dreadcastId);
+    await as(eve).load(id, eve.dreadcastId, shield, 'stocke');
+    await as(alice).setRoles(id, eve.dreadcastId, ['soutien']);
+    expect(loadout(await as(eve).get(id), eve)).toMatchObject({
+      profile: 'Assaut',
+      programs: ['Fil', 'Rempart'],
+    });
+    const [favorite] = saved;
+    await divers(eve).saveProfile(eve.dreadcastId, favorite?.id ?? '', {
+      name: 'Assaut',
+      role: 'offensif',
+      equipmentUba: 50,
+      isFavorite: true,
+      programs: [],
+    });
+    // The equipment follows, not the programs.
+    expect(loadout(await as(eve).get(id), eve)).toEqual({
+      profile: 'Assaut',
+      bonus: 50,
+      programs: ['Fil', 'Rempart'],
+    });
+    await as(eve).unload(id, eve.dreadcastId, blade);
+  });
+
+  it('are followed by the dives to come, and picked by hand', async () => {
+    const { shield, saved } = await profiles();
+    const [favorite, other] = saved;
+    const id = await team();
+    await as(alice).addMember(id, eve.dreadcastId);
+    await divers(eve).saveProfile(eve.dreadcastId, favorite?.id ?? '', {
+      name: 'Assaut lourd',
+      role: 'offensif',
+      equipmentUba: 60,
+      isFavorite: true,
+      programs: [{ id: shield, location: 'stocke' }],
+    });
+    expect(loadout(await as(eve).get(id), eve)).toEqual({
+      profile: 'Assaut lourd',
+      bonus: 60,
+      programs: ['Rempart'],
+    });
+    const pick = (caller: Caller, profileId = other?.id ?? '') =>
+      as(caller).applyProfile(id, eve.dreadcastId, profileId);
+    const picked = await pick(bob);
+    expect(picked.members.find((m) => m.name === 'Eve')?.profile).toMatchObject(
+      { name: 'Appui', isFavorite: false },
+    );
+    await expect(pick(alice)).rejects.toMatchObject(refused(403));
+    const [own] = (await divers(carl).get(carl.dreadcastId)).profiles;
+    await expect(pick(eve, own?.id)).rejects.toMatchObject(refused(404));
+
+    // Gone: back to the favorite.
+    await divers(eve).removeProfile(eve.dreadcastId, other?.id ?? '');
+    expect(loadout(await as(eve).get(id), eve).profile).toBe('Assaut lourd');
+  });
+});
+
 describe('a dive', () => {
-  it('starts with its creator, in their usual places', async () => {
+  it('starts with its creator, in the post of their favorite', async () => {
     const created = await as(alice).create(payload());
     expect(created).toMatchObject({
       name: 'Sous-réseau',
       scheduledAt: '2027-01-02T20:00:00+00:00',
       creator: { name: 'Alice' },
       access: { manage: true, loadAll: false, remove: true },
-      members: [{ name: 'Alice', roles: ['chef', 'offensif'], programs: [] }],
+      members: [{ name: 'Alice', roles: ['offensif'], programs: [] }],
     });
   });
 
@@ -171,7 +283,6 @@ describe('a dive', () => {
 
   it('is run by its creator, leader and operator', async () => {
     const id = await team();
-    // Already led by Alice: Carl gets his other place.
     expect((await as(carl).get(id)).members).toMatchObject([
       { name: 'Alice' },
       { name: 'Bob', roles: ['operateur'] },

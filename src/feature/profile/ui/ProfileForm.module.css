@@ -1,0 +1,29 @@
+.form {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.bar {
+  display: none;
+}
+
+@media (max-width: 1040px) {
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-2) 0;
+    background: var(--canvas);
+  }
+}
+
+@media (max-width: 760px) {
+  .bar {
+    top: 56px;
+  }
+}

@@ -11,33 +11,16 @@ import {
 } from './dive.rules.js';
 
 describe('defaultRoles', () => {
-  it('takes the lead and one place', () => {
-    expect(defaultRoles(['chef', 'offensif', 'soutien'], [])).toEqual([
-      'chef',
-      'offensif',
-    ]);
-    expect(defaultRoles(['offensif', 'soutien', 'chef'], [])).toEqual([
-      'chef',
-      'offensif',
-    ]);
-    expect(defaultRoles(['soutien', 'defensif'], [])).toEqual(['soutien']);
-    expect(defaultRoles([], [])).toEqual([]);
-  });
-
-  it('proposes one leader and one operator per dive', () => {
-    expect(
-      defaultRoles(['chef', 'operateur', 'soutien'], ['chef', 'operateur']),
-    ).toEqual(['soutien']);
+  it('proposes the post of the favorite profile', () => {
+    expect(defaultRoles('soutien', [])).toEqual(['soutien']);
+    expect(defaultRoles(null, [])).toEqual([]);
     // Several scouts are fine.
-    expect(defaultRoles(['eclaireur'], ['eclaireur'])).toEqual(['eclaireur']);
+    expect(defaultRoles('eclaireur', ['eclaireur'])).toEqual(['eclaireur']);
   });
 
-  it('leaves the operator out of the Matrix', () => {
-    expect(defaultRoles(['operateur', 'eclaireur'], [])).toEqual(['operateur']);
-    expect(defaultRoles(['chef', 'operateur', 'soutien'], [])).toEqual([
-      'chef',
-      'soutien',
-    ]);
+  it('proposes one operator per dive', () => {
+    expect(defaultRoles('operateur', [])).toEqual(['operateur']);
+    expect(defaultRoles('operateur', ['chef', 'operateur'])).toEqual([]);
   });
 });
 

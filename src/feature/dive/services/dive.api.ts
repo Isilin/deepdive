@@ -122,7 +122,9 @@ export type DiveChange =
       programId: string;
       location: ProgramLocation;
     }
-  | { action: 'unload'; dreadcastId: string; programId: string };
+  | { action: 'unload'; dreadcastId: string; programId: string }
+  /** Takes along what a profile of theirs does, and nothing else. */
+  | { action: 'profile'; dreadcastId: string; profileId: string };
 
 const send = async (id: string, change: DiveChange): Promise<DiveDetail> => {
   const { dive } = await callApi((client) => {
@@ -151,6 +153,11 @@ const send = async (id: string, change: DiveChange): Promise<DiveDetail> => {
         return api.crew.$post({
           param: { id },
           json: { crewId: change.crewId },
+        });
+      case 'profile':
+        return api.members[':dreadcastId'].profile.$put({
+          param: { id, dreadcastId: change.dreadcastId },
+          json: { profileId: change.profileId },
         });
       case 'load':
         return api.members[':dreadcastId'].programs[':programId'].$put({

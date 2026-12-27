@@ -18,6 +18,9 @@ const Routes = {
   programAuthors: '/programmes/auteurs',
   divers: '/plongeurs',
   ownDiver: '/plongeurs/ma-fiche',
+  editDiver: '/plongeurs/$dreadcastId/modifier',
+  newProfile: '/plongeurs/$dreadcastId/profils/nouveau',
+  profile: '/plongeurs/$dreadcastId/profils/$profileId',
 } as const;
 
 type Routes = (typeof Routes)[keyof typeof Routes];

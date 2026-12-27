@@ -10,6 +10,7 @@ import {
 } from '../../db/schema.js';
 import {
   createPlayer,
+  createSheet,
   createTrust,
   makeTestDb,
   type TestDb,
@@ -26,6 +27,8 @@ const alice = user('10001');
 const bob = user('10002');
 const carl = user('10003');
 const dana = user('10004');
+/** Operates one dive only: the one of the test. */
+const eve = user('10005');
 const admin: Caller = { dreadcastId: '10009', role: 'admin' };
 
 let testDb: TestDb;
@@ -34,13 +37,7 @@ const live = (caller: Caller) => makeLiveRepo(testDb.db, caller);
 const programs = (caller: Caller) => makeProgramRepo(testDb.db, caller);
 
 const sheet = (caller: Caller, persona: string, naturalUba = 230) =>
-  makeDiverRepo(testDb.db, caller).saveOwn({
-    persona,
-    avatarUrl: null,
-    specialties: [],
-    naturalUba,
-    equipmentUba: 30,
-  });
+  createSheet(testDb, caller, { persona, naturalUba });
 
 beforeAll(async () => {
   testDb = await makeTestDb();
@@ -49,10 +46,11 @@ beforeAll(async () => {
     ['10002', 'Bob'],
     ['10003', 'Carl'],
     ['10004', 'Dana'],
+    ['10005', 'Eve'],
   ] as const) {
     await createPlayer(testDb, id, { name });
   }
-  await createTrust(testDb, ['10001', '10002', '10003', '10004']);
+  await createTrust(testDb, ['10001', '10002', '10003', '10004', '10005']);
   await createPlayer(testDb, '10009', { name: 'Admine', role: 'admin' });
   await sheet(alice, 'Aria');
   await sheet(carl, 'Kern');
@@ -185,7 +183,7 @@ describe('starting', () => {
     await expect(live(alice).start(id)).rejects.toMatchObject(refused(422));
   });
 
-  it('freezes the sheets and the programs', async () => {
+  it('freezes the programs, not the sheets', async () => {
     const { id, lame, ecran } = await started();
     const locked = refused(409, 'DIVE_STARTED');
     await expect(
@@ -195,14 +193,46 @@ describe('starting', () => {
       dives(carl).unload(id, carl.dreadcastId, lame),
     ).rejects.toMatchObject(locked);
 
-    // The sheet and the program change, the dive does not.
+    // The program goes, the dive keeps it; the sheet counts at once.
     await sheet(carl, 'Autre', 150);
     await programs(carl).remove(lame);
     expect(carlIn(await read(carl, id))).toMatchObject({
-      persona: 'Kern',
-      cpu: 3,
+      persona: 'Autre',
+      cpu: 1,
       programs: [{ name: 'Écran' }, { name: 'Lame' }],
     });
+    await sheet(carl, 'Kern');
+  });
+});
+
+describe('a sheet', () => {
+  const divers = (caller: Caller) => makeDiverRepo(testDb.db, caller);
+  const change = (caller: Caller, persona?: string) =>
+    divers(caller).save(carl.dreadcastId, {
+      naturalUba: 260,
+      ...(persona ? { identity: { persona, avatarUrl: null } } : {}),
+    });
+
+  it('is corrected by the operator, the persona during the dive only', async () => {
+    const { id } = await prepare();
+    await dives(alice).setRoles(id, bob.dreadcastId, []);
+    await dives(alice).addMember(id, eve.dreadcastId);
+    await dives(alice).setRoles(id, eve.dreadcastId, ['operateur']);
+    await expect(change(eve, 'Vue')).rejects.toMatchObject(refused(403));
+    expect((await change(eve)).access).toEqual({ edit: true, persona: false });
+    expect((await change(eve)).diver?.persona).toBeNull();
+    await expect(change(alice)).rejects.toMatchObject(refused(403));
+
+    await live(alice).start(id);
+    const before = await read(eve, id);
+    expect((await change(eve, 'Vue')).diver?.persona).toBe('Vue');
+    const after = await read(eve, id);
+    expect(carlIn(after)).toMatchObject({ persona: 'Vue', cpu: 4 });
+    expect(after?.revision).toBeGreaterThan(before?.revision ?? 0);
+
+    await dives(alice).end(id);
+    await expect(change(eve)).rejects.toMatchObject(refused(403));
+    expect((await divers(eve).get(carl.dreadcastId)).profiles).toEqual([]);
     await sheet(carl, 'Kern');
   });
 });

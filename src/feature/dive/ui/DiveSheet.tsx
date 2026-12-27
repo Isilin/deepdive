@@ -115,7 +115,7 @@ const TeamPanel = ({
           <>
             <PlayerPicker
               label="Inviter un plongeur"
-              hint="Il entre dans l’équipe quand il accepte, à son poste habituel."
+              hint="Il entre dans l’équipe quand il accepte, au poste de son profil favori."
               excluded={[...dive.members, ...dive.guests].map(
                 ({ dreadcastId }) => dreadcastId,
               )}

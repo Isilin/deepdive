@@ -2,7 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
-import { diverQuery, type Diver } from '../services/diver.api';
+import {
+  diverQuery,
+  type Diver,
+  type DiverSheet as DiverSheetData,
+} from '../services/diver.api';
 import styles from './Diver.module.css';
 
 import { useAuthUser } from '@/feature/auth';
@@ -45,30 +49,34 @@ export const DiverSheet = ({
       title={query.data?.name ?? 'Plongeur'}
       subtitle={query.data ? `ID ${dreadcastId}` : null}
       actions={
-        isOwn && query.data ? (
-          <Link to={Routes.ownDiver} className={buttonClass('primary')}>
-            Modifier ma fiche
-          </Link>
+        query.data?.diver && query.data.access.edit ? (
+          <EditLink dreadcastId={dreadcastId} isOwn={isOwn}>
+            {isOwn ? 'Modifier ma fiche' : 'Modifier la fiche'}
+          </EditLink>
         ) : null
       }
     >
       <QueryState query={query} loading="Lecture de la fiche…">
-        {(diver) =>
-          diver ? (
+        {(sheet) =>
+          sheet?.diver ? (
             <Stack>
-              <Details diver={diver} />
+              <Details diver={sheet.diver} />
+              <Profiles profiles={sheet.profiles} />
               {programs}
             </Stack>
           ) : (
             <StatePanel
               title="Aucune fiche à cette adresse"
               actions={
-                <Link
-                  to={isOwn ? Routes.ownDiver : Routes.divers}
-                  className={buttonClass('primary')}
-                >
-                  {isOwn ? 'Créer ma fiche' : 'Voir les plongeurs'}
-                </Link>
+                sheet?.access.edit ? (
+                  <EditLink dreadcastId={dreadcastId} isOwn={isOwn}>
+                    {isOwn ? 'Créer ma fiche' : 'Remplir sa fiche'}
+                  </EditLink>
+                ) : (
+                  <Link to={Routes.divers} className={buttonClass('primary')}>
+                    Voir les plongeurs
+                  </Link>
+                )
               }
             >
               <p>Ce joueur n’a pas encore rempli sa fiche.</p>
@@ -80,21 +88,56 @@ export const DiverSheet = ({
   );
 };
 
+const EditLink = ({
+  dreadcastId,
+  isOwn,
+  children,
+}: {
+  dreadcastId: string;
+  isOwn: boolean;
+  children: ReactNode;
+}) =>
+  isOwn ? (
+    <Link to={Routes.ownDiver} className={buttonClass('primary')}>
+      {children}
+    </Link>
+  ) : (
+    <Link
+      to={Routes.editDiver}
+      params={{ dreadcastId }}
+      className={buttonClass('primary')}
+    >
+      {children}
+    </Link>
+  );
+
+/** For the diver and those who may change their sheet: empty for the rest. */
+const Profiles = ({ profiles }: Pick<DiverSheetData, 'profiles'>) =>
+  profiles.length === 0 ? null : (
+    <Panel title="Profils">
+      <ul className={styles.profiles}>
+        {profiles.map(({ id, name, role, isFavorite }) => (
+          <li key={id}>
+            <b>{name}</b>
+            {role ? <Tag>{DIVE_ROLE_LABELS[role]}</Tag> : null}
+            {isFavorite ? <Tag tone="success">Favori</Tag> : null}
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+
 const Details = ({ diver }: { diver: Diver }) => (
   <>
-    <Panel title="Profil">
+    <Panel title="Plongeur">
       <div className={styles.portrait}>
         <PlayerAvatar name={diver.name} size="lg" />
-        {diver.specialties.length > 0 ? (
-          <ul className={styles.roles} aria-label="Spécialités">
-            {diver.specialties.map((role) => (
-              <li key={role}>
-                <Tag>{DIVE_ROLE_LABELS[role]}</Tag>
-              </li>
-            ))}
-          </ul>
+        {diver.role ? (
+          <p>
+            Poste favori : <Tag>{DIVE_ROLE_LABELS[diver.role]}</Tag>
+          </p>
         ) : (
-          <p className={styles.muted}>Aucune spécialité déclarée.</p>
+          <p className={styles.muted}>Aucun poste favori.</p>
         )}
       </div>
     </Panel>

@@ -14,6 +14,7 @@ import type { DiveRepo } from './dive.repo.js';
 import {
   AddMemberPayload,
   ApplyCrewPayload,
+  ApplyProfilePayload,
   CreateDivePayload,
   DiveResponse,
   DivesResponse,
@@ -97,7 +98,7 @@ export const diveRoutes = (
     path: '/dives/{id}/members',
     tags,
     description:
-      'Invites a player, in the places of their specialties. Those who trust the player join at once.',
+      'Invites a player, in the place of their favorite profile. Those who trust the player join at once.',
     middleware: guards,
     request: { params: DiveId, body: jsonBody(AddMemberPayload) },
     responses: {
@@ -170,6 +171,19 @@ export const diveRoutes = (
     responses: {
       200: jsonContent(UsableProgramsResponse, 'Ids of the programs'),
       ...errorResponses(400, 401, 403, 404, 422, 500),
+    },
+  });
+  const profileRoute = createRoute({
+    method: 'put',
+    path: '/dives/{id}/members/{dreadcastId}/profile',
+    tags,
+    description:
+      'Replaces what a member takes along by one of their profiles, before the launch.',
+    middleware: guards,
+    request: { params: MemberParams, body: jsonBody(ApplyProfilePayload) },
+    responses: {
+      ...theDive,
+      ...errorResponses(400, 401, 403, 404, 409, 422, 500),
     },
   });
   const loadRoute = createRoute({
@@ -305,6 +319,15 @@ export const diveRoutes = (
         dreadcastId,
       );
       return c.json({ programIds }, 200);
+    })
+    .openapi(profileRoute, async (c) => {
+      const { id, dreadcastId } = c.req.valid('param');
+      const dive = await divesOf(c.var.user).applyProfile(
+        id,
+        dreadcastId,
+        c.req.valid('json').profileId,
+      );
+      return c.json({ dive }, 200);
     })
     .openapi(loadRoute, async (c) => {
       const { id, dreadcastId, programId } = c.req.valid('param');

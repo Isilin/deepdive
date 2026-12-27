@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { checkDiverDraft, parseUba, toDiverDraft } from './diver.draft';
+import { checkDiverDraft, parseUba } from './diver.draft';
 
 describe('parseUba', () => {
   it.each([
@@ -17,38 +17,39 @@ describe('parseUba', () => {
 });
 
 describe('checkDiverDraft', () => {
+  const draft = { persona: ' v4r ', avatarUrl: '', naturalUba: '180' };
+
   it('gives what to send', () => {
-    expect(
-      checkDiverDraft({
-        ...toDiverDraft(),
-        persona: ' v4r ',
-        specialties: ['chef'],
-        naturalUba: '180',
-      }),
-    ).toEqual({
+    expect(checkDiverDraft(draft, true)).toEqual({
       payload: {
-        persona: 'v4r',
-        avatarUrl: null,
-        specialties: ['chef'],
         naturalUba: 180,
-        equipmentUba: 0,
+        identity: { persona: 'v4r', avatarUrl: null },
       },
+    });
+    expect(checkDiverDraft({ ...draft, persona: ' ' }, true)).toMatchObject({
+      payload: { identity: { persona: null } },
+    });
+  });
+
+  it('says nothing of a persona the caller does not know', () => {
+    expect(checkDiverDraft(draft, false)).toEqual({
+      payload: { naturalUba: 180 },
     });
   });
 
   it('names every problem at once', () => {
-    const result = checkDiverDraft({
-      persona: '',
-      avatarUrl: 'http://exemple.fr/a.png',
-      specialties: [],
-      naturalUba: 'x',
-      equipmentUba: '9999',
-    });
+    const result = checkDiverDraft(
+      {
+        persona: 'x'.repeat(61),
+        avatarUrl: 'http://exemple.fr/a.png',
+        naturalUba: 'x',
+      },
+      true,
+    );
     expect('errors' in result && Object.keys(result.errors)).toEqual([
       'persona',
       'avatarUrl',
       'naturalUba',
-      'equipmentUba',
     ]);
   });
 });

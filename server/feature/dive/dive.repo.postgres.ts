@@ -10,6 +10,7 @@ import {
   dive_member,
   dive_program,
   diver,
+  diver_profile,
   player,
   program,
 } from '../../db/schema.js';
@@ -19,7 +20,7 @@ import {
   notFound,
   unprocessable,
 } from '../../platform/http-errors.js';
-import type { DiveRole } from '../diver/diver.rules.js';
+import { PROFILE_ROLES, type DiveRole } from '../diver/diver.rules.js';
 import {
   accessOf,
   decodeRoles,
@@ -44,6 +45,7 @@ import {
 } from './dive.rules.js';
 import { DiveDetail, DiveProgram, DiveSummary } from './dive.schema.js';
 
+const decodeFavorite = decodeRows(z.enum(PROFILE_ROLES));
 const decodeSummaries = decodeRows(z.array(DiveSummary));
 const decodeDetail = decodeRows(DiveDetail);
 const decodeLoaded = decodeRows(
@@ -129,11 +131,18 @@ const getDetail = async (tx: Tx, caller: Caller, id: string) => {
       name: player.name,
       roles: dive_member.roles,
       naturalUba: diver.natural_uba,
-      equipmentUba: diver.equipment_uba,
+      equipmentUba: sql<
+        number | null
+      >`private.equipment_of(${dive_member.dive_id}, ${dive_member.player_id})`,
+      // Hidden from the team, but the favorites: accessOf says who is told.
+      profileId: diver_profile.id,
+      profileName: diver_profile.name,
+      isFavorite: diver_profile.favorite,
     })
     .from(dive_member)
     .innerJoin(player, eq(player.dreadcast_id, dive_member.player_id))
     .leftJoin(diver, eq(diver.player_id, dive_member.player_id))
+    .leftJoin(diver_profile, eq(diver_profile.id, dive_member.profile_id))
     .where(eq(dive_member.dive_id, id))
     // In the order they joined: a card stays where it is when it changes.
     .orderBy(asc(dive_member.arrival));
@@ -162,7 +171,16 @@ const getDetail = async (tx: Tx, caller: Caller, id: string) => {
     access,
     guests,
     members: members.map(
-      ({ dreadcastId, name, roles, naturalUba, equipmentUba }) => ({
+      ({
+        dreadcastId,
+        name,
+        roles,
+        naturalUba,
+        equipmentUba,
+        profileId,
+        profileName,
+        isFavorite,
+      }) => ({
         dreadcastId,
         name,
         roles,
@@ -170,6 +188,13 @@ const getDetail = async (tx: Tx, caller: Caller, id: string) => {
           naturalUba === null || equipmentUba === null
             ? null
             : { naturalUba, equipmentUba },
+        profile:
+          profileId !== null &&
+          (dreadcastId === caller.dreadcastId ||
+            access.loadAll ||
+            caller.role === 'admin')
+            ? { id: profileId, name: profileName, isFavorite }
+            : null,
         // Kept aside while they are the operator, back if they dive again.
         programs: isOperator(decodeRoles(roles))
           ? []
@@ -179,25 +204,31 @@ const getDetail = async (tx: Tx, caller: Caller, id: string) => {
   });
 };
 
-/** 422 when the player does not exist. */
+/** Post of their favorite profile; 422 when the player does not exist. */
 const requirePlayer = async (tx: Tx, dreadcastId: string) => {
   const row = firstOrNull(
     await tx
-      .select({ specialties: diver.specialties })
+      .select({ role: diver_profile.role })
       .from(player)
-      .leftJoin(diver, eq(diver.player_id, player.dreadcast_id))
+      .leftJoin(
+        diver_profile,
+        and(
+          eq(diver_profile.player_id, player.dreadcast_id),
+          diver_profile.favorite,
+        ),
+      )
       .where(eq(player.dreadcast_id, dreadcastId)),
   );
   if (!row) {
     throw unprocessable('Ce joueur n’existe pas dans DC DeepDive.');
   }
-  return decodeRoles(row.specialties ?? []);
+  return row.role === null ? null : decodeFavorite(row.role);
 };
 
 /** The caller joins, and whoever trusts them; anyone else is invited. */
 const invite = async (tx: Tx, id: string, dreadcastId: string) => {
-  const specialties = await requirePlayer(tx, dreadcastId);
-  // One at a time: two newcomers may both be used to lead.
+  const favorite = await requirePlayer(tx, dreadcastId);
+  // One at a time: two newcomers may both be used to operate.
   await tx
     .select({ id: dive.id })
     .from(dive)
@@ -208,7 +239,7 @@ const invite = async (tx: Tx, id: string, dreadcastId: string) => {
     .from(dive_member)
     .where(eq(dive_member.dive_id, id));
   const taken = decodeRoles(team.flatMap(({ roles }) => roles));
-  const roles = defaultRoles(specialties, taken);
+  const roles = defaultRoles(favorite, taken);
   await tx.execute(
     sql`SELECT private.invite_to_dive(${id}::uuid, ${dreadcastId}, ${sql.param(roles)}::text[])`,
   );
@@ -447,6 +478,19 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
         .from(program)
         .where(sql`private.can_use_program(${program.id}, ${dreadcastId})`);
       return rows.map((row) => row.id);
+    }),
+
+  applyProfile: (id, dreadcastId, profileId) =>
+    withUser(db, caller, async (tx) => {
+      await requirePreparation(tx, caller, id);
+      await requireLoader(tx, caller, id, dreadcastId);
+      const { rows } = await tx.execute(
+        sql`SELECT private.apply_profile(${id}::uuid, ${dreadcastId}, ${profileId}::uuid) AS applied`,
+      );
+      if (!rows[0]?.applied) {
+        throw notFound('Ce profil n’existe plus.');
+      }
+      return getDetail(tx, caller, id);
     }),
 
   load: (id, dreadcastId, programId, location) =>

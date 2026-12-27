@@ -38,12 +38,18 @@ partagé.
 
 ### Fiche de plongeur
 
-- Une fiche par compte dc-auth, créée et modifiée par le joueur seul.
-- Nom du personnage et son portrait dans le jeu, spécialités habituelles, catalogue de programmes.
+- Une fiche par compte dc-auth. Le joueur la modifie, et l'opérateur d'une plongée qu'il a acceptée,
+  jusqu'à la clôture ; la persona seulement pendant la plongée. Le chef ne la modifie pas.
+- Chaque modification est nommée et datée, pour ceux qui peuvent modifier la fiche.
+- Nom du personnage et son portrait dans le jeu, UBA naturels, catalogue de programmes.
+- Un ou plusieurs **profils** : un nom, un poste, un bonus d'équipement et un chargement (embarqués et
+  stockés). Un seul est le **favori**.
+- Poste favori et UBA sont publics. Les profils et leur chargement se lisent par le plongeur et par
+  l'opérateur de sa plongée.
 - Persona (pseudo dans la Matrice) et son avatar : un secret. Le plongeur voit la sienne ; l'opérateur
   voit celles de l'équipe, du lancement à la clôture. Partout ailleurs, les joueurs portent leur vrai
   nom, journal et compte rendu compris.
-- UBA naturels et bonus d'équipement saisis à la main. L'app calcule le reste, avec les paliers de
+- UBA naturels et bonus d'équipement de chaque profil saisis à la main. L'app calcule le reste, avec les paliers de
   DC Simulator (`src/feature/stats/model/dive.rules.ts`), identiques à ceux du tableur :
 
 | Stockage (UBA équipés) | Classes |     | CPU (UBA naturels) | Classes actives |
@@ -87,7 +93,9 @@ partagé.
   accord. Personne d'autre ne sait qui y est.
 - Un plongeur peut se retirer d'une plongée.
 - Un seul poste par plongeur, choisi à chaque plongée : Éclaireur, Offensif, Défensif, Soutien ou
-  Mobilité. Les spécialités de la fiche sont proposées par défaut.
+  Mobilité. Celui du profil favori est proposé par défaut.
+- En entrant dans une plongée, un plongeur charge son profil pour le poste prévu, sinon son favori. Il
+  en change pendant la préparation, comme l'opérateur ; un profil non favori leur est signalé.
 - Le chef de plongée est un plongeur coché en plus de son poste ; il n'y en a qu'un. S'il rend le rôle
   ou quitte la plongée, l'app demande à qui le passer.
 - L'opérateur n'est pas un plongeur : ni autre poste, ni rôle de chef, ni programmes embarqués.

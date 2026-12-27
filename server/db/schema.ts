@@ -72,10 +72,11 @@ export const diver = pgTable(
       .primaryKey()
       .notNull()
       .references(() => player.dreadcast_id, { onDelete: 'cascade' }),
-    /** Name in the Matrix: a secret. */
-    persona: text().notNull(),
+    /** Name in the Matrix: a secret. null: not said yet. */
+    persona: text(),
     /** Portrait of the persona, as secret as its name. */
     avatar_url: text(),
+    /** Unused since 0008, see diver_profile: to drop with equipment_uba. */
     specialties: text()
       .array()
       .default(sql`'{}'::text[]`)
@@ -121,6 +122,112 @@ export const diver = pgTable(
     check(
       'valid_diver_uba',
       sql`(natural_uba BETWEEN 0 AND 2000) AND (equipment_uba BETWEEN 0 AND 2000)`,
+    ),
+  ],
+);
+
+/**
+ * A way of diving: a post, the equipment worn for it, and the programs taken
+ * along. The favorite one is applied to the dives; its post and its bonus are
+ * public, what it takes along is not.
+ */
+export const diver_profile = pgTable(
+  'diver_profile',
+  {
+    id: uuid()
+      .primaryKey()
+      .default(sql`gen_random_uuid()`)
+      .notNull(),
+    player_id: text()
+      .notNull()
+      .references(() => diver.player_id, { onDelete: 'cascade' }),
+    name: text().notNull(),
+    /** null: any post. The lead is not one. */
+    role: text(),
+    equipment_uba: integer().default(0).notNull(),
+    favorite: boolean().default(false).notNull(),
+    created_at: timestamptz()
+      .default(sql`now()`)
+      .notNull(),
+  },
+  (table) => [
+    index('diver_profile_player_id_idx').on(table.player_id),
+    uniqueIndex('diver_profile_favorite_key')
+      .on(table.player_id)
+      .where(sql`favorite`),
+    pgPolicy('Players read the favorites, and what they may edit', {
+      as: 'permissive',
+      for: 'select',
+      to: ['authenticated'],
+      using: sql`favorite OR private.can_edit_diver(player_id)`,
+    }),
+    check(
+      'valid_diver_profile_name',
+      sql`(char_length(btrim(name)) >= 1) AND (char_length(name) <= 40)`,
+    ),
+    check(
+      'valid_diver_profile_role',
+      sql`role = ANY (ARRAY['operateur'::text, 'eclaireur'::text, 'offensif'::text, 'defensif'::text, 'soutien'::text, 'mobilite'::text])`,
+    ),
+    check('valid_diver_profile_uba', sql`equipment_uba BETWEEN 0 AND 2000`),
+  ],
+);
+
+export const diver_profile_program = pgTable(
+  'diver_profile_program',
+  {
+    profile_id: uuid()
+      .notNull()
+      .references(() => diver_profile.id, { onDelete: 'cascade' }),
+    program_id: uuid()
+      .notNull()
+      .references(() => program.id, { onDelete: 'cascade' }),
+    location: text().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.profile_id, table.program_id] }),
+    index('diver_profile_program_program_id_idx').on(table.program_id),
+    pgPolicy('Those who may edit a sheet read its loadouts', {
+      as: 'permissive',
+      for: 'select',
+      to: ['authenticated'],
+      using: sql`EXISTS (SELECT FROM public.diver_profile p WHERE p.id = profile_id AND private.can_edit_diver(p.player_id))`,
+    }),
+    check(
+      'valid_diver_profile_program_location',
+      sql`location = ANY (ARRAY['embarque'::text, 'stocke'::text])`,
+    ),
+  ],
+);
+
+/** Who changed a sheet, and when. */
+export const diver_change = pgTable(
+  'diver_change',
+  {
+    id: integer().generatedAlwaysAsIdentity().primaryKey(),
+    player_id: text()
+      .notNull()
+      .references(() => diver.player_id, { onDelete: 'cascade' }),
+    at: timestamptz()
+      .default(sql`clock_timestamp()`)
+      .notNull(),
+    kind: text().notNull(),
+    editor_name: text().notNull(),
+    profile_name: text(),
+    /** Told to the admins alone. */
+    by_admin: boolean().default(false).notNull(),
+  },
+  (table) => [
+    index('diver_change_player_id_idx').on(table.player_id),
+    pgPolicy('Those who may edit a sheet read its changes', {
+      as: 'permissive',
+      for: 'select',
+      to: ['authenticated'],
+      using: sql`private.can_edit_diver(player_id) AND (NOT by_admin OR private.is_admin())`,
+    }),
+    check(
+      'valid_diver_change_kind',
+      sql`kind = ANY (ARRAY['fiche'::text, 'profil_ajoute'::text, 'profil'::text, 'profil_retire'::text])`,
     ),
   ],
 );
@@ -458,12 +565,17 @@ export const dive_member = pgTable(
       .array()
       .default(sql`'{}'::text[]`)
       .notNull(),
+    /** What their loadout comes from; null: nothing, or a profile since gone. */
+    profile_id: uuid().references(() => diver_profile.id, {
+      onDelete: 'set null',
+    }),
     /** Order of arrival: the team is listed by it. */
     arrival: integer().generatedAlwaysAsIdentity().notNull(),
   },
   (table) => [
     primaryKey({ columns: [table.dive_id, table.player_id] }),
     index('dive_member_player_id_idx').on(table.player_id),
+    index('dive_member_profile_id_idx').on(table.profile_id),
     // One leader per dive.
     uniqueIndex('dive_member_leader_key')
       .on(table.dive_id)
