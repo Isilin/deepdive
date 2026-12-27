@@ -27,6 +27,11 @@ export const PlaceSelects = ({ dive, member }: PlaceSelectsProps) => {
   /** Places that need an answer first. */
   const [asked, setAsked] = useState<DiveRole[] | null>(null);
   const [chosen, setChosen] = useState('');
+  /** What was just chosen, shown until the dive says so itself. */
+  const [saving, setSaving] = useState<{
+    from: DiveMember;
+    roles: DiveRole[];
+  } | null>(null);
   const { dreadcastId, name, roles } = member;
 
   /** Who must take the lead that these places give up. */
@@ -58,7 +63,7 @@ export const PlaceSelects = ({ dive, member }: PlaceSelectsProps) => {
   ) =>
     change.mutate(
       { action: 'roles', dreadcastId, roles: next, successor },
-      { onSuccess },
+      { onSuccess, onError: () => setSaving(null) },
     );
 
   const askedHeirs = asked ? heirs(asked) : [];
@@ -70,18 +75,14 @@ export const PlaceSelects = ({ dive, member }: PlaceSelectsProps) => {
     <>
       <RoleSelects
         name={name}
-        // What was just chosen, while it is saved.
-        roles={
-          change.isPending && !asked && change.variables.action === 'roles'
-            ? change.variables.roles
-            : roles
-        }
+        roles={saving?.from === member ? saving.roles : roles}
         disabled={change.isPending}
         onChange={(next) => {
           change.reset();
           if (heirs(next).length > 0 || resigns(next)) {
             setAsked(next);
           } else {
+            setSaving({ from: member, roles: next });
             setRoles(next);
           }
         }}
