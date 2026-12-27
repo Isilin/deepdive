@@ -9,8 +9,8 @@ import type {
 } from './dive.schema.js';
 
 /**
- * Dives of the signed-in player: those they created or are a member of. Any
- * other is a 404, a change they may not make a 403. Each change answers with
+ * Dives of the signed-in player: those they created or are a member of; an
+ * admin reads them all. Any other is a 404, a change they may not make a 403. Each change answers with
  * the dive as it now stands.
  */
 export interface DiveRepo {
@@ -24,16 +24,25 @@ export interface DiveRepo {
   readonly remove: (id: string) => Promise<void>;
   /** Places come from the player's specialties. Also during the dive. */
   readonly addMember: (id: string, dreadcastId: string) => Promise<DiveDetail>;
+  /**
+   * Taking the lead relieves the former leader. Giving it up names a
+   * successor, as long as someone can be one (successorsOf).
+   */
   readonly setRoles: (
     id: string,
     dreadcastId: string,
     roles: ReadonlyArray<DiveRole>,
+    successor?: string,
   ) => Promise<DiveDetail>;
   /**
    * The caller may leave; only a manager removes someone else. Also during
    * the dive: the journal keeps what they did.
    */
-  readonly removeMember: (id: string, dreadcastId: string) => Promise<void>;
+  readonly removeMember: (
+    id: string,
+    dreadcastId: string,
+    successor?: string,
+  ) => Promise<void>;
   /** Adds the crew's members and gives them its places; keeps the others. */
   readonly applyCrew: (id: string, crewId: string) => Promise<DiveDetail>;
   readonly usablePrograms: (

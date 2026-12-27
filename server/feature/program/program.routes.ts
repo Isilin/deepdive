@@ -145,24 +145,27 @@ export const programRoutes = (
   const unlinkedRoute = createRoute({
     method: 'get',
     path: '/admin/unlinked-authors',
+    // Not in the public documentation: see requireAdmin.
+    hide: true,
     tags,
     description: 'Authors of the shared catalogue without an account.',
     middleware: adminGuards,
     responses: {
       200: jsonContent(UnlinkedAuthorsResponse, 'Authors'),
-      ...errorResponses(401, 403, 500),
+      ...errorResponses(401, 500),
     },
   });
   const linkRoute = createRoute({
     method: 'post',
     path: '/admin/author-links',
+    hide: true,
     tags,
     description: 'Gives the shared programs signed by a name to a player.',
     middleware: adminGuards,
     request: { body: jsonBody(LinkAuthorPayload) },
     responses: {
       200: jsonContent(LinkAuthorResponse, 'Programs linked'),
-      ...errorResponses(400, 401, 403, 404, 422, 500),
+      ...errorResponses(400, 401, 404, 422, 500),
     },
   });
 

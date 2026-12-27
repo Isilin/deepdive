@@ -3,8 +3,19 @@ import type { DiveRole } from '../diver/diver.rules.js';
 export const DIVE_NAME_MAX = 80;
 export const OBJECTIVE_MAX = 200;
 export const BRIEFING_MAX = 4000;
-/** Places one member can hold in the same dive. */
+/** The lead, and one place. */
 export const MEMBER_ROLES_MAX = 2;
+
+/**
+ * One place at a time. The lead comes on top of it, first; the operator is
+ * not a diver, and does nothing else.
+ */
+export const areMemberRoles = (roles: ReadonlyArray<DiveRole>): boolean =>
+  roles.length < MEMBER_ROLES_MAX ||
+  (roles.length === MEMBER_ROLES_MAX &&
+    roles[0] === 'chef' &&
+    roles[1] !== 'chef' &&
+    roles[1] !== 'operateur');
 
 /**
  * `embarque`: in the implant, counted in the storage. `stocke`: beside it,
@@ -17,9 +28,31 @@ export type ProgramLocation = (typeof PROGRAM_LOCATIONS)[number];
 export const isOperator = (roles: ReadonlyArray<DiveRole>): boolean =>
   roles.includes('operateur');
 
+/** On top of their place; one per dive. */
+export const isLeader = (roles: ReadonlyArray<DiveRole>): boolean =>
+  roles.includes('chef');
+
+/** The place of a member, the lead aside. */
+export const placeOf = (roles: ReadonlyArray<DiveRole>): DiveRole | null =>
+  roles.find((role) => role !== 'chef') ?? null;
+
 /** Besides the creator, who runs the dive. */
 export const managesDive = (roles: ReadonlyArray<DiveRole>): boolean =>
-  roles.includes('chef') || isOperator(roles);
+  isLeader(roles) || isOperator(roles);
+
+/**
+ * Who can take the lead after this member. The dive goes without a leader
+ * only when there is nobody.
+ */
+export const successorsOf = <
+  T extends { dreadcastId: string; roles: ReadonlyArray<DiveRole> },
+>(
+  members: ReadonlyArray<T>,
+  dreadcastId: string,
+): T[] =>
+  members.filter(
+    (member) => member.dreadcastId !== dreadcastId && !isOperator(member.roles),
+  );
 
 /**
  * Places proposed to a player who joins, from their usual specialties. A
@@ -34,9 +67,14 @@ export const defaultRoles = (
     (role) =>
       !((role === 'chef' || role === 'operateur') && taken.includes(role)),
   );
-  return free[0] === 'operateur'
-    ? ['operateur']
-    : free.filter((role) => role !== 'operateur').slice(0, MEMBER_ROLES_MAX);
+  if (free[0] === 'operateur') {
+    return ['operateur'];
+  }
+  const place = placeOf(free.filter((role) => role !== 'operateur'));
+  return [
+    ...(isLeader(free) ? (['chef'] as const) : []),
+    ...(place ? [place] : []),
+  ];
 };
 
 export const REPORT_MAX = 8000;

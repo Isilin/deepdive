@@ -1,4 +1,4 @@
-import { isOperator } from '@server/feature/dive/dive.rules';
+import { isLeader, isOperator } from '@server/feature/dive/dive.rules';
 import type { LiveDive, LiveMember } from '@server/feature/live/live.schema';
 
 /** The whole team, or one's own panel first. */
@@ -14,9 +14,9 @@ export const diversOf = ({ members }: Pick<LiveDive, 'members'>) =>
 
 /** Who leads sees the team first; a diver sees their own panel. */
 export const defaultView = (own: LiveMember | undefined): LiveView =>
-  own && !own.roles.includes('chef') ? 'moi' : 'equipe';
+  own && !isLeader(own.roles) ? 'moi' : 'equipe';
 
-/** "En cours depuis 21:20, 4 plongeurs, v4r à l’opération". */
+/** "En cours depuis 21:20, 4 plongeurs, opérateur Vera". */
 export const teamLine = (live: Pick<LiveDive, 'members'>): string => {
   const divers = diversOf(live).length;
   const operators = live.members.filter(({ roles }) => isOperator(roles));

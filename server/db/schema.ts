@@ -16,6 +16,7 @@ import {
   smallint,
   text,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -59,7 +60,9 @@ export const player = pgTable(
 
 /**
  * Sheet of a diver, one per player, written by the player alone and read by
- * everyone signed in. Storage and CPU are computed from the UBA
+ * everyone signed in, but for the persona and its avatar: never select these
+ * two columns, private.personas and private.live_personas say who may read
+ * them. Storage and CPU are computed from the UBA
  * (feature/diver/diver.rules.ts), never stored.
  */
 export const diver = pgTable(
@@ -69,8 +72,9 @@ export const diver = pgTable(
       .primaryKey()
       .notNull()
       .references(() => player.dreadcast_id, { onDelete: 'cascade' }),
-    /** Name in the Matrix. */
+    /** Name in the Matrix: a secret. */
     persona: text().notNull(),
+    /** Portrait of the persona, as secret as its name. */
     avatar_url: text(),
     specialties: text()
       .array()
@@ -355,7 +359,11 @@ export const program_grant = pgTable(
   ],
 );
 
-const DIVE_ROLES_SQL = sql`ARRAY['chef'::text, 'operateur'::text, 'eclaireur'::text, 'offensif'::text, 'defensif'::text, 'soutien'::text, 'mobilite'::text]`;
+/**
+ * One place at a time, and the lead on top of it. The operator is not a diver:
+ * nothing else (areTeamPlaces, feature/dive/dive.rules.ts).
+ */
+const PLACES_SQL = sql`(roles <@ ARRAY['chef'::text, 'operateur'::text, 'eclaireur'::text, 'offensif'::text, 'defensif'::text, 'soutien'::text, 'mobilite'::text]) AND (cardinality(roles) <= 2) AND (cardinality(roles) < 2 OR (roles[1] = 'chef'::text AND roles[2] <> 'chef'::text AND roles[2] <> 'operateur'::text))`;
 
 /**
  * A dive being prepared: seen by its members and its creator. Creator,
@@ -434,7 +442,7 @@ export const dive = pgTable(
   ],
 );
 
-/** A player in a dive, with up to two places. */
+/** A player in a dive: their place, and whether they lead it. */
 export const dive_member = pgTable(
   'dive_member',
   {
@@ -454,6 +462,10 @@ export const dive_member = pgTable(
   (table) => [
     primaryKey({ columns: [table.dive_id, table.player_id] }),
     index('dive_member_player_id_idx').on(table.player_id),
+    // One leader per dive.
+    uniqueIndex('dive_member_leader_key')
+      .on(table.dive_id)
+      .where(sql`'chef'::text = ANY (roles)`),
     pgPolicy('Members and creator read the team', {
       as: 'permissive',
       for: 'select',
@@ -479,10 +491,7 @@ export const dive_member = pgTable(
       to: ['authenticated'],
       using: sql`player_id = (SELECT private.user_id()) OR private.is_dive_manager(dive_id)`,
     }),
-    check(
-      'valid_dive_member_roles',
-      sql`(roles <@ ${DIVE_ROLES_SQL}) AND (cardinality(roles) <= 2) AND (cardinality(roles) < 2 OR roles[1] <> roles[2])`,
-    ),
+    check('valid_dive_member_roles', PLACES_SQL),
   ],
 );
 
@@ -554,7 +563,10 @@ export const live_member = pgTable(
   {
     dive_id: uuid().notNull(),
     player_id: text().notNull(),
-    /** Persona, or name of the player without a sheet. */
+    /**
+     * Persona, or name of the player without a sheet. A secret, with its
+     * avatar: read through private.live_personas alone.
+     */
     name: text().notNull(),
     avatar_url: text(),
     /** null: no sheet, storage and CPU are unknown. */
@@ -642,8 +654,8 @@ export const live_program = pgTable(
 );
 
 /**
- * Journal of a dive, with the names of the moment. Only private.log_live
- * writes it, in the name of the caller.
+ * Journal of a dive, with the names of the players at that moment, never their
+ * personas. Only private.log_live writes it, in the name of the caller.
  */
 export const dive_event = pgTable(
   'dive_event',
@@ -736,6 +748,9 @@ export const crew_preset_member = pgTable(
   (table) => [
     primaryKey({ columns: [table.crew_id, table.player_id] }),
     index('crew_preset_member_player_id_idx').on(table.player_id),
+    uniqueIndex('crew_preset_member_leader_key')
+      .on(table.crew_id)
+      .where(sql`'chef'::text = ANY (roles)`),
     pgPolicy('Owners fill their crews', {
       as: 'permissive',
       for: 'all',
@@ -743,10 +758,7 @@ export const crew_preset_member = pgTable(
       using: sql`EXISTS (SELECT FROM public.crew_preset c WHERE c.id = crew_id AND c.owner_id = (SELECT private.user_id()))`,
       withCheck: sql`EXISTS (SELECT FROM public.crew_preset c WHERE c.id = crew_id AND c.owner_id = (SELECT private.user_id()))`,
     }),
-    check(
-      'valid_crew_member_roles',
-      sql`(roles <@ ${DIVE_ROLES_SQL}) AND (cardinality(roles) <= 2) AND (cardinality(roles) < 2 OR roles[1] <> roles[2])`,
-    ),
+    check('valid_crew_member_roles', PLACES_SQL),
   ],
 );
 

@@ -13,7 +13,7 @@ const OwnDiverPage = () => {
     <>
       <PageHeader
         title="Ma fiche"
-        subtitle="Tous les plongeurs inscrits peuvent la lire. Vous seul la modifiez."
+        subtitle="Les plongeurs inscrits la lisent, sauf votre persona. Vous seul la modifiez."
       />
       <PageBody>
         <QueryState query={query} loading="Lecture de votre fiche…">

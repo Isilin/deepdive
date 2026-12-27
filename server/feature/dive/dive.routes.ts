@@ -17,6 +17,7 @@ import {
   CreateDivePayload,
   DiveResponse,
   DivesResponse,
+  LeaveQuery,
   LoadPayload,
   ReportPayload,
   RolesPayload,
@@ -106,10 +107,14 @@ export const diveRoutes = (
     method: 'put',
     path: '/dives/{id}/members/{dreadcastId}/roles',
     tags,
-    description: 'Gives a member their places.',
+    description:
+      'Gives a member their place, and the lead. Whoever gives up the lead names who takes it.',
     middleware: guards,
     request: { params: MemberParams, body: jsonBody(RolesPayload) },
-    responses: { ...theDive, ...errorResponses(400, 401, 403, 404, 500) },
+    responses: {
+      ...theDive,
+      ...errorResponses(400, 401, 403, 404, 409, 422, 500),
+    },
   });
   const removeMemberRoute = createRoute({
     method: 'delete',
@@ -117,8 +122,11 @@ export const diveRoutes = (
     tags,
     description: 'Removes a member, or leaves the dive.',
     middleware: guards,
-    request: { params: MemberParams },
-    responses: { ...done, ...errorResponses(400, 401, 403, 404, 500) },
+    request: { params: MemberParams, query: LeaveQuery },
+    responses: {
+      ...done,
+      ...errorResponses(400, 401, 403, 404, 409, 422, 500),
+    },
   });
   const crewRoute = createRoute({
     method: 'post',
@@ -231,16 +239,22 @@ export const diveRoutes = (
     })
     .openapi(rolesRoute, async (c) => {
       const { id, dreadcastId } = c.req.valid('param');
+      const { roles, successor } = c.req.valid('json');
       const dive = await divesOf(c.var.user).setRoles(
         id,
         dreadcastId,
-        c.req.valid('json').roles,
+        roles,
+        successor,
       );
       return c.json({ dive }, 200);
     })
     .openapi(removeMemberRoute, async (c) => {
       const { id, dreadcastId } = c.req.valid('param');
-      await divesOf(c.var.user).removeMember(id, dreadcastId);
+      await divesOf(c.var.user).removeMember(
+        id,
+        dreadcastId,
+        c.req.valid('query').successor,
+      );
       return c.body(null, 204);
     })
     .openapi(crewRoute, async (c) => {

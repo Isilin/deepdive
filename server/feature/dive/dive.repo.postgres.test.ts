@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 
 import { withUser, type Caller } from '../../db/client.js';
@@ -116,16 +116,54 @@ describe('a dive', () => {
     });
   });
 
-  it('is hidden from everyone else, admins included', async () => {
+  it('is hidden from everyone else', async () => {
     const id = await team();
-    for (const other of [dana, admin]) {
-      expect((await as(other).list()).map((row) => row.id)).not.toContain(id);
-      await expect(as(other).get(id)).rejects.toMatchObject(refused(404));
-      await expect(
-        as(other).addMember(id, other.dreadcastId),
-      ).rejects.toMatchObject(refused(404));
+    expect((await as(dana).list()).map((row) => row.id)).not.toContain(id);
+    await expect(as(dana).get(id)).rejects.toMatchObject(refused(404));
+    await expect(
+      as(dana).addMember(id, dana.dreadcastId),
+    ).rejects.toMatchObject(refused(404));
+    expect(await as(carl).list()).toContainEqual(
+      expect.objectContaining({ id, isOwn: true }),
+    );
+  });
+
+  it('is read by an admin, who changes nothing in it', async () => {
+    const id = await team();
+    expect(await as(admin).list()).toContainEqual(
+      expect.objectContaining({ id, isOwn: false }),
+    );
+    const { access, updatedAt, members } = await as(admin).get(id);
+    expect(access).toEqual({ manage: false, loadAll: false, remove: false });
+    expect(members).toHaveLength(3);
+    const shared = await program(alice, 'libre');
+    for (const attempt of [
+      as(admin).addMember(id, admin.dreadcastId),
+      as(admin).setRoles(id, carl.dreadcastId, ['soutien']),
+      as(admin).removeMember(id, carl.dreadcastId),
+      as(admin).load(id, carl.dreadcastId, shared, 'embarque'),
+      as(admin).update(id, { ...payload(), updatedAt }),
+      as(admin).remove(id),
+      as(admin).end(id),
+    ]) {
+      await expect(attempt).rejects.toMatchObject(refused(403));
     }
-    expect((await as(carl).list()).map((row) => row.id)).toContain(id);
+    // The database holds on its own.
+    await expect(
+      withUser(testDb.db, admin, (tx) =>
+        tx.execute(
+          sql`SELECT private.give_places(${id}::uuid, '10003', '{chef}'::text[])`,
+        ),
+      ),
+    ).rejects.toMatchObject({ code: '42501' });
+  });
+
+  it('shows the names of the players, never their personas', async () => {
+    const id = await team();
+    for (const caller of [alice, bob, carl]) {
+      expect(JSON.stringify(await as(caller).get(id))).not.toMatch(/P1000\d/);
+      expect(JSON.stringify(await as(caller).list())).not.toMatch(/P1000\d/);
+    }
   });
 
   it('is run by its creator, leader and operator', async () => {
@@ -165,6 +203,7 @@ describe('a dive', () => {
     const id = await team();
     await as(carl).removeMember(id, carl.dreadcastId);
     await expect(as(carl).get(id)).rejects.toMatchObject(refused(404));
+    // Only the operator is left: nobody takes the lead.
     await as(alice).removeMember(id, alice.dreadcastId);
     expect(await as(alice).get(id)).toMatchObject({
       access: { manage: true },
@@ -183,6 +222,97 @@ describe('a dive', () => {
     await expect(as(carl).update(id, change)).rejects.toMatchObject(
       refused(403),
     );
+  });
+});
+
+describe('the lead', () => {
+  const rolesIn = (dive: Awaited<ReturnType<ReturnType<typeof as>['get']>>) =>
+    Object.fromEntries(dive.members.map(({ name, roles }) => [name, roles]));
+
+  it('goes from hand to hand', async () => {
+    const id = await team();
+    expect(
+      rolesIn(
+        await as(bob).setRoles(id, carl.dreadcastId, ['chef', 'eclaireur']),
+      ),
+    ).toEqual({
+      Alice: ['offensif'],
+      Bob: ['operateur'],
+      Carl: ['chef', 'eclaireur'],
+    });
+  });
+
+  it('is passed on by whoever gives it up', async () => {
+    const id = await team();
+    const alone = (successor?: string) =>
+      as(alice).setRoles(id, alice.dreadcastId, ['offensif'], successor);
+    const needed = { status: 422, code: 'LEADER_NEEDED' };
+    await expect(alone()).rejects.toMatchObject(needed);
+    // The operator is not a diver, and Dana is not in the team.
+    await expect(alone(bob.dreadcastId)).rejects.toMatchObject(needed);
+    await expect(alone(dana.dreadcastId)).rejects.toMatchObject(needed);
+    expect(rolesIn(await alone(carl.dreadcastId))).toMatchObject({
+      Alice: ['offensif'],
+      Carl: ['chef', 'eclaireur'],
+    });
+
+    // Carl, who runs the dive by this place alone, becomes its operator.
+    expect(
+      rolesIn(
+        await as(carl).setRoles(
+          id,
+          carl.dreadcastId,
+          ['operateur'],
+          alice.dreadcastId,
+        ),
+      ),
+    ).toMatchObject({ Alice: ['chef', 'offensif'], Carl: ['operateur'] });
+  });
+
+  it('is passed on by whoever leaves', async () => {
+    const id = await team();
+    await as(alice).setRoles(id, carl.dreadcastId, ['chef']);
+    await expect(
+      as(carl).removeMember(id, carl.dreadcastId),
+    ).rejects.toMatchObject(refused(422));
+    await as(carl).removeMember(id, carl.dreadcastId, alice.dreadcastId);
+    expect(rolesIn(await as(alice).get(id))).toEqual({
+      Alice: ['chef', 'offensif'],
+      Bob: ['operateur'],
+    });
+  });
+
+  it('stays free when nobody can take it', async () => {
+    const id = await team();
+    await as(alice).removeMember(id, carl.dreadcastId);
+    expect(
+      rolesIn(await as(alice).setRoles(id, alice.dreadcastId, [])),
+    ).toEqual({ Alice: [], Bob: ['operateur'] });
+  });
+
+  it('is held by one member, even in the database', async () => {
+    const id = await team();
+    for (const roles of [
+      ['chef'],
+      ['soutien', 'defensif'],
+      ['operateur', 'soutien'],
+    ]) {
+      await expect(
+        withUser(testDb.db, alice, (tx) =>
+          tx
+            .update(dive_member)
+            .set({ roles })
+            .where(
+              and(
+                eq(dive_member.dive_id, id),
+                eq(dive_member.player_id, carl.dreadcastId),
+              ),
+            ),
+        ),
+      ).rejects.toMatchObject({
+        code: roles[0] === 'chef' ? '23505' : '23514',
+      });
+    }
   });
 });
 
@@ -277,7 +407,7 @@ describe('crews', () => {
     expect(crew).toMatchObject({
       name: 'Habituels',
       members: [
-        { name: 'Carl', persona: 'P10003', roles: ['chef', 'mobilite'] },
+        { name: 'Carl', roles: ['chef', 'mobilite'] },
         { name: 'Alice', roles: ['soutien'] },
       ],
     });
@@ -332,7 +462,13 @@ describe('crews', () => {
     });
     const demoted = await as(bob).applyCrew(id, demoting.id);
     expect(demoted.access.manage).toBe(false);
-    expect(demoted.members).toHaveLength(4);
+    // It has no leader: the dive keeps its own.
+    expect(demoted.members).toMatchObject([
+      { name: 'Alice', roles: ['soutien'] },
+      { name: 'Bob', roles: ['soutien'] },
+      { name: 'Carl', roles: ['chef', 'mobilite'] },
+      { name: 'Dana', roles: ['eclaireur'] },
+    ]);
   });
 });
 

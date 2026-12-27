@@ -1,61 +1,68 @@
 import styles from './RoleSelects.module.css';
 
 import { SelectInput } from '@/ui';
+import { isLeader, isOperator, placeOf } from '@server/feature/dive/dive.rules';
 import {
   DIVE_ROLE_LABELS,
   DIVE_ROLES,
   type DiveRole,
 } from '@server/feature/diver/diver.rules';
 
+const PLACES = DIVE_ROLES.filter((role) => role !== 'chef');
+
 interface RoleSelectsProps {
-  /** Whose places: the selects stand without a visible label. */
+  /** Whose places: the controls stand without a visible label. */
   name: string;
   roles: ReadonlyArray<DiveRole>;
   onChange: (roles: DiveRole[]) => void;
   disabled?: boolean;
 }
 
-const toRole = (value: string) => DIVE_ROLES.find((role) => role === value);
-
-/** The one or two places of a player in a team. */
+/** The place of a player in a team, and the lead on top of it. */
 export const RoleSelects = ({
   name,
   roles,
   onChange,
   disabled,
 }: RoleSelectsProps) => {
-  const [first, second] = roles;
-  const change = (...next: Array<DiveRole | undefined>) =>
-    onChange([...new Set(next.flatMap((role) => role ?? []))]);
-  const options = (except?: DiveRole) =>
-    DIVE_ROLES.filter((role) => role !== except).map((role) => (
-      <option key={role} value={role}>
-        {DIVE_ROLE_LABELS[role]}
-      </option>
-    ));
+  const place = placeOf(roles);
+  const change = (lead: boolean, next: DiveRole | null) =>
+    onChange([
+      // The operator is not a diver: they do nothing else.
+      ...(lead && next !== 'operateur' ? (['chef'] as const) : []),
+      ...(next ? [next] : []),
+    ]);
 
   return (
     <span className={styles.roles}>
       <SelectInput
         aria-label={`Poste de ${name}`}
-        value={first ?? ''}
+        value={place ?? ''}
         disabled={disabled}
-        onChange={(event) => change(toRole(event.target.value), second)}
+        onChange={({ target }) =>
+          change(
+            isLeader(roles),
+            PLACES.find((role) => role === target.value) ?? null,
+          )
+        }
       >
         <option value="">Sans poste</option>
-        {options()}
+        {PLACES.map((role) => (
+          <option key={role} value={role}>
+            {DIVE_ROLE_LABELS[role]}
+          </option>
+        ))}
       </SelectInput>
-      {first ? (
-        <SelectInput
-          aria-label={`Second poste de ${name}`}
-          value={second ?? ''}
-          disabled={disabled}
-          onChange={(event) => change(first, toRole(event.target.value))}
-        >
-          <option value="">Un seul poste</option>
-          {options(first)}
-        </SelectInput>
-      ) : null}
+      <label className={styles.lead}>
+        <input
+          type="checkbox"
+          aria-label={`Chef de plongée : ${name}`}
+          checked={isLeader(roles)}
+          disabled={disabled || isOperator(roles)}
+          onChange={({ target }) => change(target.checked, place)}
+        />
+        Chef
+      </label>
     </span>
   );
 };

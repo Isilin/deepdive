@@ -101,6 +101,14 @@ const summaries = async (tx: Tx, caller: Caller, id?: string) => {
     .where(id === undefined ? undefined : eq(program.id, id))
     .orderBy(sql`lower(${program.name})`, asc(program.id));
   const authors = await authorsOf(tx, id);
+  const given = new Set(
+    (
+      await tx
+        .select({ id: program_grant.program_id })
+        .from(program_grant)
+        .where(eq(program_grant.player_id, caller.dreadcastId))
+    ).map((grant) => grant.id),
+  );
 
   return decodeSummaries(
     rows.map((row) => {
@@ -111,11 +119,9 @@ const summaries = async (tx: Tx, caller: Caller, id?: string) => {
       return {
         ...row,
         authors: programAuthors,
-        // Row level security already hid the others: a personal program the
-        // caller did not write was given to them.
         relation: isAuthor
           ? 'author'
-          : row.visibility === 'perso'
+          : row.visibility === 'perso' && given.has(row.id)
             ? 'given'
             : null,
         canEdit:

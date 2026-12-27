@@ -26,7 +26,7 @@ données et l'ordre des travaux. État : validé le 2026-12-24.
 | Équipes types        | Compositions enregistrées, à recharger                                                 |
 | Programmes           | Catalogue libre et catalogue perso, filtres par type, classe, portée et auteur         |
 | Fiche de programme   | Tous les champs, versions, diffusion (perso, donné à, libre)                           |
-| Plongeurs            | Recherche par nom ou persona ; fiche publique ; édition de la sienne                   |
+| Plongeurs            | Recherche par nom ; fiche publique, sauf la persona ; édition de la sienne             |
 
 **Le direct selon le poste.** L'opérateur et le chef voient l'équipe entière, comme dans l'esquisse. Un
 plongeur voit d'abord son propre panneau en grand (programmes, CPU restant, PV), puis l'équipe en
@@ -54,8 +54,8 @@ visibles en haut.
 | `dive_program`                      | Programme embarqué ou stocké, actif ou non, CPU engagé                                 |
 | `dive_event`                        | Journal horodaté                                                                       |
 
-Un administrateur corrige les programmes du catalogue libre et rattache leurs auteurs ; il ne voit pas les
-programmes persos des autres, et seul un auteur retire un programme du catalogue. L'import garde les textes
+Un administrateur corrige les programmes du catalogue libre et rattache leurs auteurs ; seul un auteur
+retire un programme du catalogue. L'import garde les textes
 du tableur tels quels ; NEON EDGE (V2, classe III) et Neon Edge (classe II), comme SQRL et SQRL 2.0, y sont des
 lignes distinctes et le restent.
 
@@ -136,3 +136,14 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 - Le lien de partage n'existe que pour une plongée clôturée. Il montre le nom, l'objectif, le bilan, le compte rendu et le journal, donc les noms des plongeurs et de leurs programmes, même personnels ; jamais le briefing ni les identifiants des joueurs.
 - Le lien tient lieu de clé : il est impossible à deviner, ne s'affiche qu'à ceux qui organisent, et toute l'équipe sait qu'il existe. Coupé, il ne revient pas : le suivant a une autre adresse. Les moteurs de recherche sont priés de l'ignorer.
 - Dans la liste, « Terminées » réunit les plongées clôturées et « Jamais lancées » celles dont la date est passée sans lancement.
+
+## Identités et postes (décidés le 2026-12-27)
+
+- Un poste par plongeur. Le chef est une case à cocher en plus du poste, pour une seule personne : la cocher pour quelqu'un la retire au chef précédent. L'opérateur ne cumule rien.
+- Le chef qui décoche la case, part ou devient opérateur désigne son successeur parmi les autres plongeurs. S'il n'y a personne d'autre, la plongée reste sans chef, ce que la fiche signale.
+- Charger une équipe type donne aussi son chef ; si elle n'en a pas, la plongée garde le sien.
+- La persona et son avatar ne partent du serveur que pour ceux qui y ont droit : le plongeur, et l'opérateur du lancement à la clôture. Pendant la préparation, personne d'autre ne les voit.
+- Le journal, le compte rendu et le lien de partage disent les vrais noms ; les anciennes plongées aussi.
+- Le portrait d'un joueur est celui du jeu, trouvé par son nom ; à défaut, son initiale.
+- Reprise des données : deux postes ordinaires, le premier reste ; opérateur et autre chose, l'opérateur reste ; plusieurs chefs, le premier arrivé.
+- La migration laisse les colonnes de la persona lisibles par le rôle de l'app, pour que la version précédente puisse encore tourner. Une migration suivante pourra retirer ce droit.

@@ -36,16 +36,9 @@
 }
 
 .person {
-  display: flex;
-  flex-direction: column;
   min-width: 0;
-  color: var(--text-secondary);
+  font-weight: 600;
   overflow-wrap: anywhere;
-
-  & b {
-    color: var(--text-primary);
-    font-weight: 600;
-  }
 }
 
 .removal {

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import type { Diver } from '../services/diver.api';
 import styles from './Diver.module.css';
 
-import { Avatar, Columns, Facts, Panel, Tag } from '@/ui';
+import { Avatar, Columns, Facts, Panel, PlayerAvatar, Tag } from '@/ui';
 import {
   DIVE_ROLE_LABELS,
   diverCpu,
@@ -13,7 +13,7 @@ import {
 const classes = (count: number) =>
   `${count} ${count > 1 ? 'classes' : 'classe'}`;
 
-/** What everyone reads about a diver; `programs` beside it. */
+/** What is known of a diver; `programs` beside it. */
 export const DiverSheet = ({
   diver,
   programs,
@@ -27,7 +27,7 @@ export const DiverSheet = ({
       <>
         <Panel title="Profil">
           <div className={styles.portrait}>
-            <Avatar name={diver.persona} url={diver.avatarUrl} size="lg" />
+            <PlayerAvatar name={diver.name} size="lg" />
             {diver.specialties.length > 0 ? (
               <ul className={styles.roles} aria-label="Spécialités">
                 {diver.specialties.map((role) => (
@@ -41,6 +41,18 @@ export const DiverSheet = ({
             )}
           </div>
         </Panel>
+        {diver.persona === null ? null : (
+          <Panel title="Persona">
+            <div className={styles.portrait}>
+              <Avatar name={diver.persona} url={diver.avatarUrl} size="md" />
+              <b>{diver.persona}</b>
+            </div>
+            <p className={styles.secret}>
+              Secrète : dans l’équipe, seul l’opérateur la voit, le temps d’une
+              plongée.
+            </p>
+          </Panel>
+        )}
         <Panel title="Capacités">
           <Facts
             items={[

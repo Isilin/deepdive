@@ -36,15 +36,7 @@
 
   &[data-highlighted] {
     background: var(--border-strong);
-
-    & .persona {
-      color: var(--text-primary);
-    }
   }
-}
-
-.persona {
-  color: var(--text-secondary);
 }
 
 .empty {

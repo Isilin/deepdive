@@ -1,4 +1,5 @@
 import type { LiveAction } from '../model/live.actions';
+import { shownName } from '../model/live.format';
 import styles from './Pv.module.css';
 
 import { MinusIcon, PlusIcon } from '@/ui';
@@ -30,11 +31,9 @@ interface PvControlProps {
   onAct: (order: LiveAction) => void;
 }
 
-export const PvControl = ({
-  member: { dreadcastId, name, pv },
-  disabled,
-  onAct,
-}: PvControlProps) => {
+export const PvControl = ({ member, disabled, onAct }: PvControlProps) => {
+  const { dreadcastId, pv } = member;
+  const name = shownName(member);
   const set = (next: number) => onAct({ action: 'pv', dreadcastId, pv: next });
   return (
     <span className={styles.control}>

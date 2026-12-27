@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { useAuthUser } from '@/feature/auth';
-import { DivePage, diverName, isOperator, LoadoutEditor } from '@/feature/dive';
+import { DivePage, isOperator, LoadoutEditor } from '@/feature/dive';
 import { buttonClass, PageBody, PageHeader, StatePanel } from '@/ui';
 import Routes from '@/utils/routes';
 import { withDe } from '@/utils/text';
@@ -37,7 +37,7 @@ const LoadoutPage = () => {
               title={
                 !member || isOwn
                   ? 'Programmes à emporter'
-                  : `Programmes ${withDe(diverName(member))}`
+                  : `Programmes ${withDe(member.name)}`
               }
               subtitle={dive.name}
               actions={canLoad ? back : null}

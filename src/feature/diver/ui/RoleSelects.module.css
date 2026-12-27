@@ -1,6 +1,31 @@
 .roles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
-  gap: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   min-width: 0;
+
+  & > :first-child {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.lead {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  cursor: pointer;
+
+  & input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+  }
+
+  &:has(:disabled) {
+    color: var(--text-secondary);
+    cursor: default;
+  }
 }

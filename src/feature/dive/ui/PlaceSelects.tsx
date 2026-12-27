@@ -1,73 +1,135 @@
 import { useState } from 'react';
 
 import { managesDive } from '../model/dive.team';
-import { useChangeDive } from '../services/dive.api';
+import {
+  useChangeDive,
+  type DiveDetail,
+  type DiveMember,
+} from '../services/dive.api';
 import styles from './PlaceSelects.module.css';
+import { heirsOf, SuccessorField } from './SuccessorField';
 
+import { useAuthUser } from '@/feature/auth';
 import { RoleSelects } from '@/feature/diver';
 import { ConfirmDialog } from '@/ui';
+import { isLeader } from '@server/feature/dive/dive.rules';
 import type { DiveRole } from '@server/feature/diver/diver.rules';
 
 interface PlaceSelectsProps {
-  diveId: string;
-  dreadcastId: string;
-  name: string;
-  roles: ReadonlyArray<DiveRole>;
-  /** Only their places let the player run this dive: losing them is asked. */
-  isOwnHand: boolean;
+  dive: DiveDetail;
+  member: DiveMember;
 }
 
-/** Changes the places of a member at once. */
-export const PlaceSelects = ({
-  diveId,
-  dreadcastId,
-  name,
-  roles,
-  isOwnHand,
-}: PlaceSelectsProps) => {
-  const change = useChangeDive(diveId);
-  /** Places that would take the caller's own hand off the dive. */
-  const [resigning, setResigning] = useState<DiveRole[] | null>(null);
+/** The place of a member, and the lead. Changes at once. */
+export const PlaceSelects = ({ dive, member }: PlaceSelectsProps) => {
+  const user = useAuthUser();
+  const change = useChangeDive(dive.id);
+  /** Places that need an answer first. */
+  const [asked, setAsked] = useState<DiveRole[] | null>(null);
+  const [chosen, setChosen] = useState('');
+  const { dreadcastId, name, roles } = member;
 
-  const setRoles = (next: DiveRole[], onSuccess?: () => void) =>
-    change.mutate({ action: 'roles', dreadcastId, roles: next }, { onSuccess });
+  /** Who must take the lead that these places give up. */
+  const heirs = (next: ReadonlyArray<DiveRole>) =>
+    isLeader(next) ? [] : heirsOf(dive.members, member);
+  /** These places would take the caller's own hand off the dive. */
+  const resigns = (next: ReadonlyArray<DiveRole>) => {
+    const own = dive.members.find(
+      (other) => other.dreadcastId === user?.dreadcastId,
+    );
+    if (!own || dive.access.remove || !managesDive(own.roles)) {
+      return false;
+    }
+    const after =
+      own === member
+        ? next
+        : own.roles.filter((role) => role !== 'chef' || !isLeader(next));
+    return !managesDive(after);
+  };
+
+  const close = () => {
+    setAsked(null);
+    setChosen('');
+  };
+  const setRoles = (
+    next: DiveRole[],
+    successor?: string,
+    onSuccess?: () => void,
+  ) =>
+    change.mutate(
+      { action: 'roles', dreadcastId, roles: next, successor },
+      { onSuccess },
+    );
+
+  const askedHeirs = asked ? heirs(asked) : [];
+  const successor = askedHeirs.some((heir) => heir.dreadcastId === chosen)
+    ? chosen
+    : '';
 
   return (
     <>
       <RoleSelects
         name={name}
-        roles={roles}
-        disabled={change.isPending}
-        onChange={(next) =>
-          isOwnHand && !managesDive(next) ? setResigning(next) : setRoles(next)
+        // What was just chosen, while it is saved.
+        roles={
+          change.isPending && !asked && change.variables.action === 'roles'
+            ? change.variables.roles
+            : roles
         }
+        disabled={change.isPending}
+        onChange={(next) => {
+          change.reset();
+          if (heirs(next).length > 0 || resigns(next)) {
+            setAsked(next);
+          } else {
+            setRoles(next);
+          }
+        }}
       />
-      {change.error && !resigning ? (
+      {change.error && !asked ? (
         <p className={styles.error} role="alert">
           {change.error.message}
         </p>
       ) : null}
       <ConfirmDialog
-        open={resigning !== null}
+        open={asked !== null}
         onOpenChange={(open) => {
           if (!open) {
-            setResigning(null);
+            close();
           }
         }}
-        title="Rendre les commandes ?"
-        confirmLabel="Changer de poste"
+        title={
+          askedHeirs.length > 0
+            ? 'Passer le rôle de chef'
+            : 'Rendre les commandes ?'
+        }
+        confirmLabel={askedHeirs.length > 0 ? 'Passer le rôle' : 'Changer'}
         pendingLabel="Enregistrement…"
+        fields={
+          askedHeirs.length > 0 ? (
+            <SuccessorField
+              heirs={askedHeirs}
+              value={successor}
+              onChange={setChosen}
+            />
+          ) : null
+        }
+        isReady={askedHeirs.length === 0 || successor !== ''}
         isPending={change.isPending}
         error={change.error?.message}
         onConfirm={() => {
-          if (resigning) {
-            setRoles(resigning, () => setResigning(null));
+          if (asked) {
+            setRoles(asked, successor || undefined, close);
           }
         }}
       >
         <p>
-          Sans le poste de chef ou d’opérateur, vous ne pourrez plus organiser
-          cette plongée.
+          {askedHeirs.length > 0
+            ? 'La plongée garde un chef tant que quelqu’un peut l’être.'
+            : null}{' '}
+          {asked && resigns(asked)
+            ? 'Vous ne pourrez plus organiser cette plongée.'
+            : null}
         </p>
       </ConfirmDialog>
     </>

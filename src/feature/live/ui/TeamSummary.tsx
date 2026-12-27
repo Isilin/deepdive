@@ -1,8 +1,9 @@
-import { formatRoles } from '../model/live.format';
+import { formatRoles, shownName } from '../model/live.format';
+import { MemberAvatar } from './MemberAvatar';
 import { PvBadge } from './Pv';
 import styles from './TeamSummary.module.css';
 
-import { Avatar, Panel } from '@/ui';
+import { Panel } from '@/ui';
 import { cpuUsed } from '@server/feature/dive/dive.rules';
 import type { LiveMember } from '@server/feature/live/live.schema';
 
@@ -20,14 +21,14 @@ export const TeamSummary = ({
         );
         const used = cpuUsed(active);
         return (
-          <li key={member.dreadcastId} aria-label={member.name}>
-            <Avatar name={member.name} url={member.avatarUrl} />
+          <li key={member.dreadcastId} aria-label={shownName(member)}>
+            <MemberAvatar member={member} />
             <span className={styles.identity}>
               <span>
-                <b>{member.name}</b>
-                {member.playerName === member.name ? null : (
-                  <span className={styles.roles}> {member.playerName}</span>
-                )}
+                <b>{shownName(member)}</b>
+                {member.persona ? (
+                  <span className={styles.roles}> {member.name}</span>
+                ) : null}
               </span>
               <span className={styles.roles}>{formatRoles(member)}</span>
             </span>

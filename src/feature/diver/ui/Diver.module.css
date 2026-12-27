@@ -56,11 +56,11 @@
   overflow-wrap: anywhere;
 }
 
-.persona {
+.name {
   font-weight: 600;
 }
 
-.name,
+.persona,
 .specialties,
 .capacity {
   color: var(--text-secondary);
@@ -89,6 +89,11 @@
 
 .portrait p {
   margin: 0;
+}
+
+.secret {
+  margin: var(--space-3) 0 0;
+  color: var(--text-secondary);
 }
 
 .muted {

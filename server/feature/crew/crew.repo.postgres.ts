@@ -4,12 +4,7 @@ import { z } from 'zod';
 
 import { withUser, type Caller, type Db, type Tx } from '../../db/client.js';
 import { decodeRows, single } from '../../db/rows.js';
-import {
-  crew_preset,
-  crew_preset_member,
-  diver,
-  player,
-} from '../../db/schema.js';
+import { crew_preset, crew_preset_member, player } from '../../db/schema.js';
 import { notFound, unprocessable } from '../../platform/http-errors.js';
 import type { CrewRepo } from './crew.repo.js';
 import { Crew, type CrewPayload } from './crew.schema.js';
@@ -27,12 +22,10 @@ const read = async (tx: Tx, id?: string) => {
       crewId: crew_preset_member.crew_id,
       dreadcastId: player.dreadcast_id,
       name: player.name,
-      persona: diver.persona,
       roles: crew_preset_member.roles,
     })
     .from(crew_preset_member)
     .innerJoin(player, eq(player.dreadcast_id, crew_preset_member.player_id))
-    .leftJoin(diver, eq(diver.player_id, crew_preset_member.player_id))
     .where(id === undefined ? undefined : eq(crew_preset_member.crew_id, id))
     .orderBy(asc(crew_preset_member.position));
   return decode(

@@ -16,10 +16,14 @@ export type LiveProgram = z.infer<typeof LiveProgram>;
 export const LiveMember = z
   .object({
     dreadcastId: z.string(),
-    /** Persona, or name of the player without a sheet. */
-    name: z.string(),
     /** Name in the game. */
-    playerName: z.string(),
+    name: z.string(),
+    /**
+     * Name in the Matrix, for the diver and the operator: null for the others,
+     * and for a player without a sheet.
+     */
+    persona: z.string().nullable(),
+    /** Portrait of the persona, for the same. */
     avatarUrl: z.string().nullable(),
     roles: z.array(DiveRoleSchema),
     pv: z.number(),

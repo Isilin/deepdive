@@ -38,6 +38,11 @@
   }
 }
 
+.you {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
 .player,
 .operator {
   color: var(--text-secondary);

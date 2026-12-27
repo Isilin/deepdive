@@ -25,6 +25,7 @@ const alice = user('10001');
 const bob = user('10002');
 const carl = user('10003');
 const dana = user('10004');
+const admin: Caller = { dreadcastId: '10009', role: 'admin' };
 
 let testDb: TestDb;
 const dives = (caller: Caller) => makeDiveRepo(testDb.db, caller);
@@ -50,6 +51,7 @@ beforeAll(async () => {
   ] as const) {
     await createPlayer(testDb, id, { name });
   }
+  await createPlayer(testDb, '10009', { name: 'Admine', role: 'admin' });
   await sheet(alice, 'Aria');
   await sheet(carl, 'Kern');
 }, 60_000);
@@ -145,10 +147,11 @@ describe('starting', () => {
     expect(dive).toMatchObject({
       access: { manage: true, loadAll: true },
       members: [
-        { name: 'Aria', pv: 3, storage: 5, cpu: 3 },
-        { name: 'Bob', storage: null, cpu: null, programs: [] },
+        { name: 'Alice', persona: 'Aria', pv: 3, storage: 5, cpu: 3 },
+        { name: 'Bob', persona: null, storage: null, cpu: null, programs: [] },
         {
-          name: 'Kern',
+          name: 'Carl',
+          persona: 'Kern',
           programs: [
             { name: 'Écran', location: 'stocke', activeCpu: null },
             { name: 'Lame', location: 'embarque', activeCpu: null },
@@ -193,12 +196,47 @@ describe('starting', () => {
     // The sheet and the program change, the dive does not.
     await sheet(carl, 'Autre', 150);
     await programs(carl).remove(lame);
-    expect(carlIn(await read(alice, id))).toMatchObject({
-      name: 'Kern',
+    expect(carlIn(await read(carl, id))).toMatchObject({
+      persona: 'Kern',
       cpu: 3,
       programs: [{ name: 'Écran' }, { name: 'Lame' }],
     });
     await sheet(carl, 'Kern');
+  });
+});
+
+describe('personas', () => {
+  const personas = (dive: LiveDive | null) =>
+    dive?.members.map(({ persona }) => persona);
+
+  it('are for the diver, the operator and the admins', async () => {
+    const { id } = await started();
+    expect(personas(await read(bob, id))).toEqual(['Aria', null, 'Kern']);
+    expect(personas(await read(admin, id))).toEqual(['Aria', null, 'Kern']);
+    expect(personas(await read(carl, id))).toEqual([null, null, 'Kern']);
+    // The leader is a diver like the others.
+    await dives(alice).setRoles(id, alice.dreadcastId, ['chef']);
+    expect(personas(await read(alice, id))).toEqual(['Aria', null, null]);
+    expect(JSON.stringify(await read(alice, id))).not.toContain('Kern');
+
+    // The operator’s place gives them, and takes them back.
+    await dives(alice).setRoles(id, bob.dreadcastId, ['soutien']);
+    expect(personas(await read(bob, id))).toEqual([null, null, null]);
+  });
+
+  it('are closed with the dive, even in the database', async () => {
+    const { id } = await started();
+    const known = async () =>
+      (
+        await withUser(testDb.db, bob, (tx) =>
+          tx.execute(
+            sql`SELECT persona FROM private.live_personas(${id}::uuid)`,
+          ),
+        )
+      ).rows;
+    expect(await known()).toHaveLength(3);
+    await dives(alice).end(id);
+    expect(await known()).toEqual([]);
   });
 });
 
@@ -256,9 +294,9 @@ describe('acting', () => {
     const off = await live(bob).activate(id, me, lame, null);
     expect(stateOf(off, lame)?.activeCpu).toBeNull();
     expect(lines(off)).toEqual([
-      'coupe Bob Kern Lame',
-      'active Kern Kern Lame',
-      'debut Aria',
+      'coupe Bob Carl Lame',
+      'active Carl Carl Lame',
+      'debut Alice',
     ]);
   });
 
@@ -271,8 +309,8 @@ describe('acting', () => {
     const dive = await live(carl).activate(id, carl.dreadcastId, boost, 3);
     expect(stateOf(dive, boost)?.activeCpu).toBe(3);
     expect(lines(dive)?.slice(0, 2)).toEqual([
-      'active Kern Kern Élan 3',
-      'active Kern Kern Élan 1',
+      'active Carl Carl Élan 3',
+      'active Carl Carl Élan 1',
     ]);
   });
 
@@ -293,7 +331,7 @@ describe('acting', () => {
     expect(swapped?.events[0]).toMatchObject({
       kind: 'echange',
       actorName: 'Bob',
-      memberName: 'Kern',
+      memberName: 'Carl',
       programName: 'Écran',
       otherProgramName: 'Lame',
     });
@@ -363,11 +401,11 @@ describe('correcting a loadout', () => {
       left?.revision,
     );
     expect(lines(left)).toEqual([
-      'retrait Bob Kern Lame',
-      'retrait Kern Kern Écran',
-      'echange Bob Kern Partagé',
-      'stocke Kern Kern Oubli',
-      'debut Aria',
+      'retrait Bob Carl Lame',
+      'retrait Carl Carl Écran',
+      'echange Bob Carl Partagé',
+      'stocke Carl Carl Oubli',
+      'debut Alice',
     ]);
 
     // The preparation is corrected too: a reset does not lose it.
@@ -409,12 +447,12 @@ describe('correcting the team', () => {
     const joined = await read(dana, id);
     expect(joined?.members.at(-1)).toMatchObject({
       name: 'Dana',
-      playerName: 'Dana',
+      persona: null,
       pv: 3,
       storage: null,
       programs: [],
     });
-    expect(carlIn(joined)).toMatchObject({ name: 'Kern', playerName: 'Carl' });
+    expect(carlIn(joined)).toMatchObject({ name: 'Carl', persona: null });
     await live(dana).setPv(id, dana.dreadcastId, 2);
 
     await dives(bob).removeMember(id, dana.dreadcastId);
@@ -424,13 +462,13 @@ describe('correcting the team', () => {
     expect(lines(after)).toEqual([
       'depart Bob Dana',
       'blessure Dana Dana 2',
-      'arrivee Aria Dana',
-      'debut Aria',
+      'arrivee Alice Dana',
+      'debut Alice',
     ]);
 
     // One may leave on their own; the creator still runs the dive.
     await dives(carl).removeMember(id, carl.dreadcastId);
-    expect(lines(await read(alice, id))?.[0]).toBe('depart Kern Kern');
+    expect(lines(await read(alice, id))?.[0]).toBe('depart Carl Carl');
   });
 
   it('is over once the dive is closed', async () => {
@@ -461,12 +499,12 @@ describe('correcting the start', () => {
     );
     const dive = await live(bob).setStart(id, start);
     expect(Date.parse(dive?.startedAt ?? '')).toBe(Date.parse(start));
-    expect(lines(dive)).toEqual(['heure Bob 5', 'debut Aria']);
+    expect(lines(dive)).toEqual(['heure Bob 5', 'debut Alice']);
     expect((await live(bob).setStart(id, start))?.revision).toBe(
       dive?.revision,
     );
     expect(lines(await live(alice).setStart(id, ago(2)))?.[0]).toBe(
-      'heure Aria -3',
+      'heure Alice -3',
     );
   });
 
@@ -492,7 +530,7 @@ describe('following', () => {
     await live(bob).setPv(id, carl.dreadcastId, 2);
     expect(await live(carl).get(id, dive?.revision)).toMatchObject({
       members: expect.arrayContaining([
-        expect.objectContaining({ name: 'Kern', pv: 2 }),
+        expect.objectContaining({ persona: 'Kern', pv: 2 }),
       ]),
     });
     await expect(live(dana).get(id, 0)).rejects.toMatchObject(refused(404));
@@ -522,8 +560,8 @@ describe('following', () => {
     expect(carlIn(dive)?.programs).toEqual([]);
     expect(dive?.events[0]).toMatchObject({
       kind: 'poste',
-      actorName: 'Aria',
-      memberName: 'Kern',
+      actorName: 'Alice',
+      memberName: 'Carl',
       roles: ['operateur'],
     });
     await dives(alice).setRoles(id, carl.dreadcastId, ['soutien']);

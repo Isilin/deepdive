@@ -1,6 +1,5 @@
-import { diverName } from './dive.format';
-
 import {
+  isLeader,
   isOperator,
   managesDive,
   storageUsed,
@@ -28,7 +27,7 @@ export const teamAlerts = (members: ReadonlyArray<DiveMember>): string[] => {
       'Aucun opérateur : personne ne pourra échanger de programme en plongée.',
     );
   }
-  if (!members.some(({ roles }) => roles.includes('chef'))) {
+  if (!members.some(({ roles }) => isLeader(roles))) {
     alerts.push('Aucun chef de plongée.');
   }
   for (const member of members) {
@@ -37,10 +36,10 @@ export const teamAlerts = (members: ReadonlyArray<DiveMember>): string[] => {
       continue;
     }
     if (storage === null) {
-      alerts.push(`${diverName(member)} n’a pas de fiche : stockage inconnu.`);
+      alerts.push(`${member.name} n’a pas de fiche : stockage inconnu.`);
     } else if (used > storage) {
       alerts.push(
-        `${diverName(member)} dépasse son stockage de ${plural(used - storage, 'classe')}.`,
+        `${member.name} dépasse son stockage de ${plural(used - storage, 'classe')}.`,
       );
     }
   }

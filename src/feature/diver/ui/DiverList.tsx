@@ -6,9 +6,9 @@ import { diversQuery, type Diver } from '../services/diver.api';
 import styles from './Diver.module.css';
 
 import {
-  Avatar,
   Button,
   buttonClass,
+  PlayerAvatar,
   QueryState,
   StatePanel,
   TextInput,
@@ -38,12 +38,12 @@ export const DiverList = () => {
                 </Link>
               }
             >
-              <p>Personne n’a encore déclaré sa persona. Ouvrez la voie.</p>
+              <p>Personne n’a encore rempli sa fiche. Ouvrez la voie.</p>
             </StatePanel>
           );
         }
         const shown = divers.filter(({ persona, name }) =>
-          matchesSearch(search, [persona, name]),
+          matchesSearch(search, [name, persona ?? '']),
         );
         return (
           <>
@@ -51,7 +51,7 @@ export const DiverList = () => {
               <TextInput
                 type="search"
                 aria-label="Chercher un plongeur"
-                placeholder="Persona ou nom"
+                placeholder="Nom"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />
@@ -68,7 +68,7 @@ export const DiverList = () => {
                   </Button>
                 }
               >
-                <p>Aucune persona ni aucun nom ne répond à « {search} ».</p>
+                <p>Aucun nom ne répond à « {search} ».</p>
               </StatePanel>
             ) : (
               <ul className={styles.list}>
@@ -91,10 +91,10 @@ const DiverRow = ({ diver }: { diver: Diver }) => (
       params={{ dreadcastId: diver.dreadcastId }}
       className={styles.row}
     >
-      <Avatar name={diver.persona} url={diver.avatarUrl} />
+      <PlayerAvatar name={diver.name} />
       <span className={styles.identity}>
-        <span className={styles.persona}>{diver.persona}</span>
         <span className={styles.name}>{diver.name}</span>
+        <span className={styles.persona}>{diver.persona}</span>
       </span>
       <span className={styles.specialties}>
         {diver.specialties.map((role) => DIVE_ROLE_LABELS[role]).join(', ')}

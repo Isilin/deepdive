@@ -2,12 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
-import {
-  diverName,
-  formatDiveDate,
-  formatHour,
-  groupDives,
-} from '../model/dive.format';
+import { formatDiveDate, formatHour, groupDives } from '../model/dive.format';
 import { divesQuery, type DiveSummary } from '../services/dive.api';
 import styles from './DiveList.module.css';
 
@@ -16,14 +11,20 @@ import { buttonClass, QueryState, StatePanel } from '@/ui';
 import Routes from '@/utils/routes';
 import { DIVE_ROLE_LABELS } from '@server/feature/diver/diver.rules';
 
-export const DiveList = () => {
+interface DiveListProps {
+  /** Those of the others too, for who may read them. */
+  all?: boolean;
+}
+
+export const DiveList = ({ all = false }: DiveListProps) => {
   const query = useQuery(divesQuery);
   const [now] = useState(() => Date.now());
 
   return (
     <QueryState query={query} loading="Lecture des plongées…">
-      {(dives) =>
-        dives.length === 0 ? (
+      {(known) => {
+        const dives = all ? known : known.filter(({ isOwn }) => isOwn);
+        return dives.length === 0 ? (
           <StatePanel
             title="Aucune plongée au journal"
             actions={
@@ -51,8 +52,8 @@ export const DiveList = () => {
               </section>
             ))}
           </div>
-        )
-      }
+        );
+      }}
     </QueryState>
   );
 };
@@ -79,7 +80,7 @@ const DiveRow = ({ dive }: { dive: DiveSummary }) => {
         </span>
         <span className={styles.date}>{whenOf(dive)}</span>
         <span className={styles.team}>
-          {dive.members.map(diverName).join(', ') || 'Équipe à réunir'}
+          {dive.members.map(({ name }) => name).join(', ') || 'Équipe à réunir'}
         </span>
         <span className={styles.own}>
           {own

@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 
 import { withUser } from '../../db/client.js';
@@ -51,7 +52,7 @@ describe('divers', () => {
     ).toBe(401);
   });
 
-  it('saves the player’s own sheet, then shows it to everyone', async () => {
+  it('saves the player’s own sheet', async () => {
     const missing = await request(`/api/divers/${TEST_USER.dreadcastId}`, {
       token: VALID_TOKEN,
     });
@@ -72,6 +73,27 @@ describe('divers', () => {
     expect(await list.json()).toMatchObject({ divers: [expected] });
   });
 
+  it('keeps the persona and its avatar from the other players', async () => {
+    await withUser(testDb.db, TEST_ADMIN, (tx) =>
+      tx.insert(diver).values({
+        player_id: TEST_ADMIN.dreadcastId,
+        persona: 'secrète',
+        avatar_url: 'https://exemple.fr/secrete.png',
+      }),
+    );
+    for (const path of ['/api/divers', '/api/divers/54321', '/api/players']) {
+      const response = await request(path, { token: VALID_TOKEN });
+      expect(response.status).toBe(200);
+      const body = await response.text();
+      expect(body).toContain('Admine');
+      expect(body).not.toMatch(/secr[eè]te/);
+    }
+    const seen = await request('/api/divers/54321', { token: VALID_TOKEN });
+    expect(await seen.json()).toMatchObject({
+      diver: { name: 'Admine', persona: null, avatarUrl: null },
+    });
+  });
+
   it.each([
     ['a blank persona', { persona: '  ' }],
     ['a negative UBA', { naturalUba: -1 }],
@@ -88,8 +110,8 @@ describe('divers', () => {
     const response = await request('/api/players', { token: VALID_TOKEN });
     expect(await response.json()).toEqual({
       players: [
-        { dreadcastId: '54321', name: 'Admine', persona: null },
-        { dreadcastId: '12345', name: 'Testeur', persona: 'v4r' },
+        { dreadcastId: '54321', name: 'Admine' },
+        { dreadcastId: '12345', name: 'Testeur' },
       ],
     });
   });
@@ -101,7 +123,11 @@ describe('divers', () => {
       ),
     ).rejects.toThrow();
     const changed = await withUser(testDb.db, TEST_ADMIN, (tx) =>
-      tx.update(diver).set({ persona: 'volée' }).returning(),
+      tx
+        .update(diver)
+        .set({ persona: 'volée' })
+        .where(eq(diver.player_id, TEST_USER.dreadcastId))
+        .returning(),
     );
     expect(changed).toEqual([]);
   });

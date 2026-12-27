@@ -199,8 +199,10 @@ describe('the record', () => {
     expect(record.members).toMatchObject([
       { key: 1, name: 'Alice', pv: 3 },
       { key: 2, name: 'Bob', roles: ['operateur'] },
-      { key: 3, name: 'Kern', pv: 2 },
+      { key: 3, name: 'Carl', pv: 2 },
     ]);
+    // Personas stay in the Matrix, for everyone.
+    expect(JSON.stringify(record)).not.toContain('Kern');
     expect(record.events).toMatchObject([
       { kind: 'debut', actorName: 'Alice', memberKey: null, isOwn: false },
       { kind: 'blessure', memberKey: 3, value: 2, isOwn: true },
@@ -212,7 +214,7 @@ describe('the record', () => {
     const id = await started();
     await testDb.admin.query(
       `INSERT INTO public.dive_event (dive_id, kind, actor_name)
-       SELECT $1, 'coupe', 'Kern' FROM generate_series(1, 120)`,
+       SELECT $1, 'coupe', 'Carl' FROM generate_series(1, 120)`,
       [id],
     );
     await dives(alice).end(id);

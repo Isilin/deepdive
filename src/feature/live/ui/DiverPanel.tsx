@@ -1,14 +1,15 @@
 import { Menu } from '@base-ui/react/menu';
 import { useId } from 'react';
 
-import { formatRoles } from '../model/live.format';
+import { formatRoles, shownName } from '../model/live.format';
 import { useLiveAction } from '../services/live.api';
 import styles from './DiverPanel.module.css';
 import { LoadoutDialog } from './LoadoutDialog';
+import { MemberAvatar } from './MemberAvatar';
 import { PvBadge, PvControl } from './Pv';
 
 import { formatClass } from '@/feature/program';
-import { Avatar, Gauge, menuItemClass, MenuPopup, Switch } from '@/ui';
+import { Gauge, menuItemClass, MenuPopup, Switch } from '@/ui';
 import { withDe } from '@/utils/text';
 import {
   cpuChoices,
@@ -41,7 +42,8 @@ export const DiverPanel = ({
   large = false,
 }: DiverPanelProps) => {
   const { act, error } = useLiveAction(diveId);
-  const { dreadcastId, name, playerName, programs } = member;
+  const { dreadcastId, programs } = member;
+  const name = shownName(member);
   const loaded = programs.filter(({ location }) => location === 'embarque');
   const stored = programs.filter(({ location }) => location === 'stocke');
 
@@ -54,13 +56,13 @@ export const DiverPanel = ({
     >
       <div className={styles.header}>
         <div className={styles.diver}>
-          <Avatar name={name} url={member.avatarUrl} size="md" />
+          <MemberAvatar member={member} size="md" />
           <div className={styles.identity}>
             <h2>
               {name}
-              {playerName === name ? null : (
-                <span className={styles.player}> {playerName}</span>
-              )}
+              {member.persona ? (
+                <span className={styles.player}> {member.name}</span>
+              ) : null}
               {isOwn ? <span className={styles.player}> (vous)</span> : null}
             </h2>
             <p>{formatRoles(member)}</p>

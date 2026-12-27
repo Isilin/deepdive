@@ -5,7 +5,6 @@ import { z } from 'zod';
 import { withUser, type Caller, type Db, type Tx } from '../../db/client.js';
 import { decodeRows, firstOrNull } from '../../db/rows.js';
 import {
-  crew_preset_member,
   dive,
   dive_member,
   dive_program,
@@ -37,7 +36,9 @@ import type { DiveRepo } from './dive.repo.js';
 import {
   byName,
   defaultRoles,
+  isLeader,
   isOperator,
+  successorsOf,
   type DivePhase,
 } from './dive.rules.js';
 import { DiveDetail, DiveProgram, DiveSummary } from './dive.schema.js';
@@ -125,8 +126,6 @@ const getDetail = async (tx: Tx, caller: Caller, id: string) => {
       dreadcastId: player.dreadcast_id,
       name: player.name,
       roles: dive_member.roles,
-      persona: diver.persona,
-      avatarUrl: diver.avatar_url,
       naturalUba: diver.natural_uba,
       equipmentUba: diver.equipment_uba,
     })
@@ -145,11 +144,14 @@ const getDetail = async (tx: Tx, caller: Caller, id: string) => {
     creator: creatorId && { dreadcastId: creatorId, name: creatorName },
     access,
     members: members.map(
-      ({ dreadcastId, name, roles, persona, ...figures }) => ({
+      ({ dreadcastId, name, roles, naturalUba, equipmentUba }) => ({
         dreadcastId,
         name,
         roles,
-        diver: persona === null ? null : { persona, ...figures },
+        diver:
+          naturalUba === null || equipmentUba === null
+            ? null
+            : { naturalUba, equipmentUba },
         // Kept aside while they are the operator, back if they dive again.
         programs: isOperator(decodeRoles(roles))
           ? []
@@ -176,6 +178,12 @@ const requirePlayer = async (tx: Tx, dreadcastId: string) => {
 
 const join = async (tx: Tx, id: string, dreadcastId: string) => {
   const specialties = await requirePlayer(tx, dreadcastId);
+  // One at a time: two newcomers may both be used to lead.
+  await tx
+    .select({ id: dive.id })
+    .from(dive)
+    .where(eq(dive.id, id))
+    .for('update');
   const team = await tx
     .select({ roles: dive_member.roles })
     .from(dive_member)
@@ -192,27 +200,50 @@ const join = async (tx: Tx, id: string, dreadcastId: string) => {
 };
 
 const joinCrew = async (tx: Tx, id: string, crewId: string) => {
-  const crew = await tx
-    .select({
-      player_id: crew_preset_member.player_id,
-      roles: crew_preset_member.roles,
-    })
-    .from(crew_preset_member)
-    .where(eq(crew_preset_member.crew_id, crewId))
-    .orderBy(asc(crew_preset_member.position));
+  const { rows } = await tx.execute(
+    sql`SELECT private.join_crew(${id}::uuid, ${crewId}::uuid) AS joined`,
+  );
   // Someone else's crew is hidden: same answer.
-  if (crew.length === 0) {
+  if (!rows[0]?.joined) {
     throw notFound('Équipe type introuvable.');
   }
-  // One statement: the crew may change the very place that lets the caller
-  // do this.
-  await tx
-    .insert(dive_member)
-    .values(crew.map((member) => ({ dive_id: id, ...member })))
-    .onConflictDoUpdate({
-      target: [dive_member.dive_id, dive_member.player_id],
-      set: { roles: sql`excluded.roles` },
-    });
+};
+
+/**
+ * Gives a member their places. Someone else takes the lead they give up, as
+ * long as there is someone.
+ */
+const givePlaces = async (
+  tx: Tx,
+  id: string,
+  dreadcastId: string,
+  roles: ReadonlyArray<DiveRole>,
+  successor: string | undefined,
+) => {
+  const team = (
+    await tx
+      .select({ dreadcastId: dive_member.player_id, roles: dive_member.roles })
+      .from(dive_member)
+      .where(eq(dive_member.dive_id, id))
+  ).map((member) => ({ ...member, roles: decodeRoles(member.roles) }));
+  const current = team.find((member) => member.dreadcastId === dreadcastId);
+  if (!current) {
+    throw notFound(UNKNOWN_MEMBER);
+  }
+  const givesUp = isLeader(current.roles) && !isLeader(roles);
+  const successors = givesUp ? successorsOf(team, dreadcastId) : [];
+  if (
+    successors.length > 0 &&
+    !successors.some((member) => member.dreadcastId === successor)
+  ) {
+    throw unprocessable(
+      'Choisissez qui devient chef de plongée dans l’équipe.',
+      'LEADER_NEEDED',
+    );
+  }
+  await tx.execute(
+    sql`SELECT private.give_places(${id}::uuid, ${dreadcastId}, ${sql.param([...roles])}::text[], ${successors.length > 0 ? (successor ?? null) : null})`,
+  );
 };
 
 const staleDive = (
@@ -241,6 +272,7 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
           objective: dive.objective,
           startedAt: dive.started_at,
           endedAt: dive.ended_at,
+          isOwn: sql<boolean>`private.is_in_dive(${dive.id})`,
         })
         .from(dive)
         .orderBy(asc(dive.scheduled_at), asc(dive.created_at));
@@ -249,12 +281,10 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
           diveId: dive_member.dive_id,
           dreadcastId: player.dreadcast_id,
           name: player.name,
-          persona: diver.persona,
           roles: dive_member.roles,
         })
         .from(dive_member)
         .innerJoin(player, eq(player.dreadcast_id, dive_member.player_id))
-        .leftJoin(diver, eq(diver.player_id, dive_member.player_id))
         .orderBy(asc(dive_member.arrival));
       const byDive = new Map<string, unknown[]>();
       for (const { diveId, ...member } of members) {
@@ -325,32 +355,14 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
       return getDetail(tx, caller, id);
     }),
 
-  setRoles: (id, dreadcastId, roles: ReadonlyArray<DiveRole>) =>
+  setRoles: (id, dreadcastId, roles, successor) =>
     withUser(db, caller, async (tx) => {
-      const phase = await requireManager(tx, caller, id);
-      requireOpen(phase);
-      const updated = await tx
-        .update(dive_member)
-        .set({ roles: [...roles] })
-        .where(
-          and(
-            eq(dive_member.dive_id, id),
-            eq(dive_member.player_id, dreadcastId),
-          ),
-        )
-        .returning({ id: dive_member.player_id });
-      if (updated.length === 0) {
-        throw notFound(UNKNOWN_MEMBER);
-      }
-      if (phase === 'live') {
-        await tx.execute(
-          sql`SELECT private.log_live_roles(${id}::uuid, ${dreadcastId})`,
-        );
-      }
+      requireOpen(await requireManager(tx, caller, id));
+      await givePlaces(tx, id, dreadcastId, roles, successor);
       return getDetail(tx, caller, id);
     }),
 
-  removeMember: (id, dreadcastId) =>
+  removeMember: (id, dreadcastId, successor) =>
     withUser(db, caller, async (tx) => {
       const isLeaving = dreadcastId === caller.dreadcastId;
       requireOpen(
@@ -359,7 +371,17 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
       const { rows } = await tx.execute(
         sql`SELECT private.lock_live(${id}::uuid) AS live`,
       );
-      if (rows[0]?.live && (await rolesOf(tx, id, dreadcastId))) {
+      const roles = await rolesOf(tx, id, dreadcastId);
+      if (roles && isLeader(roles)) {
+        await givePlaces(
+          tx,
+          id,
+          dreadcastId,
+          roles.filter((role) => role !== 'chef'),
+          successor,
+        );
+      }
+      if (rows[0]?.live && roles) {
         // Before they go: the journal takes their name of the dive.
         await tx.execute(
           sql`SELECT private.log_live(${id}::uuid, 'depart', ${dreadcastId})`,

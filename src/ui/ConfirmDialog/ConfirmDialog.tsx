@@ -11,6 +11,10 @@ interface ConfirmDialogProps {
   title: string;
   /** What will happen, and what cannot be undone. */
   children: ReactNode;
+  /** What must be answered before confirming. */
+  fields?: ReactNode;
+  /** false: the fields still lack an answer. */
+  isReady?: boolean;
   confirmLabel: string;
   /** The confirm button while it works. */
   pendingLabel: string;
@@ -26,6 +30,8 @@ export const ConfirmDialog = ({
   onOpenChange,
   title,
   children,
+  fields,
+  isReady = true,
   confirmLabel,
   pendingLabel,
   cancelLabel,
@@ -42,6 +48,7 @@ export const ConfirmDialog = ({
         <Modal.Description render={<div className={styles.text} />}>
           {children}
         </Modal.Description>
+        {fields ? <div className={styles.fields}>{fields}</div> : null}
         {error ? (
           <p className={styles.error} role="alert">
             {error}
@@ -50,7 +57,11 @@ export const ConfirmDialog = ({
       </Modal.Content>
       <Modal.Footer>
         <Modal.Close label={cancelLabel} disabled={isPending} />
-        <Button variant="primary" disabled={isPending} onClick={onConfirm}>
+        <Button
+          variant="primary"
+          disabled={isPending || !isReady}
+          onClick={onConfirm}
+        >
           {isPending ? pendingLabel : confirmLabel}
         </Button>
       </Modal.Footer>

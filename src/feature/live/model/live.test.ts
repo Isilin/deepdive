@@ -41,7 +41,7 @@ const member = (
 ): LiveMember => ({
   dreadcastId,
   name: dreadcastId,
-  playerName: dreadcastId,
+  persona: null,
   avatarUrl: null,
   roles,
   pv: 3,

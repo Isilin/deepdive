@@ -1,18 +1,14 @@
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
-import { diverName } from '../model/dive.format';
 import { isOperator } from '../model/dive.team';
-import {
-  useRemoveMember,
-  type DiveDetail,
-  type DiveMember,
-} from '../services/dive.api';
+import type { DiveDetail, DiveMember } from '../services/dive.api';
 import { Loadout } from './Loadout';
 import styles from './MemberCard.module.css';
 import { PlaceSelects } from './PlaceSelects';
+import { RemovalDialog } from './RemovalDialog';
 
-import { Avatar, buttonClass, ConfirmDialog, Tag, TextButton } from '@/ui';
+import { buttonClass, PlayerAvatar, Tag, TextButton } from '@/ui';
 import Routes from '@/utils/routes';
 import { DIVE_ROLE_LABELS } from '@server/feature/diver/diver.rules';
 
@@ -24,14 +20,13 @@ interface MemberCardProps {
 
 /** A member of the team: who they are, their places, what they take along. */
 export const MemberCard = ({ dive, member, isOwn }: MemberCardProps) => {
-  const { dreadcastId, roles, diver } = member;
-  const name = diverName(member);
+  const { dreadcastId, name, roles, diver } = member;
   const canLoad = isOwn || dive.access.loadAll;
 
   return (
     <li className={styles.card} aria-label={name}>
       <div className={styles.header}>
-        <Avatar name={name} url={diver?.avatarUrl ?? null} />
+        <PlayerAvatar name={name} />
         <span className={styles.identity}>
           <h2>
             {diver ? (
@@ -41,11 +36,11 @@ export const MemberCard = ({ dive, member, isOwn }: MemberCardProps) => {
             ) : (
               name
             )}
+            {isOwn ? <span className={styles.you}> (vous)</span> : null}
           </h2>
-          <span className={styles.player}>
-            {diver ? member.name : 'Pas encore de fiche'}
-            {isOwn ? ' (vous)' : ''}
-          </span>
+          {diver ? null : (
+            <span className={styles.player}>Pas encore de fiche</span>
+          )}
         </span>
         {dive.access.manage ? (
           <Places dive={dive} member={member} isOwn={isOwn} />
@@ -85,47 +80,32 @@ export const MemberCard = ({ dive, member, isOwn }: MemberCardProps) => {
 
 /** Places and removal, for those who run the dive. */
 const Places = ({ dive, member, isOwn }: MemberCardProps) => {
-  const remove = useRemoveMember(dive.id);
   const [isRemoving, setIsRemoving] = useState(false);
-  const name = diverName(member);
+  const { name } = member;
 
   return (
     <div className={styles.places}>
-      <PlaceSelects
-        diveId={dive.id}
-        dreadcastId={member.dreadcastId}
-        name={name}
-        roles={member.roles}
-        isOwnHand={isOwn && !dive.access.remove}
-      />
+      <PlaceSelects dive={dive} member={member} />
       {/* One leaves from the team panel. */}
       {isOwn ? null : (
         <TextButton
           aria-label={`Retirer ${name} de l’équipe`}
-          onClick={() => {
-            remove.reset();
-            setIsRemoving(true);
-          }}
+          onClick={() => setIsRemoving(true)}
         >
           Retirer
         </TextButton>
       )}
-      <ConfirmDialog
+      <RemovalDialog
+        dive={dive}
+        member={member}
         open={isRemoving}
         onOpenChange={setIsRemoving}
         title={`Retirer ${name} ?`}
         confirmLabel="Retirer"
         pendingLabel="Retrait…"
-        isPending={remove.isPending}
-        error={remove.error?.message}
-        onConfirm={() =>
-          remove.mutate(member.dreadcastId, {
-            onSuccess: () => setIsRemoving(false),
-          })
-        }
       >
         <p>{name} ne verra plus cette plongée, et son chargement sera perdu.</p>
-      </ConfirmDialog>
+      </RemovalDialog>
     </div>
   );
 };

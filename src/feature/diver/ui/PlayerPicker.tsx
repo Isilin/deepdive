@@ -17,10 +17,7 @@ interface PlayerPickerProps {
   disabled?: boolean;
 }
 
-const describe = ({ name, persona }: Player) =>
-  persona ? `${name} (${persona})` : name;
-
-/** Finds a player by name or persona; picking one acts at once. */
+/** Finds a player by name; picking one acts at once. */
 export const PlayerPicker = ({
   label,
   hint,
@@ -46,11 +43,9 @@ export const PlayerPicker = ({
       }}
       inputValue={search}
       onInputValueChange={setSearch}
-      itemToStringLabel={describe}
+      itemToStringLabel={({ name }) => name}
       isItemEqualToValue={(a, b) => a.dreadcastId === b.dreadcastId}
-      filter={(player, typed) =>
-        matchesSearch(typed, [player.name, player.persona ?? ''])
-      }
+      filter={(player, typed) => matchesSearch(typed, [player.name])}
       disabled={disabled}
     >
       <Field
@@ -62,7 +57,7 @@ export const PlayerPicker = ({
           <Combobox.Input
             {...control}
             render={<TextInput />}
-            placeholder={query.isPending ? 'Lecture…' : 'Nom ou persona'}
+            placeholder={query.isPending ? 'Lecture…' : 'Nom du joueur'}
           />
         )}
       </Field>
@@ -83,8 +78,7 @@ export const PlayerPicker = ({
                   value={player}
                   className={styles.item}
                 >
-                  <span>{player.name}</span>
-                  <span className={styles.persona}>{player.persona}</span>
+                  {player.name}
                 </Combobox.Item>
               )}
             </Combobox.List>

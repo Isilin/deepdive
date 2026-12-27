@@ -7,14 +7,13 @@ import styles from './TeamDialog.module.css';
 import { useAuthUser } from '@/feature/auth';
 import {
   diveQuery,
-  diverName,
   PlaceSelects,
+  RemovalDialog,
   useChangeDive,
-  useRemoveMember,
   type DiveDetail,
 } from '@/feature/dive';
 import { PlayerPicker } from '@/feature/diver';
-import { ConfirmDialog, Modal, QueryState, TextButton } from '@/ui';
+import { Modal, QueryState, TextButton } from '@/ui';
 
 interface TeamDialogProps {
   id: string;
@@ -48,11 +47,10 @@ const Team = ({ id }: { id: string }) => {
 const Members = ({ dive }: { dive: DiveDetail }) => {
   const user = useAuthUser();
   const change = useChangeDive(dive.id);
-  const remove = useRemoveMember(dive.id);
   /** Kept while its dialog closes. */
   const [leaving, setLeaving] = useState<DiveDetail['members'][number]>();
   const [isRemoving, setIsRemoving] = useState(false);
-  const name = leaving && diverName(leaving);
+  const name = leaving?.name;
 
   return (
     <div className={styles.team}>
@@ -76,12 +74,11 @@ const Members = ({ dive }: { dive: DiveDetail }) => {
           return (
             <li key={member.dreadcastId}>
               <span className={styles.member}>
-                <b>{diverName(member)}</b>
+                <b>{member.name}</b>
                 {isOwn ? null : (
                   <TextButton
-                    aria-label={`Retirer ${diverName(member)} de l’équipe`}
+                    aria-label={`Retirer ${member.name} de l’équipe`}
                     onClick={() => {
-                      remove.reset();
                       setLeaving(member);
                       setIsRemoving(true);
                     }}
@@ -90,13 +87,7 @@ const Members = ({ dive }: { dive: DiveDetail }) => {
                   </TextButton>
                 )}
               </span>
-              <PlaceSelects
-                diveId={dive.id}
-                dreadcastId={member.dreadcastId}
-                name={diverName(member)}
-                roles={member.roles}
-                isOwnHand={isOwn && !dive.access.remove}
-              />
+              <PlaceSelects dive={dive} member={member} />
             </li>
           );
         })}
@@ -104,27 +95,20 @@ const Members = ({ dive }: { dive: DiveDetail }) => {
       <p className={styles.hint}>
         Qui devient opérateur sort de la Matrice : ses programmes sont coupés.
       </p>
-      <ConfirmDialog
+      <RemovalDialog
+        dive={dive}
+        member={leaving}
         open={isRemoving}
         onOpenChange={setIsRemoving}
         title={`Retirer ${name} de la plongée ?`}
         confirmLabel="Retirer"
         pendingLabel="Retrait…"
-        isPending={remove.isPending}
-        error={remove.error?.message}
-        onConfirm={() => {
-          if (leaving) {
-            remove.mutate(leaving.dreadcastId, {
-              onSuccess: () => setIsRemoving(false),
-            });
-          }
-        }}
       >
         <p>
           {name} ne verra plus la plongée. Ses PV et son chargement sont
           perdus&nbsp;; le journal garde ce qui s’est passé.
         </p>
-      </ConfirmDialog>
+      </RemovalDialog>
     </div>
   );
 };

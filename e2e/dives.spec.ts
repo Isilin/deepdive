@@ -18,14 +18,19 @@ const joinAsAnother = async (browser: Browser, request: APIRequestContext) => {
   return { page: await context.newPage(), player };
 };
 
-const keepSheet = async (page: Page, persona: string, specialty: string) => {
+const keepSheet = async (
+  page: Page,
+  name: string,
+  persona: string,
+  specialty: string,
+) => {
   await page.goto('/plongeurs/ma-fiche');
-  await page.getByLabel('Persona').fill(persona);
+  await page.getByLabel('Persona', { exact: true }).fill(persona);
   await page.getByLabel(specialty).check();
   // Storage 3, CPU 1.
   await page.getByLabel('UBA naturels').fill('150');
   await page.getByRole('button', { name: 'Enregistrer ma fiche' }).click();
-  await expect(heading(page, persona)).toBeVisible();
+  await expect(heading(page, name)).toBeVisible();
 };
 
 const createDive = async (page: Page, name: string) => {
@@ -110,8 +115,9 @@ test('the team, its places and its loadouts', async ({
 }) => {
   const chief = await signInAsNewPlayer(context, request);
   const diver = await joinAsAnother(browser, request);
+  const { name } = diver.player;
   const persona = `Raie ${diver.player.dreadcastId}`;
-  await keepSheet(diver.page, persona, 'Éclaireur');
+  await keepSheet(diver.page, name, persona, 'Éclaireur');
 
   await createDive(page, 'Descente');
   const diveUrl = page.url();
@@ -122,17 +128,33 @@ test('the team, its places and its loadouts', async ({
   ).toBeVisible();
 
   await addPlayer(page, diver.player.name);
-  const row = card(page, persona);
-  await expect(
-    row.getByLabel(`Poste de ${persona}`, { exact: true }),
-  ).toHaveValue('eclaireur');
-  await row.getByLabel(`Second poste de ${persona}`).selectOption('soutien');
-  await expect(row.getByLabel(`Second poste de ${persona}`)).toHaveValue(
-    'soutien',
-  );
-  const own = page.getByLabel(`Poste de ${chief.name}`, { exact: true });
+  const row = card(page, name);
+  await expect(row.getByLabel(`Poste de ${name}`)).toHaveValue('eclaireur');
+  await expect(page.getByText(persona)).toHaveCount(0);
+  // One leader: taking the lead relieves the former one.
+  const lead = (player: string) =>
+    page.getByRole('checkbox', { name: `Chef de plongée : ${player}` });
+  await lead(chief.name).check();
+  await lead(name).check();
+  await expect(lead(chief.name)).not.toBeChecked();
+  await expect(row.getByLabel(`Poste de ${name}`)).toHaveValue('eclaireur');
+  await lead(chief.name).check();
+  await expect(lead(name)).not.toBeChecked();
+  // The operator does nothing else: someone takes the lead after them.
+  const own = page.getByLabel(`Poste de ${chief.name}`);
   await own.selectOption('operateur');
+  const dialog = page.getByRole('dialog', { name: 'Passer le rôle de chef' });
+  const pass = dialog.getByRole('button', { name: 'Passer le rôle' });
+  await expect(pass).toBeDisabled();
+  await dialog.getByLabel('Nouveau chef de plongée').selectOption(name);
+  await expectNoOverflow(page);
+  await pass.click();
+  await expect(dialog).toHaveCount(0);
   await expect(page.getByText('Hors de la Matrice')).toBeVisible();
+  await expect(lead(chief.name)).toBeDisabled();
+  await expect(lead(name)).toBeChecked();
+  await lead(name).uncheck();
+  await expect(lead(name)).not.toBeChecked();
 
   // The diver takes a program of class II, then a second one.
   await diver.page.goto('/');
@@ -157,7 +179,7 @@ test('the team, its places and its loadouts', async ({
   await expectNoOverflow(diver.page);
   await diver.page.getByRole('link', { name: 'Retour à la plongée' }).click();
   await expect(
-    diver.page.getByText(`${persona} dépasse son stockage de 1 classe.`),
+    diver.page.getByText(`${name} dépasse son stockage de 1 classe.`),
   ).toBeVisible();
 
   // The operator sees it and moves one to the storage.
@@ -193,11 +215,9 @@ test('a team is kept and dives again', async ({
   await createDive(page, 'Première');
   await addPlayer(page, other.player.name);
   await card(page, other.player.name)
-    .getByLabel(`Poste de ${other.player.name}`, { exact: true })
+    .getByLabel(`Poste de ${other.player.name}`)
     .selectOption('defensif');
-  await expect(
-    page.getByLabel(`Second poste de ${other.player.name}`),
-  ).toBeEnabled();
+  await expect(page.getByLabel(`Poste de ${other.player.name}`)).toBeEnabled();
   await page.getByLabel('Garder comme équipe type').fill('Duo de nuit');
   await page.getByRole('button', { name: 'Garder' }).click();
   await expect(page.getByText(/^Duo de nuit est gardée/)).toBeVisible();

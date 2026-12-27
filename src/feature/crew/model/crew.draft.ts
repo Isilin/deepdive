@@ -1,7 +1,8 @@
 import type { Crew } from '../services/crew.api';
 
 import type { CrewPayload } from '@server/feature/crew/crew.schema';
-import { DIVE_NAME_MAX } from '@server/feature/dive/dive.rules';
+import { DIVE_NAME_MAX, isLeader } from '@server/feature/dive/dive.rules';
+import type { DiveRole } from '@server/feature/diver/diver.rules';
 
 export interface CrewDraft {
   name: string;
@@ -17,6 +18,21 @@ export const toCrewDraft = (crew?: Crew): CrewDraft => ({
   name: crew?.name ?? '',
   members: crew?.members ?? [],
 });
+
+/** Whoever takes the lead relieves the one who had it. */
+export const givePlaces = (
+  members: CrewDraft['members'],
+  member: CrewDraft['members'][number],
+  roles: DiveRole[],
+): CrewDraft['members'] =>
+  members.map((other) => {
+    if (other === member) {
+      return { ...member, roles };
+    }
+    return isLeader(roles)
+      ? { ...other, roles: other.roles.filter((role) => role !== 'chef') }
+      : other;
+  });
 
 /** Shared with the short form of a dive, which only asks for the name. */
 export const checkCrewName = (name: string): string | undefined => {
