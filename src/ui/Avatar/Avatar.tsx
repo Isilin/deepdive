@@ -2,13 +2,17 @@ import { useState } from 'react';
 
 import styles from './Avatar.module.css';
 
+/** Portrait of a player in the game. Its address follows the case of the name. */
+const playerAvatarUrl = (name: string) =>
+  `https://www.dreadcast.net/images/avatars/${encodeURIComponent(name)}.png`;
+
 interface AvatarProps {
   name: string;
   url: string | null;
   size?: 'sm' | 'md' | 'lg';
 }
 
-/** Portrait of a diver, or the first letter of their name. Decorative. */
+/** A portrait, or the first letter of the name. Decorative. */
 export const Avatar = ({ name, url, size = 'sm' }: AvatarProps) => {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   return (
@@ -27,3 +31,8 @@ export const Avatar = ({ name, url, size = 'sm' }: AvatarProps) => {
     </span>
   );
 };
+
+/** Portrait of the player, by the name of their character. */
+export const PlayerAvatar = (props: Omit<AvatarProps, 'url'>) => (
+  <Avatar {...props} url={playerAvatarUrl(props.name)} />
+);

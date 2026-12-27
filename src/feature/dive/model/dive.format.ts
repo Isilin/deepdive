@@ -1,5 +1,5 @@
 import { phaseOf, type DivePhase } from '@server/feature/dive/dive.rules';
-import type { DiveDetail, DiveSummary } from '@server/feature/dive/dive.schema';
+import type { DiveSummary } from '@server/feature/dive/dive.schema';
 
 const dateFormat = (year: boolean) =>
   new Intl.DateTimeFormat('fr-FR', {
@@ -26,13 +26,6 @@ export const formatDiveDate = (
     date.getFullYear() === now.getFullYear() ? THIS_YEAR : OTHER_YEAR
   ).format(date);
 };
-
-/** Known in the Matrix by their persona, else by their name. */
-export const diverName = (member: {
-  name: string;
-  persona?: string | null;
-  diver?: DiveDetail['members'][number]['diver'];
-}): string => member.persona ?? member.diver?.persona ?? member.name;
 
 /** A dive stays "to come" for a while: it may be under way. */
 const UNDER_WAY_MS = 12 * 3_600_000;

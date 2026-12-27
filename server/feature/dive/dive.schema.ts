@@ -4,6 +4,7 @@ import { DreadcastId } from '../../platform/fields.js';
 import { DiveRoleSchema } from '../diver/diver.schema.js';
 import { PROGRAM_SCOPES, PROGRAM_TYPES } from '../program/program.rules.js';
 import {
+  areMemberRoles,
   BRIEFING_MAX,
   DIVE_NAME_MAX,
   MEMBER_ROLES_MAX,
@@ -14,11 +15,11 @@ import {
 
 const Location = z.enum(PROGRAM_LOCATIONS);
 
-/** Places of a member, the main one first. */
+/** The lead if they have it, then the place of a member. */
 export const MemberRoles = z
   .array(DiveRoleSchema)
   .max(MEMBER_ROLES_MAX)
-  .refine((roles) => new Set(roles).size === roles.length);
+  .refine(areMemberRoles);
 
 /** What the caller may do. */
 export const DiveAccess = z.object({
@@ -60,8 +61,6 @@ export const DiveMember = z
     /** null: the player has no sheet, their storage is unknown. */
     diver: z
       .object({
-        persona: z.string(),
-        avatarUrl: z.string().nullable(),
         naturalUba: z.number(),
         equipmentUba: z.number(),
       })
@@ -105,11 +104,12 @@ export const DiveSummary = z
     objective: z.string(),
     startedAt: z.string().nullable(),
     endedAt: z.string().nullable(),
+    /** The caller created it or is in the team. */
+    isOwn: z.boolean(),
     members: z.array(
       z.object({
         dreadcastId: z.string(),
         name: z.string(),
-        persona: z.string().nullable(),
         roles: z.array(DiveRoleSchema),
       }),
     ),
@@ -147,7 +147,12 @@ export const ReportPayload = z.object({
 export type ReportPayload = z.infer<typeof ReportPayload>;
 
 export const AddMemberPayload = z.object({ dreadcastId: DreadcastId });
-export const RolesPayload = z.object({ roles: MemberRoles });
+export const RolesPayload = z.object({
+  roles: MemberRoles,
+  /** Who takes the lead when this member gives it up. */
+  successor: DreadcastId.optional(),
+});
+export const LeaveQuery = RolesPayload.pick({ successor: true });
 export const ApplyCrewPayload = z.object({ crewId: z.uuid() });
 export const LoadPayload = z.object({ location: Location });
 

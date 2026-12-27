@@ -8,10 +8,16 @@ import {
 } from '@server/feature/program/program.rules';
 import type { ProgramSummary } from '@server/feature/program/program.schema';
 
+const PROGRAM_VIEWS = ['miens', 'autres'] as const;
+type ProgramView = (typeof PROGRAM_VIEWS)[number];
+
 /** Filters of the catalogue, in the address: a link shares them. */
 export interface ProgramFilters {
-  /** "miens": the player's own programs, and those given to them. */
-  vue?: 'miens';
+  /**
+   * "miens": the player's own programs, and those given to them. "autres":
+   * the personal programs of the others, for who may read them.
+   */
+  vue?: ProgramView;
   q?: string;
   type?: ProgramType;
   classe?: number;
@@ -23,13 +29,14 @@ export interface ProgramFilters {
 export const parseProgramFilters = (
   search: Record<string, unknown>,
 ): ProgramFilters => {
+  const vue = PROGRAM_VIEWS.find((value) => value === search.vue);
   const type = PROGRAM_TYPES.find((value) => value === search.type);
   const portee = PROGRAM_SCOPES.find((value) => value === search.portee);
   const classe = Number(search.classe);
   const text = (value: unknown) =>
     typeof value === 'string' || typeof value === 'number' ? String(value) : '';
   return {
-    ...(search.vue === 'miens' && { vue: 'miens' as const }),
+    ...(vue && { vue }),
     ...(text(search.q) && { q: text(search.q) }),
     ...(type && { type }),
     ...(Number.isInteger(classe) &&
@@ -52,11 +59,14 @@ export const programsInView = (
   programs: ReadonlyArray<ProgramSummary>,
   { vue }: ProgramFilters,
 ) =>
-  programs.filter((program) =>
-    vue === 'miens'
-      ? program.relation !== null
-      : program.visibility === 'libre',
-  );
+  programs.filter(({ relation, visibility }) => {
+    if (vue === 'miens') {
+      return relation !== null;
+    }
+    return vue === 'autres'
+      ? relation === null && visibility === 'perso'
+      : visibility === 'libre';
+  });
 
 export const filterPrograms = (
   programs: ReadonlyArray<ProgramSummary>,

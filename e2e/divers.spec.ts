@@ -2,10 +2,11 @@ import { expect, test } from '@playwright/test';
 
 import { signInAsNewPlayer } from './session';
 
-test('a player keeps their sheet, and everyone reads it', async ({
+test('a player keeps their sheet, and everyone reads it but the persona', async ({
   page,
   context,
   request,
+  browser,
 }) => {
   const player = await signInAsNewPlayer(context, request);
   const persona = `Persona ${player.dreadcastId}`;
@@ -14,10 +15,10 @@ test('a player keeps their sheet, and everyone reads it', async ({
   await page.getByRole('link', { name: 'Créer ma fiche' }).click();
   await page.getByLabel('UBA naturels').fill('beaucoup');
   await page.getByRole('button', { name: 'Enregistrer ma fiche' }).click();
-  await expect(page.getByLabel('Persona')).toBeFocused();
+  await expect(page.getByLabel('Persona', { exact: true })).toBeFocused();
   await expect(page.getByText(/^Entrez un nombre entier/)).toBeVisible();
 
-  await page.getByLabel('Persona').fill(persona);
+  await page.getByLabel('Persona', { exact: true }).fill(persona);
   await page.getByLabel('Éclaireur').check();
   await page.getByLabel('UBA naturels').fill('225');
   await page.getByLabel('Bonus d’équipement').fill('30');
@@ -27,8 +28,9 @@ test('a player keeps their sheet, and everyone reads it', async ({
   await page.getByRole('button', { name: 'Enregistrer ma fiche' }).click();
 
   await expect(
-    page.getByRole('heading', { level: 1, name: persona }),
+    page.getByRole('heading', { level: 1, name: player.name }),
   ).toBeVisible();
+  await expect(page.getByText(persona)).toBeVisible();
   await page.getByRole('link', { name: 'Modifier ma fiche' }).click();
   await expect(page.getByLabel('Éclaireur')).toBeChecked();
 
@@ -39,13 +41,24 @@ test('a player keeps their sheet, and everyone reads it', async ({
   await expect(row).toContainText('Éclaireur');
   await row.click();
   await expect(page).toHaveURL(`/plongeurs/${player.dreadcastId}`);
+
+  const other = await browser.newContext();
+  await signInAsNewPlayer(other, request);
+  const reader = await other.newPage();
+  await reader.goto(`/plongeurs/${player.dreadcastId}`);
+  await expect(
+    reader.getByRole('heading', { level: 1, name: player.name }),
+  ).toBeVisible();
+  await expect(reader.getByText('5 classes')).toBeVisible();
+  await expect(reader.getByText(persona)).toHaveCount(0);
+  await other.close();
 });
 
 test('nobody else can change a sheet', async ({ page, context, request }) => {
   await signInAsNewPlayer(context, request);
   await page.goto('/plongeurs/00003');
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Abysse' }),
+    page.getByRole('heading', { level: 1, name: 'Chef test' }),
   ).toBeVisible();
   await expect(page.getByRole('link', { name: /Modifier/ })).toHaveCount(0);
 

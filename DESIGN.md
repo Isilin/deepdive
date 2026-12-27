@@ -132,7 +132,9 @@ La profondeur vient des fonds et d'une bordure de 1px. Seul ce qui flotte (menu 
 - **Field, TextInput, TextArea, SelectInput, CheckField, ChoiceGroup** : libellé au-dessus, aide et erreur dessous ; « facultatif » se dit à côté du libellé. L'erreur s'affiche à l'envoi et le premier champ fautif prend le focus. Texte en 16px sur téléphone, sinon iOS agrandit la page.
 - **Panel, Columns, Facts** : une fiche se lit en deux colonnes, l'essentiel chiffré à gauche (320px) ; sous 1040px il passe en premier.
 - **Gauge** : une case par classe de programme, en violet, puis en ambre au-delà de la capacité ; le chiffre et « Dépassé de 1 » sont toujours écrits.
-- **RoleSelects** : le poste et le second poste d'un joueur, côte à côte ou l'un sous l'autre selon la place.
+- **RoleSelects** : le poste d'un joueur, puis la case « Chef » en plus du poste, grisée pour l'opérateur.
+- **Avatar, PlayerAvatar** : l'image de la persona, là où elle se montre ; le portrait du jeu partout ailleurs, ou l'initiale.
+- **ViewNav** : plusieurs vues d'une même page, chacune à son adresse, soulignées de violet.
 - **TextButton** : une petite action dans une ligne (« Stocker », « Retirer »), un mot souligné plutôt qu'une boîte ; elle agit aussitôt.
 - **Fiche de plongée** : le briefing et ce qu'il faut vérifier, sa propre carte puis celles des autres, enfin les réglages de l'équipe. Sur ordinateur, ces réglages passent sous le briefing.
 - **Écran de direct** : le timer (34px), l'heure et la connexion perdue restent en haut ; un panneau par plongeur, avec son portrait (48px), le journal à droite sur toute la hauteur. Un plongeur voit d'abord son panneau en grand, puis l'équipe en résumé ; une bascule donne l'autre vue. Sur téléphone, une barre garde le timer et les PV de chacun sous le menu.

@@ -72,9 +72,22 @@ describe('personal programs', () => {
   it('are seen by their authors and the divers they are given to', async () => {
     const { id } = await as(author).create(payload({ name: 'Secret' }));
     expect(await names(author)).toContain('Secret');
-    for (const other of [friend, stranger, admin]) {
+    for (const other of [friend, stranger]) {
       expect(await names(other)).not.toContain('Secret');
       await expect(as(other).get(id)).rejects.toMatchObject({ status: 404 });
+    }
+    // An admin reads it, no more.
+    expect(await as(admin).get(id)).toMatchObject({
+      relation: null,
+      canEdit: false,
+      grants: null,
+    });
+    for (const attempt of [
+      as(admin).publish(id, version),
+      as(admin).setVisibility(id, 'libre'),
+      as(admin).give(id, admin.dreadcastId),
+    ]) {
+      await expect(attempt).rejects.toMatchObject({ status: 403 });
     }
 
     await as(author).give(id, friend.dreadcastId);
@@ -133,7 +146,7 @@ describe('shared programs', () => {
       status: 403,
     });
     await as(author).setVisibility(id, 'perso');
-    await expect(as(admin).get(id)).rejects.toMatchObject({ status: 404 });
+    expect((await as(admin).get(id)).canEdit).toBe(false);
   });
 
   it('are deleted with everything they hold', async () => {

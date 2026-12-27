@@ -10,7 +10,7 @@ const TEAM = [
   { playerId: '00003', roles: ['chef', 'offensif'] },
   { playerId: '00002', roles: ['operateur'] },
   { playerId: '00004', roles: ['eclaireur'] },
-  { playerId: '00005', roles: ['soutien', 'defensif'] },
+  { playerId: '00005', roles: ['soutien'] },
 ];
 
 /** By name, in the shared catalogue (imported-programs/). */
@@ -130,11 +130,11 @@ const seedEndedDive = async (connection: MigrationConnection) => {
       `INSERT INTO public.dive_event
          (dive_id, at, kind, actor_id, actor_name, member_id, member_name,
           program_name, other_program_name, value)
-       SELECT d.id, d.started_at + make_interval(mins => $2), $3, a.player_id,
-         a.name, m.player_id, m.name, $6, $7, $8
+       SELECT d.id, d.started_at + make_interval(mins => $2), $3,
+         a.dreadcast_id, a.name, m.dreadcast_id, m.name, $6, $7, $8
        FROM public.dive d
-       JOIN public.live_member a ON a.dive_id = d.id AND a.player_id = $4
-       LEFT JOIN public.live_member m ON m.dive_id = d.id AND m.player_id = $5
+       JOIN public.player a ON a.dreadcast_id = $4
+       LEFT JOIN public.player m ON m.dreadcast_id = $5
        WHERE d.id = $1`,
       [
         ENDED_DIVE_ID,

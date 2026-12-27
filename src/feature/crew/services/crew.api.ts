@@ -25,7 +25,7 @@ const WRITE: ApiCallOptions = {
   apiMessage: true,
 };
 
-/** Only their owner changes them, but names and personas move. */
+/** Only their owner changes them, but names move. */
 const STALE_TIME = 30_000;
 
 export const crewsQuery = queryOptions({

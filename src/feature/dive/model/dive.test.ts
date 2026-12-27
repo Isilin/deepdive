@@ -16,6 +16,7 @@ const summary = (id: string, scheduledAt: string | null): DiveSummary => ({
   scheduledAt,
   startedAt: null,
   endedAt: null,
+  isOwn: true,
   objective: '',
   members: [],
 });
@@ -42,7 +43,7 @@ const member = (change: Partial<DiveMember> = {}): DiveMember => ({
   name: 'Alice',
   roles: ['soutien'],
   // Storage 3, CPU 1.
-  diver: { persona: 'Aria', avatarUrl: null, naturalUba: 150, equipmentUba: 0 },
+  diver: { naturalUba: 150, equipmentUba: 0 },
   programs: [],
   ...change,
 });
@@ -128,7 +129,7 @@ describe('alerts', () => {
     ).toEqual([
       'Aucun opérateur : personne ne pourra échanger de programme en plongée.',
       'Aucun chef de plongée.',
-      'Aria dépasse son stockage de 1 classe.',
+      'Alice dépasse son stockage de 1 classe.',
       'Bob n’a pas de fiche : stockage inconnu.',
     ]);
   });

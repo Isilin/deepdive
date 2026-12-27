@@ -88,9 +88,9 @@ const membersOf = async (tx: Tx, id: string) => {
   const rows = await tx
     .select({
       dreadcastId: live_member.player_id,
-      name: live_member.name,
-      playerName: player.name,
-      avatarUrl: live_member.avatar_url,
+      name: player.name,
+      persona: sql<string | null>`known.persona`,
+      avatarUrl: sql<string | null>`known.avatar_url`,
       pv: live_member.pv,
       naturalUba: live_member.natural_uba,
       equipmentUba: live_member.equipment_uba,
@@ -105,6 +105,10 @@ const membersOf = async (tx: Tx, id: string) => {
       ),
     )
     .innerJoin(player, eq(player.dreadcast_id, live_member.player_id))
+    .leftJoin(
+      sql`private.live_personas(${id}::uuid) AS known`,
+      sql`known.player_id = ${live_member.player_id}`,
+    )
     .where(eq(live_member.dive_id, id))
     .orderBy(asc(dive_member.arrival));
   const programs = await programsOf(tx, id);

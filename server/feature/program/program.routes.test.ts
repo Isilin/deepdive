@@ -133,19 +133,22 @@ describe('programs', () => {
     expect((await create({ ...body, ...change })).status).toBe(400);
   });
 
-  it('keeps the author links to the admins', async () => {
+  it('keeps the author links to the admins, and says nothing of them', async () => {
     const link = (token: string) =>
       request('/api/admin/author-links', {
         method: 'POST',
         token,
         body: { name: 'Inconnue', dreadcastId: TEST_USER.dreadcastId },
       });
-    expect((await link(VALID_TOKEN)).status).toBe(403);
+    const unknown = await request('/api/inconnue', { token: VALID_TOKEN });
+    for (const response of [
+      await link(VALID_TOKEN),
+      await request('/api/admin/unlinked-authors', { token: VALID_TOKEN }),
+    ]) {
+      expect(response.status).toBe(unknown.status);
+      expect(await response.text()).toBe(await unknown.clone().text());
+    }
     expect((await link(ADMIN_TOKEN)).status).toBe(404);
-    expect(
-      (await request('/api/admin/unlinked-authors', { token: VALID_TOKEN }))
-        .status,
-    ).toBe(403);
     expect(
       (await request('/api/admin/unlinked-authors', { token: ADMIN_TOKEN }))
         .status,

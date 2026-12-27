@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
+import { shownName } from '../model/live.format';
 import {
   defaultView,
   diversOf,
@@ -187,10 +188,11 @@ const TeamBar = ({
   isLinked: boolean;
 }) => (
   <ul className={styles.teamBar} aria-label="État de l’équipe">
-    {members.map(({ dreadcastId, name, pv }) => {
+    {members.map((member) => {
+      const { dreadcastId, pv } = member;
       const state = (
         <>
-          <span>{name}</span>
+          <span>{shownName(member)}</span>
           <PvBadge pv={pv} compact />
         </>
       );

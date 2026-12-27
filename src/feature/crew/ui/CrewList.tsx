@@ -8,9 +8,9 @@ import { buttonClass, QueryState, StatePanel } from '@/ui';
 import Routes from '@/utils/routes';
 import { DIVE_ROLE_LABELS } from '@server/feature/diver/diver.rules';
 
-const describe = ({ persona, name, roles }: Crew['members'][number]) => {
+const describe = ({ name, roles }: Crew['members'][number]) => {
   const places = roles.map((role) => DIVE_ROLE_LABELS[role]).join(', ');
-  return places ? `${persona ?? name} (${places})` : (persona ?? name);
+  return places ? `${name} (${places})` : name;
 };
 
 export const CrewList = () => {

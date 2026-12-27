@@ -14,6 +14,7 @@ import { programsQuery, type ProgramSummary } from '../services/program.api';
 import styles from './ProgramCatalogue.module.css';
 import { ProgramList } from './ProgramList';
 
+import { useAuthUser } from '@/feature/auth';
 import {
   Button,
   buttonClass,
@@ -21,6 +22,7 @@ import {
   SelectInput,
   StatePanel,
   TextInput,
+  ViewNav,
 } from '@/ui';
 import Routes from '@/utils/routes';
 import {
@@ -34,30 +36,34 @@ interface ProgramCatalogueProps {
   onChange: (filters: ProgramFilters) => void;
 }
 
-/** The address alone does not tell the two views apart. */
-const EXACT = { exact: true, includeSearch: true };
-
 export const ProgramCatalogue = (props: ProgramCatalogueProps) => {
   const query = useQuery(programsQuery);
+  const user = useAuthUser();
+  const { vue } = props.filters;
   return (
     <>
-      <nav className={styles.views} aria-label="Catalogues">
-        <Link
-          to={Routes.programs}
-          activeOptions={EXACT}
-          aria-current={props.filters.vue ? undefined : 'page'}
-        >
-          Catalogue libre
-        </Link>
-        <Link
-          to={Routes.programs}
-          search={{ vue: 'miens' }}
-          activeOptions={EXACT}
-          aria-current={props.filters.vue ? 'page' : undefined}
-        >
-          Mes programmes
-        </Link>
-      </nav>
+      <ViewNav
+        label="Catalogues"
+        views={[
+          { label: 'Catalogue libre', to: Routes.programs, isCurrent: !vue },
+          {
+            label: 'Mes programmes',
+            to: Routes.programs,
+            search: { vue: 'miens' },
+            isCurrent: vue === 'miens',
+          },
+          ...(user?.role === 'admin'
+            ? [
+                {
+                  label: 'Programmes des autres',
+                  to: Routes.programs,
+                  search: { vue: 'autres' as const },
+                  isCurrent: vue === 'autres',
+                },
+              ]
+            : []),
+        ]}
+      />
       <QueryState query={query} loading="Lecture du catalogue…">
         {(programs) => (
           <View programs={programsInView(programs, props.filters)} {...props} />

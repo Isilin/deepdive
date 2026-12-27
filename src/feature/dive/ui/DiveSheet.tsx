@@ -6,11 +6,12 @@ import { teamAlerts } from '../model/dive.team';
 import {
   useChangeDive,
   useDeleteDive,
-  useRemoveMember,
   type DiveDetail,
+  type DiveMember,
 } from '../services/dive.api';
 import styles from './DiveSheet.module.css';
 import { MemberCard } from './MemberCard';
+import { RemovalDialog } from './RemovalDialog';
 
 import { useAuthUser } from '@/feature/auth';
 import { CrewLoader, CrewSaver } from '@/feature/crew';
@@ -53,8 +54,8 @@ export const DiveSheet = ({ dive }: { dive: DiveDetail }) => {
         )}
       </div>
       <div className={styles.tools}>
-        <TeamPanel dive={dive} />
-        <EndPanel dive={dive} ownId={members.find(isOwn)?.dreadcastId} />
+        <TeamPanel dive={dive} isMember={members.some(isOwn)} />
+        <EndPanel dive={dive} own={members.find(isOwn)} />
       </div>
     </div>
   );
@@ -93,9 +94,15 @@ const Briefing = ({ dive }: { dive: DiveDetail }) => {
 };
 
 /** Who joins the team, and keeping it for the next dives. */
-const TeamPanel = ({ dive }: { dive: DiveDetail }) => {
+const TeamPanel = ({
+  dive,
+  isMember,
+}: {
+  dive: DiveDetail;
+  isMember: boolean;
+}) => {
   const change = useChangeDive(dive.id);
-  const canSave = dive.members.length > 0;
+  const canSave = dive.members.length > 0 && (isMember || dive.access.manage);
   if (!dive.access.manage && !canSave) {
     return null;
   }
@@ -107,7 +114,7 @@ const TeamPanel = ({ dive }: { dive: DiveDetail }) => {
           <>
             <PlayerPicker
               label="Ajouter un plongeur"
-              hint="Il verra la plongée aussitôt, avec ses postes habituels."
+              hint="Il verra la plongée aussitôt, à son poste habituel."
               excluded={dive.members.map(({ dreadcastId }) => dreadcastId)}
               onPick={({ dreadcastId }) =>
                 change.mutate({ action: 'add', dreadcastId })
@@ -131,70 +138,68 @@ const TeamPanel = ({ dive }: { dive: DiveDetail }) => {
 };
 
 /** Leaving the team, and deleting the dive. */
-const EndPanel = ({ dive, ownId }: { dive: DiveDetail; ownId?: string }) => {
+const EndPanel = ({ dive, own }: { dive: DiveDetail; own?: DiveMember }) => {
   const navigate = useNavigate();
-  const leave = useRemoveMember(dive.id);
   const remove = useDeleteDive(dive.id);
   const [asking, setAsking] = useState<'leave' | 'delete' | null>(null);
-  const isLeaving = asking === 'leave';
-  const action = isLeaving ? leave : remove;
   const isCreator = dive.access.remove;
-
-  const ask = (what: 'leave' | 'delete') => {
-    leave.reset();
-    remove.reset();
-    setAsking(what);
-  };
-  const confirm = () => {
-    const goBack = () => void navigate({ to: Routes.dives, replace: true });
-    if (!isLeaving) {
-      remove.mutate(undefined, { onSuccess: goBack });
-    } else if (ownId !== undefined) {
-      // The creator still runs the dive from outside the team.
-      leave.mutate(ownId, {
-        onSuccess: isCreator ? () => setAsking(null) : goBack,
-      });
+  const goBack = () => void navigate({ to: Routes.dives, replace: true });
+  const close = (open: boolean) => {
+    if (!open) {
+      setAsking(null);
     }
   };
 
-  if (ownId === undefined && !isCreator) {
+  if (!own && !isCreator) {
     return null;
   }
   return (
     <div className={styles.end}>
-      {ownId === undefined ? null : (
-        <Button onClick={() => ask('leave')}>Quitter l’équipe</Button>
-      )}
-      {isCreator ? (
-        <Button onClick={() => ask('delete')}>Supprimer la plongée</Button>
+      {own ? (
+        <Button onClick={() => setAsking('leave')}>Quitter l’équipe</Button>
       ) : null}
-      <ConfirmDialog
-        open={asking !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setAsking(null);
-          }
-        }}
-        title={isLeaving ? 'Quitter l’équipe ?' : `Supprimer ${dive.name} ?`}
-        confirmLabel={isLeaving ? 'Quitter' : 'Supprimer'}
-        pendingLabel={isLeaving ? 'Départ…' : 'Suppression…'}
-        isPending={action.isPending}
-        error={action.error?.message}
-        onConfirm={confirm}
+      {isCreator ? (
+        <Button
+          onClick={() => {
+            remove.reset();
+            setAsking('delete');
+          }}
+        >
+          Supprimer la plongée
+        </Button>
+      ) : null}
+      <RemovalDialog
+        dive={dive}
+        member={own}
+        open={asking === 'leave'}
+        onOpenChange={close}
+        title="Quitter l’équipe ?"
+        confirmLabel="Quitter"
+        pendingLabel="Départ…"
+        // The creator still runs the dive from outside the team.
+        onRemoved={isCreator ? undefined : goBack}
       >
-        {isLeaving ? (
-          <p>
-            Votre chargement sera perdu.{' '}
-            {isCreator
-              ? 'Vous pourrez toujours organiser la plongée.'
-              : 'Vous ne verrez plus cette plongée, sauf si l’on vous y remet.'}
-          </p>
-        ) : (
-          <p>
-            La plongée, son équipe et ses chargements disparaissent pour tout le
-            monde. Rien ne permet de les récupérer.
-          </p>
-        )}
+        <p>
+          Votre chargement sera perdu.{' '}
+          {isCreator
+            ? 'Vous pourrez toujours organiser la plongée.'
+            : 'Vous ne verrez plus cette plongée, sauf si l’on vous y remet.'}
+        </p>
+      </RemovalDialog>
+      <ConfirmDialog
+        open={asking === 'delete'}
+        onOpenChange={close}
+        title={`Supprimer ${dive.name} ?`}
+        confirmLabel="Supprimer"
+        pendingLabel="Suppression…"
+        isPending={remove.isPending}
+        error={remove.error?.message}
+        onConfirm={() => remove.mutate(undefined, { onSuccess: goBack })}
+      >
+        <p>
+          La plongée, son équipe et ses chargements disparaissent pour tout le
+          monde. Rien ne permet de les récupérer.
+        </p>
       </ConfirmDialog>
     </div>
   );

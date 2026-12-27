@@ -37,6 +37,12 @@ export const formatRoles = ({ roles }: Pick<LiveMember, 'roles'>): string =>
     ? roles.map((role) => DIVE_ROLE_LABELS[role]).join(', ')
     : 'Sans poste';
 
+/** Known in the Matrix by their persona, for those who may read it. */
+export const shownName = ({
+  name,
+  persona,
+}: Pick<LiveMember, 'name' | 'persona'>): string => persona ?? name;
+
 export interface JournalLine {
   text: string;
   /** Wounds that leave little: 2 PV, then 1 and 0. */

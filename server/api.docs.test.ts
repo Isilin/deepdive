@@ -17,6 +17,8 @@ describe('API documentation', () => {
     expect(Object.keys(document.paths)).toEqual(
       expect.arrayContaining(['/api/auth/me', '/api/health']),
     );
+    // Anyone reads it: it does not tell what an admin can do.
+    expect(JSON.stringify(document.paths)).not.toMatch(/admin/i);
   });
 
   it('serves the reference page', async () => {

@@ -10,3 +10,7 @@
   margin: var(--space-3) 0 0;
   color: var(--danger);
 }
+
+.fields {
+  margin-top: var(--space-4);
+}

@@ -17,3 +17,4 @@ export * from './RouteError';
 export * from './StatePanel';
 export * from './Switch';
 export * from './Tag';
+export * from './ViewNav';

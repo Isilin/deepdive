@@ -9,13 +9,16 @@ import { Diver } from './diver.schema.js';
 
 const decode = decodeRows(z.array(Diver));
 
+/** Rows of the personas the caller may know. */
+const personas = sql`private.personas() AS known`;
+
 const selectDivers = (tx: Tx) =>
   tx
     .select({
       dreadcastId: player.dreadcast_id,
       name: player.name,
-      persona: diver.persona,
-      avatarUrl: diver.avatar_url,
+      persona: sql<string | null>`known.persona`,
+      avatarUrl: sql<string | null>`known.avatar_url`,
       specialties: diver.specialties,
       naturalUba: diver.natural_uba,
       equipmentUba: diver.equipment_uba,
@@ -23,6 +26,7 @@ const selectDivers = (tx: Tx) =>
     })
     .from(diver)
     .innerJoin(player, eq(player.dreadcast_id, diver.player_id))
+    .leftJoin(personas, sql`known.player_id = ${diver.player_id}`)
     .$dynamic();
 
 const getDiver = async (tx: Tx, dreadcastId: string) =>
@@ -33,7 +37,7 @@ const getDiver = async (tx: Tx, dreadcastId: string) =>
 export const makeDiverRepo = (db: Db, caller: Caller): DiverRepo => ({
   list: () =>
     withUser(db, caller, async (tx) =>
-      decode(await selectDivers(tx).orderBy(sql`lower(${diver.persona})`)),
+      decode(await selectDivers(tx).orderBy(sql`lower(${player.name})`)),
     ),
   get: (dreadcastId) => withUser(db, caller, (tx) => getDiver(tx, dreadcastId)),
   saveOwn: (payload) =>
@@ -57,13 +61,8 @@ export const makeDiverRepo = (db: Db, caller: Caller): DiverRepo => ({
   players: () =>
     withUser(db, caller, (tx) =>
       tx
-        .select({
-          dreadcastId: player.dreadcast_id,
-          name: player.name,
-          persona: diver.persona,
-        })
+        .select({ dreadcastId: player.dreadcast_id, name: player.name })
         .from(player)
-        .leftJoin(diver, eq(diver.player_id, player.dreadcast_id))
         .orderBy(asc(sql`lower(${player.name})`)),
     ),
 });

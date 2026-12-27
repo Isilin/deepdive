@@ -151,7 +151,12 @@ describe('dives', () => {
       200,
     );
 
-    expect((await call(other, 'DELETE')).status).toBe(204);
+    // They lead: someone does after them.
+    expect((await call(other, 'DELETE')).status).toBe(422);
+    expect(
+      (await call(`${other}?successor=${TEST_USER.dreadcastId}`, 'DELETE'))
+        .status,
+    ).toBe(204);
     expect(await (await call('/dives')).json()).toMatchObject({
       dives: [{ id: dive.id, members: [{ name: TEST_USER.name }] }],
     });

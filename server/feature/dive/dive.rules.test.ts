@@ -1,19 +1,26 @@
 import { describe, expect, it } from 'vite-plus/test';
 
 import {
+  areMemberRoles,
   byName,
   cpuChoices,
   defaultRoles,
   managesDive,
   storageUsed,
+  successorsOf,
 } from './dive.rules.js';
 
 describe('defaultRoles', () => {
-  it('takes the first two specialties', () => {
+  it('takes the lead and one place', () => {
     expect(defaultRoles(['chef', 'offensif', 'soutien'], [])).toEqual([
       'chef',
       'offensif',
     ]);
+    expect(defaultRoles(['offensif', 'soutien', 'chef'], [])).toEqual([
+      'chef',
+      'offensif',
+    ]);
+    expect(defaultRoles(['soutien', 'defensif'], [])).toEqual(['soutien']);
     expect(defaultRoles([], [])).toEqual([]);
   });
 
@@ -32,6 +39,38 @@ describe('defaultRoles', () => {
       'soutien',
     ]);
   });
+});
+
+it('holds one place, the lead on top of it, the operator apart', () => {
+  for (const roles of [
+    [],
+    ['chef'],
+    ['operateur'],
+    ['soutien'],
+    ['chef', 'soutien'],
+  ] as const) {
+    expect(areMemberRoles(roles), roles.join()).toBe(true);
+  }
+  for (const roles of [
+    ['soutien', 'defensif'],
+    ['soutien', 'chef'],
+    ['chef', 'operateur'],
+    ['operateur', 'soutien'],
+    ['chef', 'chef'],
+    ['chef', 'soutien', 'mobilite'],
+  ] as const) {
+    expect(areMemberRoles(roles), roles.join()).toBe(false);
+  }
+});
+
+it('finds who can lead after someone', () => {
+  const team = [
+    { dreadcastId: '1', roles: ['chef'] as const },
+    { dreadcastId: '2', roles: ['operateur'] as const },
+    { dreadcastId: '3', roles: [] },
+  ];
+  expect(successorsOf(team, '1')).toEqual([team[2]]);
+  expect(successorsOf(team.slice(0, 2), '1')).toEqual([]);
 });
 
 it('lets the leader and the operator run the dive', () => {

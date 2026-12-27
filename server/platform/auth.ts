@@ -1,8 +1,6 @@
 import type { Hono, MiddlewareHandler } from 'hono';
 import { createMiddleware } from 'hono/factory';
 
-import { forbidden } from './http-errors.js';
-
 export type Role = 'admin' | 'user';
 
 /**
@@ -45,11 +43,14 @@ export interface Auth {
   readonly optionalUser: MiddlewareHandler<{ Variables: MaybeUserVariables }>;
 }
 
-/** After requireUser: admins only (403 otherwise). */
+/**
+ * After requireUser: admins only. The others get the answer of an address that
+ * does not exist: nobody learns that there are admins, nor what they can do.
+ */
 export const requireAdmin = createMiddleware<{ Variables: UserVariables }>(
   async (c, next) => {
     if (c.var.user.role !== 'admin') {
-      throw forbidden('Réservé aux administrateurs.');
+      return c.notFound();
     }
     await next();
   },

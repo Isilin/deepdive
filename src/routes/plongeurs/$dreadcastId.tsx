@@ -63,12 +63,8 @@ const DiverPage = () => {
   return (
     <>
       <PageHeader
-        title={query.data?.persona ?? 'Plongeur'}
-        subtitle={
-          query.data
-            ? `Persona de ${query.data.name}, ID ${query.data.dreadcastId}`
-            : undefined
-        }
+        title={query.data?.name ?? 'Plongeur'}
+        subtitle={query.data ? `ID ${query.data.dreadcastId}` : undefined}
         actions={
           isOwn && query.data ? (
             <Link to={Routes.ownDiver} className={buttonClass('primary')}>
@@ -99,7 +95,7 @@ const DiverPage = () => {
                   </Link>
                 }
               >
-                <p>Ce joueur n’a pas encore déclaré sa persona.</p>
+                <p>Ce joueur n’a pas encore rempli sa fiche.</p>
               </StatePanel>
             )
           }

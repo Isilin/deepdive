@@ -102,7 +102,7 @@ export const DiverForm = ({ diver }: { diver?: Diver }) => {
         <form className={styles.form} noValidate onSubmit={submit}>
           <Field
             label="Persona"
-            hint="Votre nom dans la Matrice."
+            hint="Votre nom dans la Matrice. Dans l’équipe, seul l’opérateur le voit, le temps d’une plongée."
             error={errors.persona}
           >
             {(control) => (
@@ -114,9 +114,9 @@ export const DiverForm = ({ diver }: { diver?: Diver }) => {
             )}
           </Field>
           <Field
-            label="Avatar"
+            label="Avatar de la persona"
             optional
-            hint="Adresse d’une image déjà en ligne."
+            hint="Adresse d’une image déjà en ligne. Aussi secret que la persona."
             error={errors.avatarUrl}
           >
             {(control) => (

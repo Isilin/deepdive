@@ -17,14 +17,19 @@ const joinAsAnother = async (browser: Browser, request: APIRequestContext) => {
   return { page: await context.newPage(), player };
 };
 
-const keepSheet = async (page: Page, persona: string, specialty: string) => {
+const keepSheet = async (
+  page: Page,
+  name: string,
+  persona: string,
+  specialty: string,
+) => {
   await page.goto('/plongeurs/ma-fiche');
-  await page.getByLabel('Persona').fill(persona);
+  await page.getByLabel('Persona', { exact: true }).fill(persona);
   await page.getByLabel(specialty).check();
   // Storage 3, CPU 1.
   await page.getByLabel('UBA naturels').fill('150');
   await page.getByRole('button', { name: 'Enregistrer ma fiche' }).click();
-  await expect(heading(page, persona)).toBeVisible();
+  await expect(heading(page, name)).toBeVisible();
 };
 
 const panel = (page: Page, name: string) =>
@@ -61,11 +66,12 @@ test('a dive is lived by its operator and a diver', async ({
   browser,
 }) => {
   test.slow();
-  await signInAsNewPlayer(context, request);
+  const operator = await signInAsNewPlayer(context, request);
   const diver = await joinAsAnother(browser, request);
+  const witness = await joinAsAnother(browser, request);
   const persona = `Raie ${diver.player.dreadcastId}`;
-  await keepSheet(page, 'Tour', 'Opérateur');
-  await keepSheet(diver.page, persona, 'Éclaireur');
+  await keepSheet(page, operator.name, 'Tour', 'Opérateur');
+  await keepSheet(diver.page, diver.player.name, persona, 'Éclaireur');
 
   await page.goto('/plongees/nouvelle');
   await page.getByLabel('Nom', { exact: true }).fill('Descente');
@@ -75,6 +81,11 @@ test('a dive is lived by its operator and a diver', async ({
   await page.getByLabel('Ajouter un plongeur').fill(diver.player.name);
   await page.getByRole('option', { name: diver.player.name }).click();
   await expect(page.getByText(diver.player.name).first()).toBeVisible();
+  await page.getByLabel('Ajouter un plongeur').fill(witness.player.name);
+  await page.getByRole('option', { name: witness.player.name }).click();
+  await expect(page.getByText(witness.player.name).first()).toBeVisible();
+  // Not yet: personas are for the dive itself.
+  await expect(page.getByText(persona)).toHaveCount(0);
 
   await diver.page.goto(diveUrl);
   await diver.page
@@ -109,8 +120,16 @@ test('a dive is lived by its operator and a diver', async ({
   await expect(own.getByText(/^Reste 1$/)).toBeVisible();
   await expectNoOverflow(diver.page);
 
-  // Each sees what the other does.
+  // The operator knows the persona and the player; the others, the player.
   const theirs = panel(page, persona);
+  await expect(theirs.getByText(diver.player.name)).toBeVisible();
+  await witness.page.goto(diveUrl);
+  await witness.page.getByRole('button', { name: 'Équipe' }).click();
+  await expect(panel(witness.page, diver.player.name)).toBeVisible();
+  await expect(witness.page.getByText(persona)).toHaveCount(0);
+  await witness.page.context().close();
+
+  // Each sees what the other does.
   await own.getByRole('switch', { name: /Neon Edge/ }).click();
   await expect(own.getByText('Dépassé de 1').first()).toBeVisible();
   await expect(theirs.getByRole('switch', { name: /Neon Edge/ })).toBeChecked();
@@ -122,7 +141,9 @@ test('a dive is lived by its operator and a diver', async ({
   await page.getByRole('button', { name: `Retirer 1 PV à ${persona}` }).click();
   await expect(own.getByText('1 / 3 PV')).toBeVisible();
   await expect(
-    journal(diver.page).getByText(`${persona} tombe à 1 PV, noté par Tour`),
+    journal(diver.page).getByText(
+      `${diver.player.name} tombe à 1 PV, noté par ${operator.name}`,
+    ),
   ).toBeVisible();
 
   // Only the operator swaps; the active program stops.
@@ -138,7 +159,7 @@ test('a dive is lived by its operator and a diver', async ({
   await expect(own.getByRole('switch', { name: /Neon Edge/ })).toHaveCount(0);
   await expect(
     journal(page).getByText(
-      `Tour échange Neon Edge contre Raven pour ${persona}`,
+      `${operator.name} échange Neon Edge contre Raven pour ${diver.player.name}`,
     ),
   ).toBeVisible();
 
@@ -173,11 +194,11 @@ test('what was forgotten is corrected during the dive', async ({
   browser,
 }) => {
   test.slow();
-  await signInAsNewPlayer(context, request);
+  const operator = await signInAsNewPlayer(context, request);
   const late = await joinAsAnother(browser, request);
   const persona = `Orque ${late.player.dreadcastId}`;
-  await keepSheet(page, 'Tour', 'Opérateur');
-  await keepSheet(late.page, persona, 'Éclaireur');
+  await keepSheet(page, operator.name, 'Tour', 'Opérateur');
+  await keepSheet(late.page, late.player.name, persona, 'Éclaireur');
   await page.goto('/plongees/nouvelle');
   await page.getByLabel('Nom', { exact: true }).fill('Oublis');
   await page.getByRole('button', { name: 'Créer la plongée' }).click();
@@ -193,7 +214,9 @@ test('what was forgotten is corrected during the dive', async ({
   await dialog.getByLabel('Ajouter un plongeur').fill(late.player.name);
   await page.getByRole('option', { name: late.player.name }).click();
   await expect(
-    dialog.getByRole('button', { name: `Retirer ${persona} de l’équipe` }),
+    dialog.getByRole('button', {
+      name: `Retirer ${late.player.name} de l’équipe`,
+    }),
   ).toBeVisible();
   await expectNoOverflow(page);
   await page.keyboard.press('Escape');
@@ -226,7 +249,9 @@ test('what was forgotten is corrected during the dive', async ({
   await expect(own.getByRole('switch', { name: /Neon Edge/ })).toBeVisible();
   await expect(own.getByText('Raven')).toHaveCount(0);
   await expect(
-    journal(page).getByText(`Tour retire Raven du chargement d’${persona}`),
+    journal(page).getByText(
+      `${operator.name} retire Raven du chargement de ${late.player.name}`,
+    ),
   ).toBeVisible();
 
   // The clock was started late.
@@ -251,21 +276,25 @@ test('what was forgotten is corrected during the dive', async ({
   await page.getByRole('button', { name: 'Organiser' }).click();
   await page.getByRole('menuitem', { name: 'Équipe et postes' }).click();
   await dialog
-    .getByRole('button', { name: `Retirer ${persona} de l’équipe` })
+    .getByRole('button', { name: `Retirer ${late.player.name} de l’équipe` })
     .click();
   const removal = page.getByRole('dialog', {
-    name: `Retirer ${persona} de la plongée ?`,
+    name: `Retirer ${late.player.name} de la plongée ?`,
   });
   await removal.getByRole('button', { name: 'Retirer', exact: true }).click();
   await expect(removal).toHaveCount(0);
   await expect(
-    dialog.getByRole('button', { name: `Retirer ${persona} de l’équipe` }),
+    dialog.getByRole('button', {
+      name: `Retirer ${late.player.name} de l’équipe`,
+    }),
   ).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(theirs).toHaveCount(0);
   await expect(
-    journal(page).getByText(`Tour retire ${persona} de l’équipe`),
+    journal(page).getByText(
+      `${operator.name} retire ${late.player.name} de l’équipe`,
+    ),
   ).toBeVisible();
   await expect(late.page.getByRole('timer')).toHaveCount(0);
   await late.page.context().close();

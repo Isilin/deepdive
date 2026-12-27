@@ -10,7 +10,9 @@ export const Diver = z
     dreadcastId: z.string(),
     /** Name of the character (dc-auth). */
     name: z.string(),
-    persona: z.string(),
+    /** Name in the Matrix: null when it is not the caller's to know. */
+    persona: z.string().nullable(),
+    /** Portrait of the persona, as secret as its name. */
     avatarUrl: z.string().nullable(),
     specialties: z.array(DiveRoleSchema),
     naturalUba: z.number(),
@@ -41,13 +43,7 @@ export type DiverPayload = z.infer<typeof DiverPayload>;
 /** Every player, to name a co-author or give a program. */
 export const PlayersResponse = z.object({
   players: z.array(
-    z
-      .object({
-        dreadcastId: z.string(),
-        name: z.string(),
-        persona: z.string().nullable(),
-      })
-      .openapi('Player'),
+    z.object({ dreadcastId: z.string(), name: z.string() }).openapi('Player'),
   ),
 });
 export type PlayersResponse = z.infer<typeof PlayersResponse>;

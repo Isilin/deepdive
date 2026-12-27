@@ -105,7 +105,13 @@ export const usableProgramsQuery = (id: string, dreadcastId: string) =>
 /** One precise order: two people can act without undoing each other. */
 export type DiveChange =
   | { action: 'add'; dreadcastId: string }
-  | { action: 'roles'; dreadcastId: string; roles: DiveRole[] }
+  | {
+      action: 'roles';
+      dreadcastId: string;
+      roles: DiveRole[];
+      /** Who takes the lead these places give up. */
+      successor?: string;
+    }
   | { action: 'crew'; crewId: string }
   | {
       action: 'load';
@@ -127,7 +133,7 @@ const send = async (id: string, change: DiveChange): Promise<DiveDetail> => {
       case 'roles':
         return api.members[':dreadcastId'].roles.$put({
           param: { id, dreadcastId: change.dreadcastId },
-          json: { roles: change.roles },
+          json: { roles: change.roles, successor: change.successor },
         });
       case 'crew':
         return api.crew.$post({
@@ -252,11 +258,18 @@ export const useRemoveMember = (id: string) => {
   const queryClient = useQueryClient();
   return useMutation({
     scope: { id: `dive-${id}` },
-    mutationFn: (dreadcastId: string) =>
+    mutationFn: ({
+      dreadcastId,
+      successor,
+    }: {
+      dreadcastId: string;
+      successor?: string;
+    }) =>
       callApi(
         (client) =>
           client.api.dives[':id'].members[':dreadcastId'].$delete({
             param: { id, dreadcastId },
+            query: { successor },
           }),
         WRITE,
       ),

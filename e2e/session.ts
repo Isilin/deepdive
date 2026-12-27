@@ -8,6 +8,8 @@ export const signInAsNewPlayer = async (
   request: APIRequestContext,
 ): Promise<{ dreadcastId: string; name: string }> => {
   const response = await request.post(`${API}/__local/accounts`);
+  // Portraits of the players come from the game: not from a test.
+  await context.route('https://www.dreadcast.net/**', (route) => route.abort());
   const { dreadcastId, name, token } = (await response.json()) as {
     dreadcastId: string;
     name: string;

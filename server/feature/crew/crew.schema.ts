@@ -1,7 +1,7 @@
 import { z } from '@hono/zod-openapi';
 
 import { DreadcastId } from '../../platform/fields.js';
-import { DIVE_NAME_MAX } from '../dive/dive.rules.js';
+import { DIVE_NAME_MAX, isLeader } from '../dive/dive.rules.js';
 import { MemberRoles } from '../dive/dive.schema.js';
 import { DiveRoleSchema } from '../diver/diver.schema.js';
 
@@ -17,7 +17,6 @@ export const Crew = z
       z.object({
         dreadcastId: z.string(),
         name: z.string(),
-        persona: z.string().nullable(),
         roles: z.array(DiveRoleSchema),
       }),
     ),
@@ -37,7 +36,8 @@ export const CrewPayload = z.object({
     .refine(
       (members) =>
         new Set(members.map(({ dreadcastId }) => dreadcastId)).size ===
-        members.length,
+          members.length &&
+        members.filter(({ roles }) => isLeader(roles)).length <= 1,
     ),
 });
 export type CrewPayload = z.infer<typeof CrewPayload>;

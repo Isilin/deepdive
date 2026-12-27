@@ -1,6 +1,7 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { useState } from 'react';
 
+import { shownName } from '../model/live.format';
 import { useLiveAction } from '../services/live.api';
 import styles from './LoadoutDialog.module.css';
 
@@ -60,7 +61,9 @@ export const LoadoutDialog = (props: LoadoutDialogProps) => {
         className={styles.open}
         disabled={isLost}
         aria-label={
-          isOwn ? undefined : `Corriger le chargement ${withDe(member.name)}`
+          isOwn
+            ? undefined
+            : `Corriger le chargement ${withDe(shownName(member))}`
         }
         onClick={() => setIsOpen(true)}
       >
@@ -70,7 +73,9 @@ export const LoadoutDialog = (props: LoadoutDialogProps) => {
         <Modal>
           <Modal.Header>
             <Modal.Title>
-              {isOwn ? 'Mon chargement' : `Chargement ${withDe(member.name)}`}
+              {isOwn
+                ? 'Mon chargement'
+                : `Chargement ${withDe(shownName(member))}`}
             </Modal.Title>
           </Modal.Header>
           <Modal.Content>

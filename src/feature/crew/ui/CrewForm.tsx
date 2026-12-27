@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from 'react';
 
 import {
   checkCrewDraft,
+  givePlaces,
   toCrewDraft,
   toCrewPayload,
   type CrewDraft,
@@ -49,13 +50,13 @@ export const CrewForm = ({ crew }: { crew?: Crew }) => {
   };
   const { members } = draft;
 
-  const add = ({ dreadcastId, name, persona }: Player) => {
+  const add = ({ dreadcastId, name }: Player) => {
     const sheet = divers.find((diver) => diver.dreadcastId === dreadcastId);
     const roles = defaultRoles(
       sheet?.specialties ?? [],
       members.flatMap((member) => member.roles),
     );
-    change({ members: [...members, { dreadcastId, name, persona, roles }] });
+    change({ members: [...members, { dreadcastId, name, roles }] });
   };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -93,44 +94,34 @@ export const CrewForm = ({ crew }: { crew?: Crew }) => {
           </Field>
           {members.length > 0 ? (
             <ul className={styles.people} aria-label="Plongeurs">
-              {members.map((member) => {
-                const shownName = member.persona ?? member.name;
-                return (
-                  <li key={member.dreadcastId}>
-                    <span className={styles.person}>
-                      <b>{shownName}</b>
-                      {member.persona ? <span>{member.name}</span> : null}
-                    </span>
-                    <RoleSelects
-                      name={shownName}
-                      roles={member.roles}
-                      onChange={(roles) =>
-                        change({
-                          members: members.map((other) =>
-                            other === member ? { ...member, roles } : other,
-                          ),
-                        })
-                      }
-                    />
-                    <TextButton
-                      aria-label={`Retirer ${shownName} de l’équipe`}
-                      onClick={() =>
-                        change({
-                          members: members.filter((other) => other !== member),
-                        })
-                      }
-                    >
-                      Retirer
-                    </TextButton>
-                  </li>
-                );
-              })}
+              {members.map((member) => (
+                <li key={member.dreadcastId}>
+                  <b className={styles.person}>{member.name}</b>
+                  <RoleSelects
+                    name={member.name}
+                    roles={member.roles}
+                    onChange={(roles) =>
+                      change({ members: givePlaces(members, member, roles) })
+                    }
+                  />
+                  <TextButton
+                    aria-label={`Retirer ${member.name} de l’équipe`}
+                    onClick={() =>
+                      change({
+                        members: members.filter((other) => other !== member),
+                      })
+                    }
+                  >
+                    Retirer
+                  </TextButton>
+                </li>
+              ))}
             </ul>
           ) : null}
           <div>
             <PlayerPicker
               label="Ajouter un plongeur"
-              hint="Il arrive avec ses spécialités comme postes."
+              hint="Il arrive à son poste habituel."
               excluded={members.map(({ dreadcastId }) => dreadcastId)}
               onPick={add}
             />

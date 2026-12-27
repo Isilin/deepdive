@@ -39,7 +39,10 @@ partagé.
 ### Fiche de plongeur
 
 - Une fiche par compte dc-auth, créée et modifiée par le joueur seul.
-- Nom, persona (pseudo dans la Matrice), avatar, spécialités habituelles, catalogue de programmes.
+- Nom du personnage et son portrait dans le jeu, spécialités habituelles, catalogue de programmes.
+- Persona (pseudo dans la Matrice) et son avatar : un secret. Le plongeur voit la sienne ; l'opérateur
+  voit celles de l'équipe, du lancement à la clôture. Partout ailleurs, les joueurs portent leur vrai
+  nom, journal et compte rendu compris.
 - UBA naturels et bonus d'équipement saisis à la main. L'app calcule le reste, avec les paliers de
   DC Simulator (`src/feature/stats/model/dive.rules.ts`), identiques à ceux du tableur :
 
@@ -55,7 +58,7 @@ partagé.
 | 451 à 500              | 9       |     |                    |                 |
 | 501 et plus            | 10      |     |                    |                 |
 
-- Toute la fiche est lisible par tous les joueurs connectés.
+- Le reste de la fiche est lisible par tous les joueurs connectés.
 
 ### Programmes
 
@@ -78,9 +81,11 @@ partagé.
   **équipe type**, à recharger puis ajuster.
 - Les plongeurs inscrits dans l'app sont ajoutés directement, sans invitation à accepter ; un plongeur
   peut se retirer d'une plongée.
-- Postes choisis à chaque plongée dans une liste fixe : Chef de plongée, Opérateur, Éclaireur,
-  Offensif, Défensif, Soutien, Mobilité. Un participant peut en cumuler deux. Les spécialités de la
-  fiche sont proposées par défaut. L'opérateur est un poste sans programmes embarqués.
+- Un seul poste par plongeur, choisi à chaque plongée : Éclaireur, Offensif, Défensif, Soutien ou
+  Mobilité. Les spécialités de la fiche sont proposées par défaut.
+- Le chef de plongée est un plongeur coché en plus de son poste ; il n'y en a qu'un. S'il rend le rôle
+  ou quitte la plongée, l'app demande à qui le passer.
+- L'opérateur n'est pas un plongeur : ni autre poste, ni rôle de chef, ni programmes embarqués.
 - Chaque plongeur a des programmes **embarqués** (chargés dans l'implant, comptés dans le stockage)
   et des programmes **stockés** (hors implant, non comptés).
 - Le plongeur et l'opérateur choisissent le chargement.
@@ -101,7 +106,7 @@ partagé.
   l'opérateur corrige tout ; le créateur, le chef et l'opérateur ajoutent ou retirent un plongeur et
   corrigent l'heure de début.
 - Activations, PV, échanges et corrections sont horodatés dans le journal.
-- Chaque panneau montre le portrait et le persona du plongeur, avec le nom de son personnage.
+- Chaque panneau montre le nom du plongeur ; pour lui-même et pour l'opérateur, sa persona d'abord.
 - Affiché le plus souvent sur un second écran, à côté du jeu.
 - L'ordre dépend du poste : un plongeur voit d'abord ses programmes et son CPU, l'opérateur et le chef
   voient d'abord toute l'équipe.
