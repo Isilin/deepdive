@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/Isilin/deepdive/compare/v0.1.1...v0.2.0) (2026-12-27)
+
+
+### Features
+
+* **crew:** teams with members, invitations to a dive, a trust list ([#18](https://github.com/Isilin/deepdive/issues/18)) ([a6dbbfd](https://github.com/Isilin/deepdive/commit/a6dbbfd745467e3f63d2ce98fa280544bdd29654))
+* **dive:** observers, and a link that follows the dive live ([#20](https://github.com/Isilin/deepdive/issues/20)) ([0f26341](https://github.com/Isilin/deepdive/commit/0f26341099a1728968b3db216ddee6d473865c15))
+* **dive:** one place per diver, a leader on top of it, secret personas ([#16](https://github.com/Isilin/deepdive/issues/16)) ([f7694d6](https://github.com/Isilin/deepdive/commit/f7694d62714c36f7dcab07c0819e899d8b4ecd13))
+* **diver:** profiles with a favorite, sheets the operator can fill ([#19](https://github.com/Isilin/deepdive/issues/19)) ([723a9f8](https://github.com/Isilin/deepdive/commit/723a9f8335cd79ca3dc16948c6714af06d5d38c0))
+* **live:** correct a dive while it is under way ([#13](https://github.com/Isilin/deepdive/issues/13)) ([e4f9b89](https://github.com/Isilin/deepdive/commit/e4f9b89aee7690aea006d3e0868216f5cb71ed74))
+* **ui:** sort the lists, open the sheets beside the page ([#17](https://github.com/Isilin/deepdive/issues/17)) ([90e8a2c](https://github.com/Isilin/deepdive/commit/90e8a2cced2d9d88ad8cedc1ce5a5caedbe0afdf))
+
 ## [0.1.1](https://github.com/Isilin/deepdive/compare/v0.1.0...v0.1.1) (2026-12-25)
 
 
