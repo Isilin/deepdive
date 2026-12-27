@@ -14,6 +14,8 @@ export const DiveInvitation = z
     objective: z.string(),
     /** null: their account is gone. */
     invitedBy: z.string().nullable(),
+    /** To watch it only. */
+    isObserver: z.boolean(),
     /** Places waiting for the player. */
     roles: z.array(DiveRoleSchema),
     /** Those who are in, not those who are asked. */

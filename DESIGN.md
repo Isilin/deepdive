@@ -144,7 +144,8 @@ La profondeur vient des fonds et d'une bordure de 1px. Seul ce qui flotte (menu 
 - **Écran de direct** : le timer (34px), l'heure et la connexion perdue restent en haut ; un panneau par plongeur, avec son portrait (48px), le journal à droite sur toute la hauteur. Un plongeur voit d'abord son panneau en grand, puis l'équipe en résumé ; une bascule donne l'autre vue. Sur téléphone, une barre garde le timer et les PV de chacun sous le menu.
 - **Plongée terminée** : le bilan à gauche (durée, équipe, PV à la clôture), le compte rendu puis le journal à droite, le partage sous le bilan. Sur téléphone, le partage passe avant le journal, qui peut être long. Le compte rendu s'écrit sur place, sans changer de page.
 - **Fiche et profils** : la page de la fiche empile ce qui ne dépend pas d'un profil, puis les profils, le favori en tête ; les dernières modifications à droite. Un profil se remplit à côté du catalogue et s'enregistre d'un bloc ; dans la plongée, il se choisit au-dessus du chargement, avec l'étiquette « Profil non favori » s'il y a lieu.
-- **Page partagée** : la même fiche sans menu ni compte, sous une ligne qui dit « en lecture seule ».
+- **Page partagée** : le direct puis la fiche, sans menu ni compte ni commande, sous une ligne qui dit « en lecture seule ».
+- **Observateurs** : un panneau sous la composition de l'équipe, et un dialogue pendant la plongée, réunissent ceux qui regardent et le lien. Pour les autres, le même panneau dit qui regarde ; il n'apparaît que s'il y a quelqu'un ou un lien.
 - **PV** : « 2 / 3 PV », vert, ambre puis rouge ; à 0, la pastille est pleine.
 - **Switch** : allume ou coupe aussitôt, violet quand c'est actif. Qui ne peut pas agir voit une pastille, pas un interrupteur grisé.
 - **MenuPopup** : quelques actions rares sous un bouton (« Organiser », « Échanger »).

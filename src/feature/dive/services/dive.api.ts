@@ -113,6 +113,8 @@ export type DiveChange =
       /** Who takes the lead these places give up. */
       successor?: string;
     }
+  /** Invites them to watch, or lets them if they agreed beforehand. */
+  | { action: 'observer'; dreadcastId: string }
   | { action: 'uninvite'; dreadcastId: string }
   | { action: 'late'; lateJoin: boolean }
   | { action: 'crew'; crewId: string }
@@ -132,6 +134,11 @@ const send = async (id: string, change: DiveChange): Promise<DiveDetail> => {
     switch (change.action) {
       case 'add':
         return api.members.$post({
+          param: { id },
+          json: { dreadcastId: change.dreadcastId },
+        });
+      case 'observer':
+        return api.observers.$post({
           param: { id },
           json: { dreadcastId: change.dreadcastId },
         });
@@ -206,7 +213,7 @@ export const useChangeDive = (id: string) => {
   });
 };
 
-/** What happens to a dive once it has started: see DiveRepo. */
+/** What happens to a dive besides its preparation: see DiveRepo. */
 export type DiveStep =
   | { step: 'end' | 'reopen' | 'share' | 'unshare' }
   | { step: 'report'; payload: ReportPayload };
@@ -293,6 +300,26 @@ export const useRemoveMember = (id: string) => {
         WRITE,
       ),
     // Not awaited: the page would close before its own follow-up runs.
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: DIVES_KEY });
+    },
+  });
+};
+
+/** Removes an observer; the player themself stops watching. */
+export const useRemoveObserver = (id: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: { id: `dive-${id}` },
+    mutationFn: (dreadcastId: string) =>
+      callApi(
+        (client) =>
+          client.api.dives[':id'].observers[':dreadcastId'].$delete({
+            param: { id, dreadcastId },
+          }),
+        WRITE,
+      ),
+    // As useRemoveMember.
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: DIVES_KEY });
     },

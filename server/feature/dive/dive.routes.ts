@@ -115,6 +115,28 @@ export const diveRoutes = (
     request: { params: MemberParams },
     responses: { ...theDive, ...errorResponses(400, 401, 403, 404, 500) },
   });
+  const addObserverRoute = createRoute({
+    method: 'post',
+    path: '/dives/{id}/observers',
+    tags,
+    description:
+      'Invites a player to watch the dive. Those who trust the player do at once.',
+    middleware: guards,
+    request: { params: DiveId, body: jsonBody(AddMemberPayload) },
+    responses: {
+      ...theDive,
+      ...errorResponses(400, 401, 403, 404, 409, 422, 500),
+    },
+  });
+  const removeObserverRoute = createRoute({
+    method: 'delete',
+    path: '/dives/{id}/observers/{dreadcastId}',
+    tags,
+    description: 'Removes an observer, or stops watching.',
+    middleware: guards,
+    request: { params: MemberParams },
+    responses: { ...done, ...errorResponses(400, 401, 403, 404, 500) },
+  });
   const lateJoinRoute = createRoute({
     method: 'put',
     path: '/dives/{id}/late-join',
@@ -221,7 +243,7 @@ export const diveRoutes = (
     ...step,
     method: 'delete',
     path: '/dives/{id}/end',
-    description: 'Undoes a closing made too soon, and cuts the link.',
+    description: 'Undoes a closing made too soon.',
   });
   const reportRoute = createRoute({
     ...step,
@@ -234,7 +256,7 @@ export const diveRoutes = (
     ...step,
     method: 'post',
     path: '/dives/{id}/share',
-    description: 'Opens a read-only link to a closed dive.',
+    description: 'Opens a read-only link: the dive under way, then its record.',
   });
   const unshareRoute = createRoute({
     ...step,
@@ -277,6 +299,18 @@ export const diveRoutes = (
       const { id, dreadcastId } = c.req.valid('param');
       const dive = await divesOf(c.var.user).cancelInvitation(id, dreadcastId);
       return c.json({ dive }, 200);
+    })
+    .openapi(addObserverRoute, async (c) => {
+      const dive = await divesOf(c.var.user).addObserver(
+        c.req.valid('param').id,
+        c.req.valid('json').dreadcastId,
+      );
+      return c.json({ dive }, 200);
+    })
+    .openapi(removeObserverRoute, async (c) => {
+      const { id, dreadcastId } = c.req.valid('param');
+      await divesOf(c.var.user).removeObserver(id, dreadcastId);
+      return c.body(null, 204);
     })
     .openapi(lateJoinRoute, async (c) => {
       const dive = await divesOf(c.var.user).setLateJoin(

@@ -1,50 +1,49 @@
 import { useRouter } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 
-import styles from './SharePanel.module.css';
+import { useDiveStep, type DiveDetail } from '../services/dive.api';
+import styles from './ShareLink.module.css';
 
-import { useDiveStep, type DiveDetail } from '@/feature/dive';
-import { Button, ConfirmDialog, Field, Panel, TextInput } from '@/ui';
+import { Button, ConfirmDialog, Field, TextInput } from '@/ui';
 import Routes from '@/utils/routes';
 
-/** The read-only link of a closed dive, for those who run it. */
-export const SharePanel = ({ dive }: { dive: DiveDetail }) => {
+/** The read-only link of a dive, for those who run it. Off at first. */
+export const ShareLink = ({ dive }: { dive: DiveDetail }) => {
   const step = useDiveStep(dive.id);
   return (
-    <Panel title="Partage">
-      <div className={styles.share}>
-        <p>
-          {dive.shareToken
-            ? 'Quiconque a ce lien lit la plongée, même sans compte.'
-            : 'Seule l’équipe lit cette plongée. Un lien l’ouvre en lecture seule, même sans compte.'}
-        </p>
-        <p>
-          On y voit le bilan, le compte rendu et le journal, avec les noms des
-          plongeurs et de leurs programmes. Le briefing reste à l’équipe.
-        </p>
-        {dive.shareToken ? (
-          <ShareLink dive={dive} token={dive.shareToken} />
-        ) : (
-          <>
-            <Button
-              disabled={step.isPending}
-              onClick={() => step.mutate({ step: 'share' })}
-            >
-              {step.isPending ? 'Création…' : 'Créer un lien'}
-            </Button>
-            {step.error ? (
-              <p className={styles.error} role="alert">
-                {step.error.message}
-              </p>
-            ) : null}
-          </>
-        )}
-      </div>
-    </Panel>
+    <div className={styles.share}>
+      <h3>Lien de partage</h3>
+      <p>
+        {dive.shareToken
+          ? 'Quiconque a ce lien regarde la plongée, même sans compte : le direct, puis le compte rendu.'
+          : 'Aucun lien pour l’instant. Il montrerait le direct, puis le compte rendu, même sans compte.'}
+      </p>
+      <p>
+        On y voit les vrais noms, les programmes et le journal. Ni les personas
+        ni le briefing.
+      </p>
+      {dive.shareToken ? (
+        <Link dive={dive} token={dive.shareToken} />
+      ) : (
+        <>
+          <Button
+            disabled={step.isPending}
+            onClick={() => step.mutate({ step: 'share' })}
+          >
+            {step.isPending ? 'Création…' : 'Créer un lien'}
+          </Button>
+          {step.error ? (
+            <p className={styles.error} role="alert">
+              {step.error.message}
+            </p>
+          ) : null}
+        </>
+      )}
+    </div>
   );
 };
 
-const ShareLink = ({ dive, token }: { dive: DiveDetail; token: string }) => {
+const Link = ({ dive, token }: { dive: DiveDetail; token: string }) => {
   const router = useRouter();
   const step = useDiveStep(dive.id);
   const field = useRef<HTMLInputElement>(null);

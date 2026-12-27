@@ -1,17 +1,23 @@
 import { useState } from 'react';
 
-import { isOwnEvent, journalLine } from '../model/live.format';
+import { journalLine } from '../model/live.format';
 import styles from './Journal.module.css';
 
 import { formatHour } from '@/feature/dive';
 import { TextButton } from '@/ui';
-import type { LiveEvent } from '@server/feature/live/live.schema';
+import type { SharedLive } from '@server/feature/record/record.schema';
 
 /** Lines shown at first on a phone, where the journal ends the page. */
 const SHORT = 8;
 
+export type JournalEvent = Omit<SharedLive['events'][number], 'memberKey'>;
+
 /** What happened, latest first. */
-export const Journal = ({ events }: { events: ReadonlyArray<LiveEvent> }) => {
+export const Journal = ({
+  events,
+}: {
+  events: ReadonlyArray<JournalEvent>;
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <section
@@ -29,10 +35,7 @@ export const Journal = ({ events }: { events: ReadonlyArray<LiveEvent> }) => {
       >
         <ol>
           {events.map((event) => {
-            const { text, tone } = journalLine({
-              ...event,
-              isOwn: isOwnEvent(event),
-            });
+            const { text, tone } = journalLine(event);
             return (
               <li key={event.id}>
                 <time dateTime={event.at}>{formatHour(event.at)}</time>

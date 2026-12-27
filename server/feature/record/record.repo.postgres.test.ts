@@ -13,6 +13,7 @@ import {
 import { makeDiveRepo } from '../dive/dive.repo.postgres.js';
 import { makeLiveRepo } from '../live/live.repo.postgres.js';
 import { makeRecordRepo } from './record.repo.postgres.js';
+import type { SharedDive } from './record.schema.js';
 
 const user = (dreadcastId: string): Caller => ({ dreadcastId, role: 'user' });
 const alice = user('10001');
@@ -148,15 +149,16 @@ describe('closing', () => {
 
   it('is undone, and the clock goes on from the same start', async () => {
     const id = await ended();
-    const { startedAt } = await dives(alice).share(id);
+    const { startedAt, shareToken: token } = await dives(alice).share(id);
     await expect(dives(carl).reopen(id)).rejects.toMatchObject(refused(403));
     const { shareToken, ...reopened } = await dives(alice).reopen(id);
     expect(reopened).toMatchObject({
       startedAt,
       endedAt: null,
-      isShared: false,
+      isShared: true,
     });
-    expect(shareToken).toBeNull();
+    // The same link shows it live again.
+    expect(shareToken).toBe(token);
     const again = await live(carl).setPv(id, carl.dreadcastId, 1);
     expect(again?.events.map(({ kind }) => kind)).toEqual([
       'blessure',
@@ -231,10 +233,6 @@ describe('the record', () => {
 
 describe('the link', () => {
   it('is opened and cut by those who run the dive', async () => {
-    const running = await started();
-    await expect(dives(alice).share(running)).rejects.toMatchObject(
-      refused(409, 'DIVE_NOT_ENDED'),
-    );
     const id = await ended();
     await expect(dives(carl).share(id)).rejects.toMatchObject(refused(403));
 
@@ -248,12 +246,61 @@ describe('the link', () => {
     });
     await expect(dives(carl).unshare(id)).rejects.toMatchObject(refused(403));
 
-    expect((await records().byLink(shareToken!)).name).toBe('Sous-réseau');
+    expect(await records().byLink(shareToken!)).toMatchObject({
+      live: null,
+      record: { name: 'Sous-réseau' },
+    });
     expect((await dives(alice).unshare(id)).isShared).toBe(false);
     await expect(records().byLink(shareToken!)).rejects.toMatchObject(
       refused(404),
     );
     expect((await dives(alice).share(id)).shareToken).not.toBe(shareToken);
+  });
+
+  it('shows nothing, then the dive under way, then its record', async () => {
+    const { id } = await dives(alice).create({
+      name: 'Sous-réseau',
+      scheduledAt: null,
+      objective: 'Un fichier',
+      briefing: 'Entrée par le conduit',
+      crewId: null,
+    });
+    await dives(alice).addMember(id, carl.dreadcastId);
+    const token = (await dives(alice).share(id)).shareToken!;
+    expect(await records().byLink(token)).toMatchObject({
+      live: null,
+      record: null,
+    });
+
+    await live(alice).start(id);
+    await live(carl).setPv(id, carl.dreadcastId, 2);
+    const shown = await records().byLink(token);
+    expect(shown).toMatchObject({
+      record: null,
+      live: {
+        name: 'Sous-réseau',
+        members: [
+          { key: 1, name: 'Alice', pv: 3, storage: null },
+          { key: 2, name: 'Carl', pv: 2 },
+        ],
+        events: [
+          { kind: 'blessure', memberKey: 2, isOwn: true },
+          { kind: 'debut', memberKey: null },
+        ],
+      },
+    });
+    const text = JSON.stringify(shown);
+    for (const secret of ['Kern', 'conduit', id, '10001', '10003']) {
+      expect(text).not.toContain(secret);
+    }
+
+    const { revision } = shown as SharedDive;
+    expect(await records().byLink(token, revision)).toBe('unchanged');
+    await dives(alice).end(id);
+    expect(await records().byLink(token, revision)).toMatchObject({
+      live: null,
+      record: { events: [{}, {}, {}] },
+    });
   });
 
   it('shows neither the briefing nor who the players are', async () => {

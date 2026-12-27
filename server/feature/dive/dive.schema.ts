@@ -29,6 +29,8 @@ export const DiveAccess = z.object({
   loadAll: z.boolean(),
   /** The creator. */
   remove: z.boolean(),
+  /** Watches it, and is not in the team. */
+  observe: z.boolean(),
 });
 
 /** A program a diver takes along, in its current version. */
@@ -89,10 +91,18 @@ export const DiveGuest = z
     name: z.string(),
     /** Places they get when they accept. */
     roles: z.array(DiveRoleSchema),
+    /** Asked to watch, not to dive. */
+    isObserver: z.boolean(),
     status: z.enum(INVITATION_STATUSES),
   })
   .openapi('DiveGuest');
 export type DiveGuest = z.infer<typeof DiveGuest>;
+
+/** Someone who watches the dive. */
+export const DiveObserver = z.object({
+  dreadcastId: z.string(),
+  name: z.string(),
+});
 
 export const DiveDetail = z
   .object({
@@ -119,6 +129,8 @@ export const DiveDetail = z
     members: z.array(DiveMember),
     /** Told to those who run the dive. */
     guests: z.array(DiveGuest),
+    /** In the order they came. */
+    observers: z.array(DiveObserver),
   })
   .openapi('DiveDetail');
 export type DiveDetail = z.infer<typeof DiveDetail>;
@@ -131,8 +143,10 @@ export const DiveSummary = z
     objective: z.string(),
     startedAt: z.string().nullable(),
     endedAt: z.string().nullable(),
-    /** The caller created it or is in the team. */
+    /** The caller created it, is in the team or watches it. */
     isOwn: z.boolean(),
+    /** They only watch it. */
+    isObserved: z.boolean(),
     members: z.array(
       z.object({
         dreadcastId: z.string(),

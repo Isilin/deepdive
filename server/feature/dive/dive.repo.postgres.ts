@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 
@@ -8,6 +8,7 @@ import {
   dive,
   dive_invitation,
   dive_member,
+  dive_observer,
   dive_program,
   diver,
   diver_profile,
@@ -25,6 +26,7 @@ import {
   accessOf,
   decodeRoles,
   diveEnded,
+  observersOf,
   requireEnded,
   requireManager,
   phaseFor,
@@ -153,6 +155,7 @@ const getDetail = async (tx: Tx, caller: Caller, id: string) => {
       dreadcastId: player.dreadcast_id,
       name: player.name,
       roles: dive_invitation.roles,
+      isObserver: dive_invitation.observer,
       status: sql<string>`CASE
         WHEN ${dive_invitation.declined} THEN 'declined'
         WHEN private.is_invitation_open(${dive_invitation.dive_id}, ${dive_invitation.player_id}) THEN 'pending'
@@ -170,6 +173,7 @@ const getDetail = async (tx: Tx, caller: Caller, id: string) => {
     creator: creatorId && { dreadcastId: creatorId, name: creatorName },
     access,
     guests,
+    observers: await observersOf(tx, id),
     members: members.map(
       ({
         dreadcastId,
@@ -318,7 +322,8 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
           objective: dive.objective,
           startedAt: dive.started_at,
           endedAt: dive.ended_at,
-          isOwn: sql<boolean>`private.is_in_dive(${dive.id})`,
+          isOwn: sql<boolean>`private.is_in_dive(${dive.id}) OR private.is_observer(${dive.id})`,
+          isObserved: sql<boolean>`private.is_observer(${dive.id})`,
         })
         .from(dive)
         .orderBy(asc(dive.scheduled_at), asc(dive.created_at));
@@ -409,6 +414,36 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
           ),
         );
       return getDetail(tx, caller, id);
+    }),
+
+  addObserver: (id, dreadcastId) =>
+    withUser(db, caller, async (tx) => {
+      requireOpen(await requireManager(tx, caller, id));
+      await requirePlayer(tx, dreadcastId);
+      const { rows } = await tx.execute(
+        sql`SELECT private.invite_observer(${id}::uuid, ${dreadcastId}) AS asked`,
+      );
+      if (!rows[0]?.asked) {
+        throw unprocessable('Ce joueur est déjà dans la plongée.');
+      }
+      return getDetail(tx, caller, id);
+    }),
+
+  removeObserver: (id, dreadcastId) =>
+    withUser(db, caller, async (tx) => {
+      if (dreadcastId === caller.dreadcastId) {
+        await accessOf(tx, caller, id);
+      } else {
+        await requireManager(tx, caller, id);
+      }
+      await tx
+        .delete(dive_observer)
+        .where(
+          and(
+            eq(dive_observer.dive_id, id),
+            eq(dive_observer.player_id, dreadcastId),
+          ),
+        );
     }),
 
   setLateJoin: (id, lateJoin) =>
@@ -566,12 +601,15 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
 
   share: (id) =>
     withUser(db, caller, async (tx) => {
-      await requireEnded(tx, caller, id);
+      await requireManager(tx, caller, id);
       // 192 random bits: the link is the key, it cannot be guessed. Two
       // managers at once get the same one.
       await tx
         .update(dive)
-        .set({ share_token: randomBytes(24).toString('base64url') })
+        .set({
+          share_token: randomBytes(24).toString('base64url'),
+          revision: sql`${dive.revision} + 1`,
+        })
         .where(and(eq(dive.id, id), isNull(dive.share_token)));
       return getDetail(tx, caller, id);
     }),
@@ -579,7 +617,10 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
   unshare: (id) =>
     withUser(db, caller, async (tx) => {
       await requireManager(tx, caller, id);
-      await tx.update(dive).set({ share_token: null }).where(eq(dive.id, id));
+      await tx
+        .update(dive)
+        .set({ share_token: null, revision: sql`${dive.revision} + 1` })
+        .where(and(eq(dive.id, id), isNotNull(dive.share_token)));
       return getDetail(tx, caller, id);
     }),
 });

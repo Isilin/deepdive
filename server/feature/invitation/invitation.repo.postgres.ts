@@ -37,7 +37,7 @@ export const makeInvitationRepo = (db: Db, caller: Caller): InvitationRepo => {
         const { rows } = await tx.execute(sql`
           SELECT id, name, scheduled_at AS "scheduledAt",
             started_at AS "startedAt", objective, invited_by AS "invitedBy",
-            roles, members
+            roles, members, observer AS "isObserver"
           FROM private.dive_invitations()
         `);
         const crews = await readCrews(tx, caller);

@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
   afterAll,
   beforeAll,
@@ -8,7 +9,7 @@ import {
 } from 'vite-plus/test';
 
 import { withUser, type Caller } from '../../db/client.js';
-import { dive_member, trusted_player } from '../../db/schema.js';
+import { dive_member, dive_observer, trusted_player } from '../../db/schema.js';
 import {
   createPlayer,
   makeTestDb,
@@ -72,6 +73,130 @@ const guests = async (id: string) =>
     ({ name, status }) => `${name} ${status}`,
   );
 
+describe('an observer', () => {
+  const watch = async () => {
+    const id = await prepare();
+    await dives(alice).addObserver(id, bob.dreadcastId);
+    await asked(bob).answerDive(id, true);
+    return id;
+  };
+
+  it('reads the dive once they accept, outside the team', async () => {
+    const id = await prepare();
+    const { guests: invited } = await dives(alice).addObserver(
+      id,
+      bob.dreadcastId,
+    );
+    expect(invited).toMatchObject([
+      { name: 'Bob', roles: [], isObserver: true, status: 'pending' },
+    ]);
+    // The launch does not end it, unlike one to dive.
+    await live(alice).start(id);
+    expect((await asked(bob).list()).dives).toMatchObject([
+      { id, isObserver: true },
+    ]);
+    await expect(dives(bob).get(id)).rejects.toMatchObject(refused(404));
+    await asked(bob).answerDive(id, true);
+
+    const seen = await dives(bob).get(id);
+    expect(seen).toMatchObject({
+      briefing: 'Par le conduit',
+      access: { manage: false, loadAll: false, remove: false, observe: true },
+      observers: [{ name: 'Bob' }],
+      guests: [],
+    });
+    expect(seen.members.map(({ name }) => name)).toEqual(['Alice']);
+    expect(await live(bob).get(id)).toMatchObject({
+      members: [{ name: 'Alice', persona: null }],
+      observers: [{ name: 'Bob' }],
+      isShared: false,
+    });
+    expect(await dives(bob).list()).toMatchObject([
+      { id, isOwn: true, isObserved: true },
+    ]);
+    expect(await dives(alice).list()).toMatchObject([
+      { id, isOwn: true, isObserved: false },
+    ]);
+  });
+
+  it('changes nothing', async () => {
+    const id = await watch();
+    await dives(alice).addMember(id, alice.dreadcastId);
+    await live(alice).start(id);
+    const forbidden = refused(403);
+    for (const attempt of [
+      () => live(bob).setPv(id, alice.dreadcastId, 1),
+      () => live(bob).reset(id),
+      () => dives(bob).end(id),
+      () => dives(bob).share(id),
+      () => dives(bob).addMember(id, carl.dreadcastId),
+      () => dives(bob).addObserver(id, carl.dreadcastId),
+      () => dives(bob).removeObserver(id, alice.dreadcastId),
+    ]) {
+      await expect(attempt()).rejects.toMatchObject(forbidden);
+    }
+    await expect(live(bob).setPv(id, bob.dreadcastId, 1)).rejects.toMatchObject(
+      refused(404),
+    );
+    // Nor by going around the API.
+    await expect(
+      withUser(testDb.db, bob, (tx) =>
+        tx.execute(sql`SELECT private.log_live(${id}::uuid, 'fin')`),
+      ),
+    ).rejects.toMatchObject({ code: '42501' });
+    await expect(
+      withUser(testDb.db, carl, (tx) =>
+        tx.insert(dive_observer).values({ dive_id: id, player_id: '10003' }),
+      ),
+    ).rejects.toMatchObject({ code: '42501' });
+    expect(
+      await withUser(testDb.db, carl, (tx) => tx.select().from(dive_observer)),
+    ).toEqual([]);
+  });
+
+  it('leaves, or is removed', async () => {
+    const id = await watch();
+    const before = (await dives(alice).get(id)).updatedAt;
+    await dives(bob).removeObserver(id, bob.dreadcastId);
+    await expect(dives(bob).get(id)).rejects.toMatchObject(refused(404));
+    expect((await dives(alice).get(id)).updatedAt).toBe(before);
+
+    await dives(alice).addObserver(id, bob.dreadcastId);
+    await asked(bob).answerDive(id, true);
+    await dives(alice).removeObserver(id, bob.dreadcastId);
+    expect((await dives(alice).get(id)).observers).toEqual([]);
+    await dives(alice).remove(id);
+  });
+
+  it('may be asked to dive, and then no longer watches', async () => {
+    const id = await watch();
+    await dives(alice).addMember(id, bob.dreadcastId);
+    expect((await dives(alice).get(id)).observers).toHaveLength(1);
+    await asked(bob).answerDive(id, true);
+    const seen = await dives(bob).get(id);
+    expect(seen.access.observe).toBe(false);
+    expect(seen.observers).toEqual([]);
+    expect(await names(id)).toEqual(['Alice', 'Bob']);
+    await expect(
+      dives(alice).addObserver(id, bob.dreadcastId),
+    ).rejects.toMatchObject(refused(422));
+    await expect(
+      dives(alice).addObserver(id, alice.dreadcastId),
+    ).rejects.toMatchObject(refused(422));
+  });
+
+  it('comes at once when they trust who asks', async () => {
+    const id = await prepare();
+    await asked(bob).trust(alice.dreadcastId);
+    const { observers, guests: invited } = await dives(alice).addObserver(
+      id,
+      bob.dreadcastId,
+    );
+    expect(observers).toMatchObject([{ name: 'Bob' }]);
+    expect(invited).toEqual([]);
+  });
+});
+
 describe('an invitation to a dive', () => {
   it('waits for the answer, and says little until then', async () => {
     const id = await prepare();
@@ -90,6 +215,7 @@ describe('an invitation to a dive', () => {
         objective: 'Entrer',
         invitedBy: 'Alice',
         roles: [],
+        isObserver: false,
         members: [{ dreadcastId: '10001', name: 'Alice', roles: [] }],
       },
     ]);

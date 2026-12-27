@@ -249,7 +249,12 @@ describe('a dive', () => {
       expect.objectContaining({ id, isOwn: false }),
     );
     const { access, updatedAt, members } = await as(admin).get(id);
-    expect(access).toEqual({ manage: false, loadAll: false, remove: false });
+    expect(access).toEqual({
+      manage: false,
+      loadAll: false,
+      remove: false,
+      observe: false,
+    });
     expect(members).toHaveLength(3);
     const shared = await program(alice, 'libre');
     for (const attempt of [

@@ -89,6 +89,10 @@
   gap: var(--space-4);
   min-width: 0;
   max-height: calc(100dvh - 120px);
+
+  & > section:not(:has([role='log'])) {
+    flex: none;
+  }
 }
 
 .briefing {
@@ -136,6 +140,10 @@
     top: 56px;
     z-index: calc(var(--z-nav) - 1);
     background: var(--canvas);
+
+    &[data-public='true'] {
+      top: 0;
+    }
   }
 
   .wide {

@@ -503,7 +503,7 @@ export const dive = pgTable(
     ended_at: timestamptz(),
     /** What the team keeps of it, written once it is closed. */
     report: text().default('').notNull(),
-    /** Secret of the read-only link; null: only the team reads it. */
+    /** Secret of the read-only link: private.shared_dive. null: no link. */
     share_token: text().unique(),
     /** Invitations sent before the launch still hold after it. */
     late_join: boolean().default(false).notNull(),
@@ -544,10 +544,7 @@ export const dive = pgTable(
       sql`(char_length(objective) <= 200) AND (char_length(briefing) <= 4000)`,
     ),
     check('valid_dive_report', sql`char_length(report) <= 8000`),
-    check(
-      'valid_dive_end',
-      sql`(ended_at IS NULL OR started_at IS NOT NULL) AND (share_token IS NULL OR ended_at IS NOT NULL)`,
-    ),
+    check('valid_dive_end', sql`ended_at IS NULL OR started_at IS NOT NULL`),
   ],
 );
 
@@ -939,8 +936,8 @@ export const session = privateSchema.table(
 /**
  * A player asked to join a dive, until they do: dive_member takes over. Read
  * by those who run the dive; the player sees theirs through
- * private.dive_invitations. Written by private.invite_to_dive, join_crew and
- * answer_dive.
+ * private.dive_invitations. Written by private.invite_to_dive,
+ * invite_observer, join_crew and answer_dive.
  */
 export const dive_invitation = pgTable(
   'dive_invitation',
@@ -959,6 +956,8 @@ export const dive_invitation = pgTable(
       .array()
       .default(sql`'{}'::text[]`)
       .notNull(),
+    /** Asked to watch it, not to dive: dive_observer takes over. */
+    observer: boolean().default(false).notNull(),
     /** Kept to tell those who run the dive, until they ask again. */
     declined: boolean().default(false).notNull(),
     /** Asked before the launch, it may no longer hold: see dive.late_join. */
@@ -982,6 +981,42 @@ export const dive_invitation = pgTable(
       using: sql`private.is_dive_manager(dive_id)`,
     }),
     check('valid_dive_invitation_roles', PLACES_SQL),
+  ],
+);
+
+/**
+ * Players who watch a dive: they read what its team does, and change nothing.
+ * Nobody is a member and an observer at once. Written by
+ * private.invite_observer and answer_dive.
+ */
+export const dive_observer = pgTable(
+  'dive_observer',
+  {
+    dive_id: uuid()
+      .notNull()
+      .references(() => dive.id, { onDelete: 'cascade' }),
+    player_id: text()
+      .notNull()
+      .references(() => player.dreadcast_id, { onDelete: 'cascade' }),
+    created_at: timestamptz()
+      .default(sql`now()`)
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.dive_id, table.player_id] }),
+    index('dive_observer_player_id_idx').on(table.player_id),
+    pgPolicy('Those who read a dive know who watches it', {
+      as: 'permissive',
+      for: 'select',
+      to: ['authenticated'],
+      using: sql`private.can_read_dive(dive_id)`,
+    }),
+    pgPolicy('Managers remove observers, who may also leave', {
+      as: 'permissive',
+      for: 'delete',
+      to: ['authenticated'],
+      using: sql`private.is_dive_manager(dive_id) OR player_id = (SELECT private.user_id())`,
+    }),
   ],
 );
 

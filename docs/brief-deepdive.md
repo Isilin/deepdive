@@ -53,6 +53,7 @@ visibles en haut.
 | `program_grant`                     | Plongeurs à qui un programme perso est donné                                           |
 | `crew_preset`, `crew_preset_member` | Équipes : membres, postes et réponse de chacun                                         |
 | `dive_invitation`                   | Joueur invité à une plongée, poste prévu, refus éventuel                               |
+| `dive_observer`                     | Joueur qui regarde une plongée sans en être                                            |
 | `trusted_player`                    | Liste de confiance de chaque joueur                                                    |
 | `dive`                              | Plongée : date, briefing, statut, début, fin, compte rendu, jeton de partage, révision |
 | `dive_member`                       | Participant : postes, PV, stockage et CPU figés au démarrage                           |
@@ -135,10 +136,10 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 ## Règles fixées à l'étape 5
 
 - Le créateur, le chef et l'opérateur clôturent la plongée. Le timer s'arrête ; équipe, postes, PV, programmes et journal sont figés. Le nom, la date, l'objectif et le briefing restent corrigeables.
-- Une plongée clôturée ne se remet pas à zéro. Clôturée trop tôt, elle se rouvre : le direct reprend, le timer compte depuis le lancement comme s'il ne s'était pas arrêté, le compte rendu est gardé et le lien de partage est coupé. Le journal garde la clôture et la réouverture.
+- Une plongée clôturée ne se remet pas à zéro. Clôturée trop tôt, elle se rouvre : le direct reprend, le timer compte depuis le lancement comme s'il ne s'était pas arrêté, le compte rendu et le lien de partage sont gardés. Le journal garde la clôture et la réouverture.
 - Le compte rendu s'écrit après la clôture, par les mêmes trois rôles ; toute l'équipe le lit. Un enregistrement est refusé si la plongée a changé entre-temps.
 - Le journal se relit en entier, dans l'ordre, au temps de la plongée (« 06:00 »), pour toute l'équipe ou pour un seul plongeur.
-- Le lien de partage n'existe que pour une plongée clôturée. Il montre le nom, l'objectif, le bilan, le compte rendu et le journal, donc les noms des plongeurs et de leurs programmes, même personnels ; jamais le briefing ni les identifiants des joueurs.
+- Le lien de partage montre d'abord le direct (règles plus bas). Une fois la plongée clôturée, il montre le nom, l'objectif, le bilan, le compte rendu et le journal, donc les noms des plongeurs et de leurs programmes, même personnels ; jamais le briefing ni les identifiants des joueurs.
 - Le lien tient lieu de clé : il est impossible à deviner, ne s'affiche qu'à ceux qui organisent, et toute l'équipe sait qu'il existe. Coupé, il ne revient pas : le suivant a une autre adresse. Les moteurs de recherche sont priés de l'ignorer.
 - Dans la liste, « Terminées » réunit les plongées clôturées et « Jamais lancées » celles dont la date est passée sans lancement.
 
@@ -181,3 +182,13 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 - L'opérateur modifie la fiche et les profils des plongeurs de sa plongée, de leur arrivée à la clôture, même pour créer la fiche. Avant le lancement, il ne voit pas la persona et ne peut pas l'écrire : elle est donc facultative.
 - Une fiche corrigée pendant une plongée y compte aussitôt : persona, stockage et CPU. Avant, elle était figée au lancement.
 - Les modifications d'un administrateur ne se lisent que par les administrateurs.
+
+## Observation (décidée le 2026-12-27)
+
+- Un observateur est invité par le créateur, le chef ou l'opérateur, et accepte comme un plongeur ; qui est dans sa liste de confiance l'ajoute sans attendre. Son invitation vaut jusqu'à la clôture, même si « Rejoindre en cours » est éteint.
+- Il lit ce que lit l'équipe, sous les vrais noms, avant, pendant et après la plongée. Il ne fait rien d'autre que cesser d'observer.
+- Personne n'est à la fois plongeur et observateur : un observateur qui accepte de plonger cesse d'observer.
+- Il y a un lien par plongée, éteint au départ. Il peut être créé dès la préparation : avant le lancement, il dit seulement que la plongée n'a pas commencé, sans même son nom.
+- Pendant la plongée, le lien montre l'équipe, les PV, les programmes, le timer et le journal. L'objectif n'y apparaît qu'avec le compte rendu, comme avant ; le briefing jamais.
+- Rouvrir une plongée ne coupe plus le lien : il montre de nouveau le direct. Avant, il ne valait qu'après la clôture.
+- Une page ouverte par le lien se met à jour toutes les deux secondes, et passe d'elle-même au compte rendu.

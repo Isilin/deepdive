@@ -145,6 +145,92 @@ test('a dive is closed, told, shared, then the link is cut', async ({
   await diver.page.context().close();
 });
 
+test('a dive is watched by an observer, and by a link', async ({
+  page,
+  context,
+  request,
+  browser,
+}) => {
+  test.slow();
+  const chief = await signInAsNewPlayer(context, request);
+  const observer = await joinAsAnother(browser, request);
+  const { name } = observer.player;
+  await page.goto('/plongees/nouvelle');
+  await page.getByLabel('Nom', { exact: true }).fill('Regards');
+  await page.getByLabel(/^Briefing/).fill('Entrée par le conduit');
+  await button(page, 'Créer la plongée').click();
+  await expect(heading(page, 'Regards')).toBeVisible();
+
+  // The link waits for the launch, and says nothing until then.
+  await button(page, 'Créer un lien').click();
+  const link = await page.getByLabel('Lien de lecture').inputValue();
+  const visitor = await (await browser.newContext()).newPage();
+  await visitor.goto(link);
+  await expect(
+    visitor.getByRole('heading', { name: 'La plongée n’a pas commencé' }),
+  ).toBeVisible();
+  await expect(visitor.getByText('Regards')).toHaveCount(0);
+
+  await page.getByLabel('Inviter un observateur').fill(name);
+  await page.getByRole('option', { name }).click();
+  await expect(
+    page.getByRole('list', { name: 'Invitations à observer' }),
+  ).toContainText(`${name}En attente`);
+  await expectNoOverflow(page);
+  await observer.page.goto('/');
+  await expect(observer.page.getByText(/^En observateur/)).toBeVisible();
+  await accept(observer.page, 'Regards');
+  await expect(observer.page.getByText('Entrée par le conduit')).toBeVisible();
+  await expect(
+    observer.page.getByText('Vous observez cette plongée'),
+  ).toBeVisible();
+  // Not in the team.
+  await expect(
+    observer.page
+      .getByRole('list', { name: 'Équipe' })
+      .getByRole('listitem', { name, exact: true }),
+  ).toHaveCount(0);
+  await expectNoOverflow(observer.page);
+
+  await button(page, 'Lancer la plongée').click();
+  await confirm(page, 'Lancer');
+  await expect(page.getByRole('timer')).toBeVisible();
+  await visitor.reload();
+  const wound = `Retirer 1 PV à ${chief.name}`;
+  await page.getByRole('button', { name: wound }).click();
+  for (const watcher of [observer.page, visitor]) {
+    await expect(watcher.getByRole('timer')).toBeVisible({ timeout: 10_000 });
+    await expect(watcher.getByText(/tombe à 2 PV/)).toBeVisible();
+    await expect(watcher.getByRole('button', { name: wound })).toHaveCount(0);
+    await expect(button(watcher, 'Organiser')).toHaveCount(0);
+    await expectNoOverflow(watcher);
+  }
+  await expect(visitor.getByText('Entrée par le conduit')).toHaveCount(0);
+
+  await button(page, 'Organiser').click();
+  await page.getByRole('menuitem', { name: 'Observateurs et lien' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(
+    dialog.getByRole('list', { name: 'Observateurs' }),
+  ).toContainText(name);
+  await expect(dialog.getByLabel('Lien de lecture')).toHaveValue(link);
+  await expectNoOverflow(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+
+  await button(observer.page, 'Ne plus observer').click();
+  await expect(
+    observer.page.getByRole('heading', { name: 'Aucune plongée au journal' }),
+  ).toBeVisible();
+
+  await close(page);
+  await expect(visitor.getByRole('heading', { name: 'Bilan' })).toBeVisible({
+    timeout: 10_000,
+  });
+  await visitor.context().close();
+  await observer.page.context().close();
+});
+
 test('a dive closed too soon is reopened, and one is deleted', async ({
   page,
   context,
