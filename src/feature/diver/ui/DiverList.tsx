@@ -2,6 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
+import {
+  DEFAULT_DIVER_SORT,
+  sortDivers,
+  type DiverColumn,
+  type DiverSort,
+} from '../model/diver.list';
 import { diversQuery, type Diver } from '../services/diver.api';
 import styles from './Diver.module.css';
 
@@ -10,6 +16,9 @@ import {
   buttonClass,
   PlayerAvatar,
   QueryState,
+  SheetLink,
+  SortHead,
+  SortMenu,
   StatePanel,
   TextInput,
 } from '@/ui';
@@ -19,9 +28,26 @@ import {
   DIVE_ROLE_LABELS,
   diverCpu,
   diverStorage,
+  totalUba,
 } from '@server/feature/diver/diver.rules';
 
-export const DiverList = () => {
+const COLUMNS: ReadonlyArray<{ key: DiverColumn; label: string }> = [
+  { key: 'nom', label: 'Nom' },
+  { key: 'specialites', label: 'Spécialités' },
+  { key: 'uba', label: 'UBA' },
+  { key: 'stockage', label: 'Stockage' },
+  { key: 'cpu', label: 'CPU' },
+];
+
+interface DiverListProps {
+  sort?: DiverSort;
+  onSort: (sort: DiverSort | undefined) => void;
+}
+
+export const DiverList = ({
+  sort = DEFAULT_DIVER_SORT,
+  onSort,
+}: DiverListProps) => {
   const query = useQuery(diversQuery);
   const [search, setSearch] = useState('');
 
@@ -71,11 +97,25 @@ export const DiverList = () => {
                 <p>Aucun nom ne répond à « {search} ».</p>
               </StatePanel>
             ) : (
-              <ul className={styles.list}>
-                {shown.map((diver) => (
-                  <DiverRow key={diver.dreadcastId} diver={diver} />
-                ))}
-              </ul>
+              <div className={styles.table}>
+                <SortHead
+                  columns={COLUMNS}
+                  sort={sort}
+                  onSort={onSort}
+                  className={styles.head}
+                />
+                <SortMenu
+                  columns={COLUMNS}
+                  sort={sort}
+                  onSort={onSort}
+                  className={styles.sort}
+                />
+                <ul className={styles.list}>
+                  {sortDivers(shown, sort).map((diver) => (
+                    <DiverRow key={diver.dreadcastId} diver={diver} />
+                  ))}
+                </ul>
+              </div>
             )}
           </>
         );
@@ -86,11 +126,7 @@ export const DiverList = () => {
 
 const DiverRow = ({ diver }: { diver: Diver }) => (
   <li>
-    <Link
-      to={Routes.diver}
-      params={{ dreadcastId: diver.dreadcastId }}
-      className={styles.row}
-    >
+    <SheetLink diver={diver.dreadcastId} className={styles.row}>
       <PlayerAvatar name={diver.name} />
       <span className={styles.identity}>
         <span className={styles.name}>{diver.name}</span>
@@ -101,12 +137,18 @@ const DiverRow = ({ diver }: { diver: Diver }) => (
       </span>
       <span className={styles.capacity}>
         <span>
-          Stockage <b>{diverStorage(diver)}</b>
+          <span className={styles.word}>UBA </span>
+          <b>{totalUba(diver)}</b>
         </span>
         <span>
-          CPU <b>{diverCpu(diver)}</b>
+          <span className={styles.word}>Stockage </span>
+          <b>{diverStorage(diver)}</b>
+        </span>
+        <span>
+          <span className={styles.word}>CPU </span>
+          <b>{diverCpu(diver)}</b>
         </span>
       </span>
-    </Link>
+    </SheetLink>
   </li>
 );

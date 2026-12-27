@@ -1,5 +1,3 @@
-import { Link } from '@tanstack/react-router';
-
 import { capacityOf, programAlerts } from '../model/dive.team';
 import {
   useChangeDive,
@@ -9,8 +7,7 @@ import {
 import styles from './Loadout.module.css';
 
 import { formatClass } from '@/feature/program';
-import { Gauge, Tag, TextButton } from '@/ui';
-import Routes from '@/utils/routes';
+import { Gauge, SheetLink, Tag, TextButton } from '@/ui';
 import type { ProgramLocation } from '@server/feature/dive/dive.rules';
 
 const LISTS: ReadonlyArray<{
@@ -131,9 +128,7 @@ const ProgramLine = ({
   <span className={styles.program}>
     <span className={styles.name}>
       {program.readable ? (
-        <Link to={Routes.program} params={{ id: program.id }}>
-          {program.name}
-        </Link>
+        <SheetLink program={program.id}>{program.name}</SheetLink>
       ) : (
         <b>{program.name}</b>
       )}

@@ -1,3 +1,4 @@
+/** The pages. The sheets open beside them: see utils/sheets.ts. */
 const Routes = {
   /** The dives: home page of the app. */
   dives: '/',
@@ -11,13 +12,11 @@ const Routes = {
   newCrew: '/equipes/nouvelle',
   crew: '/equipes/$id',
   programs: '/programmes',
-  program: '/programmes/$id',
   newProgram: '/programmes/nouveau',
   editProgram: '/programmes/$id/modifier',
   newVersion: '/programmes/$id/version',
   programAuthors: '/programmes/auteurs',
   divers: '/plongeurs',
-  diver: '/plongeurs/$dreadcastId',
   ownDiver: '/plongeurs/ma-fiche',
 } as const;
 

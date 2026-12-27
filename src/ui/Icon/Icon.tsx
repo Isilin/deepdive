@@ -89,6 +89,13 @@ export const PlusIcon = (props: IconProps) => (
   </Icon>
 );
 
+/** Sorted from the smallest up; turned over for the other way. */
+export const ArrowIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </Icon>
+);
+
 /** Something opens from here, up or down. */
 export const UpDownIcon = (props: IconProps) => (
   <Icon {...props}>

@@ -30,7 +30,7 @@ const keepSheet = async (
   // Storage 3, CPU 1.
   await page.getByLabel('UBA naturels').fill('150');
   await page.getByRole('button', { name: 'Enregistrer ma fiche' }).click();
-  await expect(heading(page, name)).toBeVisible();
+  await expect(page.getByRole('dialog', { name })).toBeVisible();
 };
 
 const createDive = async (page: Page, name: string) => {
@@ -131,6 +131,13 @@ test('the team, its places and its loadouts', async ({
   const row = card(page, name);
   await expect(row.getByLabel(`Poste de ${name}`)).toHaveValue('eclaireur');
   await expect(page.getByText(persona)).toHaveCount(0);
+  // Their sheet opens beside the dive.
+  await row.getByRole('link', { name }).click();
+  await expect(page.getByRole('dialog', { name })).toContainText('UBA total');
+  await expectNoOverflow(page);
+  await page.goBack();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(row).toBeVisible();
   // One leader: taking the lead relieves the former one.
   const lead = (player: string) =>
     page.getByRole('checkbox', { name: `Chef de plongée : ${player}` });
@@ -229,12 +236,20 @@ test('a team is kept and dives again', async ({
   await page.getByRole('link', { name: /^Duo de jour/ }).click();
   await page.getByRole('link', { name: 'Préparer une plongée' }).click();
   await expect(page.getByLabel(/^Équipe type/)).toHaveText(/Duo de jour/);
+  // Who that is, before the dive exists.
+  const preview = page.getByRole('list', { name: 'Équipe Duo de jour' });
+  await expect(preview.getByRole('listitem')).toHaveCount(2);
+  await expect(preview).toContainText(`${other.player.name}Défensif`);
   await page.getByLabel('Nom', { exact: true }).fill('Seconde');
   await page.getByRole('button', { name: 'Créer la plongée' }).click();
   await expect(card(page, chief.name)).toBeVisible();
   await expect(
     page.getByLabel(`Poste de ${other.player.name}`, { exact: true }),
   ).toHaveValue('defensif');
+
+  // The same before it joins a dive.
+  await page.getByLabel('Charger une équipe type').selectOption('Duo de jour');
+  await expect(preview.getByText('Déjà dans l’équipe')).toHaveCount(2);
 
   // Kept for its owner only.
   await other.page.goto('/equipes');

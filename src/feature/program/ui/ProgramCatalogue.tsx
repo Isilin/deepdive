@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 
 import {
   authorNames,
+  DEFAULT_PROGRAM_SORT,
   filterPrograms,
   isFiltered,
   programsInView,
+  sortPrograms,
   type ProgramFilters,
 } from '../model/program.filters';
 import { toRoman } from '../model/program.format';
@@ -120,7 +122,7 @@ const View = ({
   }
 
   const shown = filterPrograms(programs, filters);
-  const clear = () => onChange(filters.vue ? { vue: filters.vue } : {});
+  const clear = () => onChange({ vue: filters.vue, tri: filters.tri });
 
   return (
     <>
@@ -206,7 +208,11 @@ const View = ({
         ) : null}
       </p>
       {shown.length > 0 ? (
-        <ProgramList programs={shown} />
+        <ProgramList
+          programs={sortPrograms(shown, filters.tri)}
+          sort={filters.tri ?? DEFAULT_PROGRAM_SORT}
+          onSort={(tri) => onChange({ ...filters, tri })}
+        />
       ) : (
         <StatePanel
           title="Aucun programme ne répond"

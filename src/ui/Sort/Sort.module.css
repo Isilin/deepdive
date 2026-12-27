@@ -1,0 +1,50 @@
+.column {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-1);
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--small-radius);
+  color: var(--text-secondary);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text-primary);
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--text-strong);
+    font-weight: 600;
+  }
+
+  & svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--accent);
+  }
+}
+
+.column svg[data-reversed],
+.menu svg[data-reversed] {
+  transform: rotate(180deg);
+}
+
+.menu {
+  display: flex;
+  gap: var(--space-2);
+
+  & select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  & button {
+    flex: none;
+  }
+}

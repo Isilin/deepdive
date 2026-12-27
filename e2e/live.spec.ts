@@ -29,7 +29,7 @@ const keepSheet = async (
   // Storage 3, CPU 1.
   await page.getByLabel('UBA naturels').fill('150');
   await page.getByRole('button', { name: 'Enregistrer ma fiche' }).click();
-  await expect(heading(page, name)).toBeVisible();
+  await expect(page.getByRole('dialog', { name })).toBeVisible();
 };
 
 const panel = (page: Page, name: string) =>

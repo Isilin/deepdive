@@ -14,6 +14,8 @@ export * from './PageHeader';
 export * from './Panel';
 export * from './QueryState';
 export * from './RouteError';
+export * from './SidePanel';
+export * from './Sort';
 export * from './StatePanel';
 export * from './Switch';
 export * from './Tag';

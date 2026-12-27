@@ -3,18 +3,22 @@ import { useState } from 'react';
 
 import { crewsQuery } from '../services/crew.api';
 import styles from './Crew.module.css';
+import { CrewPreview } from './CrewPreview';
 
 import { Button, Field, SelectInput } from '@/ui';
 
 interface CrewLoaderProps {
+  /** Dreadcast ids of those already in the dive. */
+  present: ReadonlyArray<string>;
   onLoad: (crewId: string) => void;
   disabled?: boolean;
 }
 
 /** Adds a saved team to a dive. Nothing to show without one. */
-export const CrewLoader = ({ onLoad, disabled }: CrewLoaderProps) => {
+export const CrewLoader = ({ present, onLoad, disabled }: CrewLoaderProps) => {
   const { data: crews = [] } = useQuery(crewsQuery);
   const [chosen, setChosen] = useState('');
+  const crew = crews.find(({ id }) => id === chosen);
   if (crews.length === 0) {
     return null;
   }
@@ -39,12 +43,10 @@ export const CrewLoader = ({ onLoad, disabled }: CrewLoaderProps) => {
               ))}
             </SelectInput>
             <Button
-              disabled={disabled}
+              disabled={disabled || !crew}
               onClick={() => {
-                if (chosen !== '') {
-                  onLoad(chosen);
-                  setChosen('');
-                }
+                onLoad(chosen);
+                setChosen('');
               }}
             >
               Charger
@@ -52,6 +54,7 @@ export const CrewLoader = ({ onLoad, disabled }: CrewLoaderProps) => {
           </span>
         )}
       </Field>
+      {crew ? <CrewPreview crew={crew} present={present} /> : null}
     </div>
   );
 };

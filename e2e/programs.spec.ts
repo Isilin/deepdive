@@ -5,6 +5,10 @@ import { signInAsNewPlayer } from './session';
 const heading = (page: Page, name: string) =>
   page.getByRole('heading', { level: 1, name, exact: true });
 
+/** The panel beside the page. */
+const sheet = (page: Page, name: string) =>
+  page.getByRole('dialog', { name, exact: true });
+
 const createProgram = async (page: Page, name: string) => {
   await page.goto('/programmes/nouveau');
   await page.getByLabel('Nom', { exact: true }).fill(name);
@@ -12,7 +16,7 @@ const createProgram = async (page: Page, name: string) => {
   await page.getByLabel(/^Classe/).selectOption('II');
   await page.getByLabel(/^Effet/).fill('Coupe la liaison.');
   await page.getByRole('button', { name: 'Créer le programme' }).click();
-  await expect(heading(page, name)).toBeVisible();
+  await expect(sheet(page, name)).toBeVisible();
 };
 
 test('the shared catalogue holds the imported programs, and filters them', async ({
@@ -43,14 +47,48 @@ test('the shared catalogue holds the imported programs, and filters them', async
   await page.reload();
   await expect(rows).toHaveCount(1);
   await rows.getByRole('link').click();
-  await expect(heading(page, 'SQRL')).toBeVisible();
+  await expect(sheet(page, 'SQRL')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Corriger' })).toHaveCount(0);
+  // The panel is in the address, and going back closes it.
+  await page.reload();
+  await expect(sheet(page, 'SQRL')).toBeVisible();
   await page.goBack();
+  await expect(sheet(page, 'SQRL')).toHaveCount(0);
   await expect(rows).toHaveCount(1);
+  await rows.getByRole('link').click();
+  await page.keyboard.press('Escape');
+  await expect(sheet(page, 'SQRL')).toHaveCount(0);
+  await expect(rows.getByRole('link')).toBeFocused();
 
   await page.getByLabel('Chercher un programme').fill('zzz');
   await page.getByRole('button', { name: 'Effacer les filtres' }).click();
   await expect.poll(() => rows.count()).toBeGreaterThanOrEqual(59);
+});
+
+test('a list is sorted by its columns', async ({
+  page,
+  context,
+  request,
+}, testInfo) => {
+  await signInAsNewPlayer(context, request);
+  await page.goto('/programmes');
+  const first = page.locator('main li').first();
+  if (testInfo.project.name === 'phone') {
+    await page.getByLabel('Trier par', { exact: true }).selectOption('classe');
+    await page
+      .getByRole('button', { name: 'Ordre croissant, inverser' })
+      .click();
+  } else {
+    await page.getByRole('button', { name: 'Trier par : Classe' }).click();
+    await expect(first).toContainText('Classe I');
+    await page
+      .getByRole('button', { name: 'Trier par : Classe, croissant' })
+      .click();
+  }
+  await expect(page).toHaveURL('/programmes?tri=-classe');
+  await expect(first).toContainText(/Classe (IV|V)/);
+  await page.reload();
+  await expect(first).toContainText(/Classe (IV|V)/);
 });
 
 test('an author writes a program, then its next version', async ({
@@ -76,12 +114,13 @@ test('an author writes a program, then its next version', async ({
   await page.getByRole('button', { name: 'Publier la version' }).click();
 
   await expect(page.getByText('Killer, classe III, V2')).toBeVisible();
-  await page.getByText(/^V1/).click();
-  await expect(page.getByText('Coupe la liaison.')).toHaveCount(2);
+  const opened = sheet(page, name);
+  await opened.getByText(/^V1/).click();
+  await expect(opened.getByText('Coupe la liaison.')).toHaveCount(2);
 
   await page.getByRole('button', { name: 'Supprimer le programme' }).click();
   await page
-    .getByRole('dialog')
+    .getByRole('dialog', { name: /^Supprimer/ })
     .getByRole('button', { name: 'Supprimer' })
     .click();
   await expect(

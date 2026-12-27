@@ -8,7 +8,7 @@ import styles from './MemberCard.module.css';
 import { PlaceSelects } from './PlaceSelects';
 import { RemovalDialog } from './RemovalDialog';
 
-import { buttonClass, PlayerAvatar, Tag, TextButton } from '@/ui';
+import { buttonClass, PlayerAvatar, SheetLink, Tag, TextButton } from '@/ui';
 import Routes from '@/utils/routes';
 import { DIVE_ROLE_LABELS } from '@server/feature/diver/diver.rules';
 
@@ -29,13 +29,7 @@ export const MemberCard = ({ dive, member, isOwn }: MemberCardProps) => {
         <PlayerAvatar name={name} />
         <span className={styles.identity}>
           <h2>
-            {diver ? (
-              <Link to={Routes.diver} params={{ dreadcastId }}>
-                {name}
-              </Link>
-            ) : (
-              name
-            )}
+            {diver ? <SheetLink diver={dreadcastId}>{name}</SheetLink> : name}
             {isOwn ? <span className={styles.you}> (vous)</span> : null}
           </h2>
           {diver ? null : (

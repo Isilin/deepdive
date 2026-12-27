@@ -15,8 +15,6 @@ import Routes from '@/utils/routes';
 
 interface ProgramPageProps {
   id: string;
-  /** The page changes the program: its editors only. */
-  editorsOnly?: boolean;
   children: (program: ProgramDetail) => ReactNode;
 }
 
@@ -26,14 +24,19 @@ const BackToPrograms = () => (
   </Link>
 );
 
-/** Reads the program of a page, or says why it does not open. */
-export const ProgramPage = ({
-  id,
-  editorsOnly = false,
-  children,
-}: ProgramPageProps) => {
+export const ProgramMissing = () => (
+  <StatePanel title="Programme introuvable" actions={<BackToPrograms />}>
+    <p>
+      Il a été supprimé, ou il est personnel et son auteur ne vous l’a pas
+      donné.
+    </p>
+  </StatePanel>
+);
+
+/** Reads the program that a page changes, or says why it does not open. */
+export const ProgramPage = ({ id, children }: ProgramPageProps) => {
   const query = useQuery(programQuery(id));
-  if (query.data && (query.data.canEdit || !editorsOnly)) {
+  if (query.data?.canEdit) {
     return children(query.data);
   }
   return (
@@ -47,15 +50,7 @@ export const ProgramPage = ({
                 <p>Seuls ses auteurs peuvent modifier ce programme.</p>
               </StatePanel>
             ) : (
-              <StatePanel
-                title="Programme introuvable"
-                actions={<BackToPrograms />}
-              >
-                <p>
-                  Il a été supprimé, ou il est personnel et son auteur ne vous
-                  l’a pas donné.
-                </p>
-              </StatePanel>
+              <ProgramMissing />
             )
           }
         </QueryState>

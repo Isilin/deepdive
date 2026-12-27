@@ -1,4 +1,9 @@
-export { formatDiveDate, formatHour } from './model/dive.format';
+export {
+  DIVE_COLUMN_KEYS,
+  formatDiveDate,
+  formatHour,
+  type DiveSort,
+} from './model/dive.format';
 export { isOperator, managesDive, teamAlerts } from './model/dive.team';
 export {
   diveQuery,

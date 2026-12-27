@@ -134,6 +134,9 @@ La profondeur vient des fonds et d'une bordure de 1px. Seul ce qui flotte (menu 
 - **Gauge** : une case par classe de programme, en violet, puis en ambre au-delà de la capacité ; le chiffre et « Dépassé de 1 » sont toujours écrits.
 - **RoleSelects** : le poste d'un joueur, puis la case « Chef » en plus du poste, grisée pour l'opérateur.
 - **Avatar, PlayerAvatar** : l'image de la persona, là où elle se montre ; le portrait du jeu partout ailleurs, ou l'initiale.
+- **SidePanel, Sheet, SheetLink** : la fiche d'un programme ou d'un plongeur s'ouvre à droite de la page (520px), qui reste utilisable : une autre ligne remplace la fiche. Sur téléphone, elle couvre tout l'écran. Créer et modifier gardent une page entière.
+- **SortHead, SortMenu** : les titres de colonnes trient, un second clic inverse ; une flèche violette montre le sens. Sans la place pour des colonnes, une liste « Trier par » et un bouton de sens.
+- **CrewPreview** : les plongeurs et les postes d'une équipe, montrés avant de la charger dans une plongée.
 - **ViewNav** : plusieurs vues d'une même page, chacune à son adresse, soulignées de violet.
 - **TextButton** : une petite action dans une ligne (« Stocker », « Retirer »), un mot souligné plutôt qu'une boîte ; elle agit aussitôt.
 - **Fiche de plongée** : le briefing et ce qu'il faut vérifier, sa propre carte puis celles des autres, enfin les réglages de l'équipe. Sur ordinateur, ces réglages passent sous le briefing.

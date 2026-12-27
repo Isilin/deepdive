@@ -1,12 +1,23 @@
+import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { formatClass, formatCost, formatDate } from '../model/program.format';
-import type { ProgramDetail } from '../services/program.api';
+import { programQuery, type ProgramDetail } from '../services/program.api';
+import { ProgramMissing } from './ProgramPage';
 import { ProgramSharing } from './ProgramSharing';
 import styles from './ProgramSheet.module.css';
 
-import { Columns, Facts, Panel, Tag } from '@/ui';
+import {
+  buttonClass,
+  Facts,
+  Panel,
+  QueryState,
+  Sheet,
+  SheetLink,
+  Stack,
+  Tag,
+} from '@/ui';
 import Routes from '@/utils/routes';
 import { PROGRAM_SCOPE_LABELS } from '@server/feature/program/program.rules';
 
@@ -72,47 +83,83 @@ const Illustration = ({ program }: { program: ProgramDetail }) => {
   ) : null;
 };
 
+/** The sheet of a program, in the side panel. */
+export const ProgramSheet = ({ id }: { id: string }) => {
+  const query = useQuery(programQuery(id));
+  const program = query.data;
+  return (
+    <Sheet
+      title={program?.name ?? 'Programme'}
+      subtitle={
+        program
+          ? `${program.type}, classe ${formatClass(program)}, ${program.versionLabel}`
+          : null
+      }
+      actions={
+        program?.canEdit ? (
+          <>
+            <Link
+              to={Routes.editProgram}
+              params={{ id }}
+              className={buttonClass()}
+            >
+              Corriger
+            </Link>
+            <Link
+              to={Routes.newVersion}
+              params={{ id }}
+              className={buttonClass('primary')}
+            >
+              Nouvelle version
+            </Link>
+          </>
+        ) : null
+      }
+    >
+      <QueryState query={query} loading="Lecture du programme…">
+        {(known) => (known ? <Details program={known} /> : <ProgramMissing />)}
+      </QueryState>
+    </Sheet>
+  );
+};
+
 /** Everything about a program, its versions and who can use it. */
-export const ProgramSheet = ({ program }: { program: ProgramDetail }) => {
+const Details = ({ program }: { program: ProgramDetail }) => {
   const [current, ...previous] = program.versions;
   if (!current) {
     return null;
   }
 
   return (
-    <Columns
-      asideFirst
-      aside={
-        <Panel title="Caractéristiques">
-          <Facts
-            items={[
-              { label: 'Type', value: program.type },
-              ...versionFacts(current),
-              {
-                label: program.authors.length > 1 ? 'Auteurs' : 'Auteur',
-                value: <Authors program={program} />,
-              },
-              ...(program.sourceUrl
-                ? [
-                    {
-                      label: 'Source',
-                      value: (
-                        <a
-                          href={program.sourceUrl}
-                          target="_blank"
-                          rel="noreferrer nofollow"
-                        >
-                          {new URL(program.sourceUrl).hostname}
-                        </a>
-                      ),
-                    },
-                  ]
-                : []),
-            ]}
-          />
-        </Panel>
-      }
-    >
+    <Stack>
+      <Panel title="Caractéristiques">
+        <Facts
+          items={[
+            { label: 'Type', value: program.type },
+            ...versionFacts(current),
+            {
+              label: program.authors.length > 1 ? 'Auteurs' : 'Auteur',
+              value: <Authors program={program} />,
+            },
+            ...(program.sourceUrl
+              ? [
+                  {
+                    label: 'Source',
+                    value: (
+                      <a
+                        href={program.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer nofollow"
+                      >
+                        {new URL(program.sourceUrl).hostname}
+                      </a>
+                    ),
+                  },
+                ]
+              : []),
+          ]}
+        />
+      </Panel>
       <Panel title="Ce qu’il fait">
         <Illustration key={program.imageUrl} program={program} />
         <Texts version={current} />
@@ -147,7 +194,7 @@ export const ProgramSheet = ({ program }: { program: ProgramDetail }) => {
         </ol>
       </Panel>
       {program.canEdit ? <ProgramSharing program={program} /> : null}
-    </Columns>
+    </Stack>
   );
 };
 
@@ -155,13 +202,7 @@ const Authors = ({ program }: { program: ProgramDetail }) => (
   <span className={styles.authors}>
     {program.authors.map(({ name, dreadcastId }) => (
       <span key={dreadcastId ?? name}>
-        {dreadcastId ? (
-          <Link to={Routes.diver} params={{ dreadcastId }}>
-            {name}
-          </Link>
-        ) : (
-          name
-        )}
+        {dreadcastId ? <SheetLink diver={dreadcastId}>{name}</SheetLink> : name}
       </span>
     ))}
   </span>

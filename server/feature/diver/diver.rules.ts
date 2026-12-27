@@ -63,9 +63,13 @@ export interface DiverUba {
   readonly equipmentUba: number;
 }
 
+/** What a player adds up by hand otherwise. */
+export const totalUba = ({ naturalUba, equipmentUba }: DiverUba): number =>
+  naturalUba + equipmentUba;
+
 /** Classes of programs carried in the implant: UBA with the equipment. */
-export const diverStorage = ({ naturalUba, equipmentUba }: DiverUba): number =>
-  classesAt(STORAGE_TIERS, naturalUba + equipmentUba);
+export const diverStorage = (uba: DiverUba): number =>
+  classesAt(STORAGE_TIERS, totalUba(uba));
 
 /** Classes active at once: natural UBA only. */
 export const diverCpu = ({ naturalUba }: Pick<DiverUba, 'naturalUba'>) =>

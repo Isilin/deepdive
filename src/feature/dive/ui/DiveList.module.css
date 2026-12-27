@@ -1,5 +1,7 @@
 .groups {
+  container-type: inline-size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   max-width: 1200px;
 
@@ -25,6 +27,7 @@
   }
 }
 
+.head,
 .row {
   display: grid;
   grid-template-columns:
@@ -33,6 +36,19 @@
   align-items: center;
   gap: var(--space-1) var(--space-4);
   padding: var(--space-3) var(--space-4);
+}
+
+.head {
+  margin-bottom: calc(-1 * var(--space-4));
+  padding-block: 0;
+  font-size: var(--type-caption);
+}
+
+.sort {
+  display: none;
+}
+
+.row {
   color: var(--text-secondary);
   text-decoration: none;
   transition: background-color 120ms ease;
@@ -66,7 +82,15 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 1040px) {
+@container (max-width: 800px) {
+  .head {
+    display: none;
+  }
+
+  .sort {
+    display: flex;
+  }
+
   .row {
     grid-template-columns: minmax(0, 1fr);
   }

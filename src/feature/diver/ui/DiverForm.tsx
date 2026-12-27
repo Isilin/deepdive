@@ -26,12 +26,14 @@ import {
 } from '@/ui';
 import { focusFirstError } from '@/utils/form';
 import Routes from '@/utils/routes';
+import { diverSheet } from '@/utils/sheets';
 import { isHttpsUrl } from '@/utils/text';
 import {
   DIVE_ROLE_LABELS,
   DIVE_ROLES,
   diverCpu,
   diverStorage,
+  totalUba,
 } from '@server/feature/diver/diver.rules';
 
 const ROLE_OPTIONS = DIVE_ROLES.map((value) => ({
@@ -71,8 +73,8 @@ export const DiverForm = ({ diver }: { diver?: Diver }) => {
       onSuccess: ({ diver: saved }) => {
         isDirty.current = false;
         void navigate({
-          to: Routes.diver,
-          params: { dreadcastId: saved.dreadcastId },
+          to: Routes.divers,
+          search: diverSheet(saved.dreadcastId),
         });
       },
     });
@@ -189,6 +191,12 @@ export const DiverForm = ({ diver }: { diver?: Diver }) => {
               )}
             </Field>
           </FieldRow>
+          <p className={styles.total}>
+            UBA total :{' '}
+            <output>
+              <b>{totalUba({ naturalUba, equipmentUba })}</b>
+            </output>
+          </p>
           <FormActions error={save.error?.message}>
             <Button type="submit" variant="primary" disabled={save.isPending}>
               {save.isPending ? 'Enregistrement…' : 'Enregistrer ma fiche'}

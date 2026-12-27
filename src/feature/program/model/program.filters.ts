@@ -1,6 +1,8 @@
+import { parseSort, sortRows, type Sort } from '@/utils/sort';
 import { matchesSearch } from '@/utils/text';
 import {
   CLASS_MAX,
+  PROGRAM_SCOPE_LABELS,
   PROGRAM_SCOPES,
   PROGRAM_TYPES,
   type ProgramScope,
@@ -10,6 +12,26 @@ import type { ProgramSummary } from '@server/feature/program/program.schema';
 
 const PROGRAM_VIEWS = ['miens', 'autres'] as const;
 type ProgramView = (typeof PROGRAM_VIEWS)[number];
+
+const PROGRAM_COLUMNS = {
+  nom: ({ name }: ProgramSummary) => name,
+  type: ({ type }: ProgramSummary) => type,
+  classe: ({ class: value }: ProgramSummary) => value,
+  portee: ({ scope }: ProgramSummary) => scope && PROGRAM_SCOPE_LABELS[scope],
+  auteurs: ({ authors }: ProgramSummary) =>
+    authors.map(({ name }) => name).join(', ') || null,
+};
+export type ProgramColumn = keyof typeof PROGRAM_COLUMNS;
+export type ProgramSort = Sort<ProgramColumn>;
+
+export const DEFAULT_PROGRAM_SORT: ProgramSort = 'nom';
+
+/** By name within the same type, class… */
+export const sortPrograms = (
+  programs: ReadonlyArray<ProgramSummary>,
+  sort: ProgramSort = DEFAULT_PROGRAM_SORT,
+) =>
+  sortRows(sortRows(programs, 'nom', PROGRAM_COLUMNS), sort, PROGRAM_COLUMNS);
 
 /** Filters of the catalogue, in the address: a link shares them. */
 export interface ProgramFilters {
@@ -23,6 +45,7 @@ export interface ProgramFilters {
   classe?: number;
   portee?: ProgramScope;
   auteur?: string;
+  tri?: ProgramSort;
 }
 
 /** Whatever the address holds, only filters that exist come out. */
@@ -32,6 +55,10 @@ export const parseProgramFilters = (
   const vue = PROGRAM_VIEWS.find((value) => value === search.vue);
   const type = PROGRAM_TYPES.find((value) => value === search.type);
   const portee = PROGRAM_SCOPES.find((value) => value === search.portee);
+  const tri = parseSort(
+    search.tri,
+    Object.keys(PROGRAM_COLUMNS) as ProgramColumn[],
+  );
   const classe = Number(search.classe);
   const text = (value: unknown) =>
     typeof value === 'string' || typeof value === 'number' ? String(value) : '';
@@ -44,6 +71,7 @@ export const parseProgramFilters = (
       classe <= CLASS_MAX && { classe }),
     ...(portee && { portee }),
     ...(text(search.auteur) && { auteur: text(search.auteur) }),
+    ...(tri && { tri }),
   };
 };
 

@@ -29,6 +29,7 @@ import {
 } from '@/ui';
 import { focusFirstError } from '@/utils/form';
 import Routes from '@/utils/routes';
+import { programSheet } from '@/utils/sheets';
 import {
   CLASS_MAX,
   PROGRAM_SCOPE_LABELS,
@@ -48,6 +49,18 @@ const SUBMIT: Record<ProgramFormMode, string> = {
   edit: 'Enregistrer les corrections',
   publish: 'Publier la version',
 };
+
+/** Where a program is found: its sheet, open beside its catalogue. */
+const sheetIn = ({
+  id,
+  visibility,
+}: Pick<ProgramDetail, 'id' | 'visibility'>) => ({
+  to: Routes.programs,
+  search: {
+    ...programSheet(id),
+    ...(visibility === 'perso' && { vue: 'miens' as const }),
+  },
+});
 
 interface ProgramFormProps {
   mode: ProgramFormMode;
@@ -89,7 +102,7 @@ export const ProgramForm = ({ mode, program }: ProgramFormProps) => {
     submitProgram.mutate(toSubmission(draft, mode, program), {
       onSuccess: (saved) => {
         isDirty.current = false;
-        void navigate({ to: Routes.program, params: { id: saved.id } });
+        void navigate(sheetIn(saved));
       },
     });
   };
@@ -370,11 +383,7 @@ export const ProgramForm = ({ mode, program }: ProgramFormProps) => {
           {submitProgram.isPending ? 'Enregistrement…' : SUBMIT[mode]}
         </Button>
         {program ? (
-          <Link
-            to={Routes.program}
-            params={{ id: program.id }}
-            className={buttonClass()}
-          >
+          <Link {...sheetIn(program)} className={buttonClass()}>
             Annuler
           </Link>
         ) : (

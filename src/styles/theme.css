@@ -53,6 +53,7 @@
   --elevation: 0 12px 32px -8px rgb(0 0 0 / 60%);
 
   --z-nav: 10;
+  --z-panel: 15;
   --z-popup: 20;
   --z-modal: 30;
 

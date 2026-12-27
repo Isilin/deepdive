@@ -1,35 +1,49 @@
-import { Link } from '@tanstack/react-router';
-
+import type { ProgramColumn, ProgramSort } from '../model/program.filters';
 import { formatClass } from '../model/program.format';
 import type { ProgramSummary } from '../services/program.api';
 import styles from './ProgramList.module.css';
 
-import { Tag } from '@/ui';
-import Routes from '@/utils/routes';
+import { SheetLink, SortHead, SortMenu, Tag } from '@/ui';
 import { PROGRAM_SCOPE_LABELS } from '@server/feature/program/program.rules';
 
-/** Programs, one per line; the whole line leads to its sheet. */
-export const ProgramList = ({
-  programs,
-}: {
+const COLUMNS: ReadonlyArray<{ key: ProgramColumn; label: string }> = [
+  { key: 'nom', label: 'Nom' },
+  { key: 'type', label: 'Type' },
+  { key: 'classe', label: 'Classe' },
+  { key: 'portee', label: 'Portée' },
+  { key: 'auteurs', label: 'Auteurs' },
+];
+
+interface ProgramListProps {
   programs: ReadonlyArray<ProgramSummary>;
-}) => (
+  sort?: ProgramSort;
+  /** Without it, the list keeps the order it is given. */
+  onSort?: (sort: ProgramSort | undefined) => void;
+}
+
+/** Programs, one per line; the whole line opens its sheet. */
+export const ProgramList = ({ programs, sort, onSort }: ProgramListProps) => (
   <div className={styles.table}>
-    <div className={styles.head} aria-hidden="true">
-      <span>Nom</span>
-      <span>Type</span>
-      <span>Classe</span>
-      <span>Portée</span>
-      <span>Auteurs</span>
-    </div>
+    {onSort ? (
+      <>
+        <SortHead
+          columns={COLUMNS}
+          sort={sort}
+          onSort={onSort}
+          className={styles.head}
+        />
+        <SortMenu
+          columns={COLUMNS}
+          sort={sort}
+          onSort={onSort}
+          className={styles.sort}
+        />
+      </>
+    ) : null}
     <ul className={styles.list}>
       {programs.map((program) => (
         <li key={program.id}>
-          <Link
-            to={Routes.program}
-            params={{ id: program.id }}
-            className={styles.row}
-          >
+          <SheetLink program={program.id} className={styles.row}>
             <span className={styles.name}>
               <span className={styles.title}>{program.name}</span>
               <span className={styles.version}>{program.versionLabel}</span>
@@ -50,7 +64,7 @@ export const ProgramList = ({
             <span className={styles.authors}>
               {program.authors.map(({ name }) => name).join(', ')}
             </span>
-          </Link>
+          </SheetLink>
         </li>
       ))}
     </ul>

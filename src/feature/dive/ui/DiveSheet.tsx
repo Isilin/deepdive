@@ -121,6 +121,7 @@ const TeamPanel = ({
               }
             />
             <CrewLoader
+              present={dive.members.map(({ dreadcastId }) => dreadcastId)}
               disabled={change.isPending}
               onLoad={(crewId) => change.mutate({ action: 'crew', crewId })}
             />
