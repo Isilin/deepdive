@@ -8,6 +8,7 @@ import { ReportEditor, ReportPanel } from './Report';
 import {
   formatDiveDate,
   ObservationPanel,
+  OutcomeSelect,
   type DiveDetail,
 } from '@/feature/dive';
 import { PageBody, PageHeader, QueryState } from '@/ui';
@@ -24,7 +25,7 @@ export const EndedDive = ({ dive, endedAt }: EndedDiveProps) => {
     <>
       <PageHeader
         title={dive.name}
-        subtitle={`Terminée, ${formatDiveDate(dive.startedAt)}`}
+        subtitle={`Terminée, ${formatDiveDate(endedAt)}`}
         actions={dive.access.manage ? <RecordMenu dive={dive} /> : null}
       />
       <PageBody>
@@ -32,7 +33,14 @@ export const EndedDive = ({ dive, endedAt }: EndedDiveProps) => {
           {(record) => (
             <RecordSheet
               // The dive is read again every few seconds, its record is not.
-              record={{ ...record, objective: dive.objective }}
+              record={{
+                ...record,
+                objective: dive.objective,
+                outcome: dive.outcome,
+              }}
+              outcome={
+                dive.access.manage ? <OutcomeSelect dive={dive} /> : null
+              }
               report={
                 dive.access.manage ? (
                   <ReportEditor dive={dive} />

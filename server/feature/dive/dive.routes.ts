@@ -18,9 +18,11 @@ import {
   CreateDivePayload,
   DiveResponse,
   DivesResponse,
+  EndQuery,
   LateJoinPayload,
   LeaveQuery,
   LoadPayload,
+  OutcomePayload,
   ReportPayload,
   RolesPayload,
   UpdateDivePayload,
@@ -237,13 +239,22 @@ export const diveRoutes = (
     ...step,
     method: 'post',
     path: '/dives/{id}/end',
-    description: 'Closes the dive: the clock stops, the journal is kept.',
+    description:
+      'Closes the dive: the clock stops, the journal is kept. `outcome` says how it turned out.',
+    request: { params: DiveId, query: EndQuery },
   });
   const reopenRoute = createRoute({
     ...step,
     method: 'delete',
     path: '/dives/{id}/end',
     description: 'Undoes a closing made too soon.',
+  });
+  const outcomeRoute = createRoute({
+    ...step,
+    method: 'put',
+    path: '/dives/{id}/outcome',
+    description: 'Says how a closed dive turned out.',
+    request: { params: DiveId, body: jsonBody(OutcomePayload) },
   });
   const reportRoute = createRoute({
     ...step,
@@ -379,11 +390,21 @@ export const diveRoutes = (
       return c.json({ dive }, 200);
     })
     .openapi(endRoute, async (c) => {
-      const dive = await divesOf(c.var.user).end(c.req.valid('param').id);
+      const dive = await divesOf(c.var.user).end(
+        c.req.valid('param').id,
+        c.req.valid('query').outcome,
+      );
       return c.json({ dive }, 200);
     })
     .openapi(reopenRoute, async (c) => {
       const dive = await divesOf(c.var.user).reopen(c.req.valid('param').id);
+      return c.json({ dive }, 200);
+    })
+    .openapi(outcomeRoute, async (c) => {
+      const dive = await divesOf(c.var.user).setOutcome(
+        c.req.valid('param').id,
+        c.req.valid('json').outcome,
+      );
       return c.json({ dive }, 200);
     })
     .openapi(reportRoute, async (c) => {

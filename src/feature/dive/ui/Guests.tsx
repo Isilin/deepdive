@@ -1,5 +1,6 @@
 import { useId } from 'react';
 
+import { waitingGuests } from '../model/dive.team';
 import { useChangeDive, type DiveDetail } from '../services/dive.api';
 import styles from './Guests.module.css';
 
@@ -81,15 +82,23 @@ export const GuestList = ({
 };
 
 /** Who was asked to come and is not in the team yet, for those who run it. */
-export const Guests = ({ dive }: { dive: DiveDetail }) => {
-  const change = useChangeDive(dive.id);
-  const id = useId();
-  if (!dive.access.manage) {
-    return null;
-  }
-  return (
+export const Guests = ({ dive }: { dive: DiveDetail }) =>
+  dive.access.manage ? (
     <div className={styles.guests}>
       <GuestList dive={dive} label="Invitations" />
+      {/* Before the launch, it only matters to those who have not answered. */}
+      {dive.startedAt || waitingGuests(dive).length > 0 ? (
+        <LateJoin dive={dive} />
+      ) : null}
+    </div>
+  ) : null;
+
+/** Whether an invitation outlives the launch. Kept as soon as it is set. */
+export const LateJoin = ({ dive }: { dive: DiveDetail }) => {
+  const change = useChangeDive(dive.id);
+  const id = useId();
+  return (
+    <>
       <label className={styles.late} htmlFor={id}>
         <span>
           <b>Rejoindre en cours</b>
@@ -113,6 +122,6 @@ export const Guests = ({ dive }: { dive: DiveDetail }) => {
           {change.error.message}
         </p>
       ) : null}
-    </div>
+    </>
   );
 };

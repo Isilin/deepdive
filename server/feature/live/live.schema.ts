@@ -5,7 +5,7 @@ import { DiveAccess, DiveObserver, DiveProgram } from '../dive/dive.schema.js';
 import { DiveRoleSchema } from '../diver/diver.schema.js';
 
 /** A program during the dive, as it was when it was loaded. */
-export const LiveProgram = DiveProgram.omit({ usable: true, readable: true })
+export const LiveProgram = DiveProgram.omit({ usable: true })
   .extend({
     /** CPU taken while it runs; null: off. */
     activeCpu: z.number().nullable(),

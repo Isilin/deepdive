@@ -41,3 +41,5 @@ blob-report/
 .tanstack/
 .impeccable/*
 !.impeccable/surfaces/
+!.impeccable/design-full.md
+!.impeccable/config.json

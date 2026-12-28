@@ -68,6 +68,26 @@ export const defaultRoles = (
 
 export const REPORT_MAX = 8000;
 
+/** How a closed dive turned out. Nobody has to say. */
+export const DIVE_OUTCOMES = [
+  'reussite',
+  'partielle',
+  'echec',
+  'repli',
+  'interrompue',
+  'sans_objectif',
+] as const;
+export type DiveOutcome = (typeof DIVE_OUTCOMES)[number];
+
+export const DIVE_OUTCOME_LABELS: Readonly<Record<DiveOutcome, string>> = {
+  reussite: 'Réussite',
+  partielle: 'Réussite partielle',
+  echec: 'Échec',
+  repli: 'Repli',
+  interrompue: 'Interrompue',
+  sans_objectif: 'Sans objectif',
+};
+
 /** How far back the start of a dive can be corrected. */
 export const START_HOURS_MAX = 24;
 

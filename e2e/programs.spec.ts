@@ -23,7 +23,7 @@ test('the shared catalogue holds the imported programs, and filters them', async
   page,
   context,
   request,
-}) => {
+}, testInfo) => {
   await signInAsNewPlayer(context, request);
   await page.goto('/programmes');
   const rows = page.locator('main li');
@@ -38,10 +38,20 @@ test('the shared catalogue holds the imported programs, and filters them', async
   await search.pressSequentially('ure');
   await expect(search).toHaveValue('ecureuil');
   await expect(rows).toHaveCount(2);
+  // Folded on a phone, which says how many are set.
+  const more = page.getByRole('button', { name: /^Filtres/ });
+  if (testInfo.project.name === 'phone') {
+    await more.click();
+  }
   await page
     .getByLabel('Auteur', { exact: true })
     .selectOption('Ollivia Astra');
   await expect(rows).toHaveCount(1);
+  if (testInfo.project.name === 'phone') {
+    await expect(more).toHaveText('Filtres (1)');
+  } else {
+    await expect(more).toHaveCount(0);
+  }
 
   // The address keeps the filters.
   await page.reload();

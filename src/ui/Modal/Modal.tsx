@@ -4,6 +4,8 @@ import type { PropsWithChildren } from 'react';
 import { CloseIcon } from '../Icon';
 import styles from './Modal.module.css';
 
+import { useKeyboardInset } from '@/utils/keyboard';
+
 type ModalSize = 'sm' | 'md' | 'lg';
 
 interface ModalProps {
@@ -14,6 +16,12 @@ interface ModalProps {
   size?: ModalSize;
 }
 
+/** Only while the dialog is open. */
+const AboveKeyboard = () => {
+  useKeyboardInset();
+  return null;
+};
+
 export const Modal = ({
   size = 'md',
   children,
@@ -22,6 +30,7 @@ export const Modal = ({
     <Dialog.Portal>
       <Dialog.Backdrop className={styles.backdrop} />
       <Dialog.Popup className={styles.popup} data-size={size}>
+        <AboveKeyboard />
         {children}
       </Dialog.Popup>
     </Dialog.Portal>

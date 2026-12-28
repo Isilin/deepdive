@@ -25,6 +25,10 @@ export const SharedLiveScreen = ({
     ...live,
     members: live.members.map(({ key, ...member }) => ({
       ...member,
+      programs: member.programs.map((program) => ({
+        ...program,
+        readable: false,
+      })),
       dreadcastId: String(key),
       persona: null,
       avatarUrl: null,

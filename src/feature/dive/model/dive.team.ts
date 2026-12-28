@@ -4,8 +4,16 @@ import {
   managesDive,
   storageUsed,
 } from '@server/feature/dive/dive.rules';
-import type { DiveMember, DiveProgram } from '@server/feature/dive/dive.schema';
-import { diverCpu, diverStorage } from '@server/feature/diver/diver.rules';
+import type {
+  DiveDetail,
+  DiveMember,
+  DiveProgram,
+} from '@server/feature/dive/dive.schema';
+import {
+  DIVE_ROLE_LABELS,
+  diverCpu,
+  diverStorage,
+} from '@server/feature/diver/diver.rules';
 import type { DiverProfile } from '@server/feature/diver/profile.schema';
 
 export { isOperator, managesDive };
@@ -39,8 +47,38 @@ export const isHandMade = (
   );
 };
 
-/** What the team should look at before diving. Never blocking. */
-export const teamAlerts = (members: ReadonlyArray<DiveMember>): string[] => {
+export const formatPlaces = (roles: DiveMember['roles']): string =>
+  roles.map((role) => DIVE_ROLE_LABELS[role]).join(', ');
+
+/** A diver with a step left before the dive: see ReadySteps. */
+export const isUnready = (member: DiveMember): boolean =>
+  !isOperator(member.roles) &&
+  (member.diver === null || hasNothingLoaded(member));
+
+/** One line for all those it is true of, however many. */
+const forAll = (
+  members: ReadonlyArray<DiveMember>,
+  one: string,
+  many: string,
+): string[] =>
+  members.length === 0
+    ? []
+    : [
+        `${members.map(({ name }) => name).join(', ')} ${members.length === 1 ? one : many}`,
+      ];
+
+/** Nothing in the implant: they would dive with their bare hands. */
+export const hasNothingLoaded = ({ programs }: Pick<DiveMember, 'programs'>) =>
+  !programs.some(({ location }) => location === 'embarque');
+
+/**
+ * What the team should look at before diving. Never blocking. What concerns
+ * `except` alone is left out: they are told elsewhere.
+ */
+export const teamAlerts = (
+  members: ReadonlyArray<DiveMember>,
+  except?: string,
+): string[] => {
   const alerts: string[] = [];
   if (!members.some(({ roles }) => isOperator(roles))) {
     alerts.push(
@@ -50,21 +88,72 @@ export const teamAlerts = (members: ReadonlyArray<DiveMember>): string[] => {
   if (!members.some(({ roles }) => isLeader(roles))) {
     alerts.push('Aucun chef de plongée.');
   }
-  for (const member of members) {
-    const { used, storage } = capacityOf(member);
-    if (isOperator(member.roles)) {
-      continue;
-    }
-    if (storage === null) {
-      alerts.push(`${member.name} n’a pas de fiche : stockage inconnu.`);
-    } else if (used > storage) {
+  const divers = members.filter(
+    ({ dreadcastId, roles }) => dreadcastId !== except && !isOperator(roles),
+  );
+  const hasSheet = ({ diver }: DiveMember) => diver !== null;
+  alerts.push(
+    ...forAll(
+      divers.filter(({ roles }) => roles.length === 0),
+      'n’a pas de poste.',
+      'n’ont pas de poste.',
+    ),
+    ...forAll(
+      divers.filter((member) => !hasSheet(member)),
+      'n’a pas de fiche : stockage inconnu.',
+      'n’ont pas de fiche : stockage inconnu.',
+    ),
+    ...forAll(
+      divers.filter(hasNothingLoaded),
+      'n’embarque aucun programme.',
+      'n’embarquent aucun programme.',
+    ),
+  );
+  for (const member of divers) {
+    const { used, storage, cpu } = capacityOf(member);
+    if (storage !== null && used > storage) {
       alerts.push(
         `${member.name} dépasse son stockage de ${plural(used - storage, 'classe')}.`,
+      );
+    }
+    const stuck = member.programs.filter(
+      (program) => program.location === 'embarque' && isBeyondCpu(program, cpu),
+    );
+    if (stuck.length > 0) {
+      alerts.push(
+        `${member.name} n’a pas assez de CPU pour ${stuck.map(({ name }) => name).join(', ')}.`,
       );
     }
   }
   return alerts;
 };
+
+/** Those asked to dive who have not answered. */
+export const waitingGuests = ({ guests }: Pick<DiveDetail, 'guests'>) =>
+  guests.filter(
+    ({ isObserver, status }) => !isObserver && status === 'pending',
+  );
+
+/** The same, and what the launch itself undoes. */
+export const launchAlerts = (
+  dive: Pick<DiveDetail, 'guests' | 'lateJoin' | 'members'>,
+): string[] => {
+  const waiting = waitingGuests(dive).map(({ name }) => name);
+  return [
+    ...teamAlerts(dive.members),
+    ...(waiting.length === 0 || dive.lateJoin
+      ? []
+      : [
+          waiting.length === 1
+            ? `${waiting[0]} n’a pas répondu : son invitation expirera.`
+            : `${waiting.join(', ')} n’ont pas répondu : leurs invitations expireront.`,
+        ]),
+  ];
+};
+
+/** It could never start. With a variable CPU, one class is enough. */
+const isBeyondCpu = (program: DiveProgram, cpu: number | null): boolean =>
+  cpu !== null && (program.variableCpu ? 1 : program.class) > cpu;
 
 /** What to know about a loaded program, in a few words. */
 export const programAlerts = (
@@ -73,8 +162,5 @@ export const programAlerts = (
 ): string[] => [
   ...(program.usable ? [] : ['Repris par son auteur']),
   ...(program.validated ? [] : ['Non validé']),
-  // With a variable CPU, one class is enough to start it.
-  ...(cpu !== null && (program.variableCpu ? 1 : program.class) > cpu
-    ? ['CPU insuffisant']
-    : []),
+  ...(isBeyondCpu(program, cpu) ? ['CPU insuffisant'] : []),
 ];

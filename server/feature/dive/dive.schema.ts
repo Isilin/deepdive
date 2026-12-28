@@ -7,6 +7,7 @@ import {
   areMemberRoles,
   BRIEFING_MAX,
   DIVE_NAME_MAX,
+  DIVE_OUTCOMES,
   MEMBER_ROLES_MAX,
   OBJECTIVE_MAX,
   PROGRAM_LOCATIONS,
@@ -14,6 +15,7 @@ import {
 } from './dive.rules.js';
 
 export const Location = z.enum(PROGRAM_LOCATIONS);
+export const DiveOutcomeSchema = z.enum(DIVE_OUTCOMES);
 
 /** The lead if they have it, then the place of a member. */
 export const MemberRoles = z
@@ -118,6 +120,8 @@ export const DiveDetail = z
     startedAt: z.string().nullable(),
     /** null: not closed. */
     endedAt: z.string().nullable(),
+    /** How it turned out. null: not closed, or nobody said. */
+    outcome: DiveOutcomeSchema.nullable(),
     report: z.string(),
     /** Whoever holds the link reads it: the whole team is told. */
     isShared: z.boolean(),
@@ -143,6 +147,7 @@ export const DiveSummary = z
     objective: z.string(),
     startedAt: z.string().nullable(),
     endedAt: z.string().nullable(),
+    outcome: DiveOutcomeSchema.nullable(),
     /** The caller created it, is in the team or watches it. */
     isOwn: z.boolean(),
     /** They only watch it. */
@@ -186,6 +191,13 @@ export const ReportPayload = z.object({
   updatedAt: z.iso.datetime({ offset: true }),
 });
 export type ReportPayload = z.infer<typeof ReportPayload>;
+
+export const OutcomePayload = z.object({
+  /** null: back to nobody having said. */
+  outcome: DiveOutcomeSchema.nullable(),
+});
+/** Said on closing, or later. */
+export const EndQuery = z.object({ outcome: DiveOutcomeSchema.optional() });
 
 export const AddMemberPayload = z.object({ dreadcastId: DreadcastId });
 export const RolesPayload = z.object({

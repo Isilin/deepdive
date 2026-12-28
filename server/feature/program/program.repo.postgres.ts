@@ -38,6 +38,7 @@ const VERSION_COLUMNS = {
   variableCpu: program_version.variable_cpu,
   scope: program_version.scope,
   description: program_version.description,
+  effect: program_version.effect,
   validated: program_version.validated,
 };
 

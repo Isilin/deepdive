@@ -182,6 +182,15 @@ test('the team, its places and its loadouts', async ({
     .getByRole('link', { name: 'Choisir les programmes' })
     .click();
   const catalogue = diver.page.getByRole('region', { name: 'Catalogue' });
+  // Far down the list, the search and the room left are still in sight.
+  await expect(catalogue.getByRole('listitem').nth(40)).toBeVisible();
+  await diver.page.evaluate(() => window.scrollTo(0, 2500));
+  await expect(catalogue.getByLabel('Chercher un programme')).toBeInViewport({
+    ratio: 1,
+  });
+  await expect(
+    diver.page.getByText('0 sur 3').filter({ visible: true }).last(),
+  ).toBeInViewport({ ratio: 1 });
   await catalogue.getByLabel('Chercher un programme').fill('Neon Edge');
   await catalogue
     .getByRole('button', { name: 'Embarquer Neon Edge', exact: true })
@@ -221,6 +230,16 @@ test('the team, its places and its loadouts', async ({
       catalogue.getByText('Embarqué', { exact: true }),
     ).toBeVisible();
   }
+
+  // A slip is undone at once.
+  await diver.page.goto(diveUrl);
+  await diver.page.getByRole('button', { name: 'Retirer Raven' }).click();
+  await diver.page
+    .getByRole('button', { name: 'Annuler le retrait de Raven' })
+    .click();
+  await expect(
+    diver.page.getByRole('button', { name: 'Stocker Raven' }),
+  ).toBeVisible();
 
   // The operator sees it and moves one to the storage.
   await page.reload();
@@ -347,6 +366,91 @@ test('a team is kept and dives again', async ({
   await expect(
     page.getByRole('heading', { name: 'Aucune équipe' }),
   ).toBeVisible();
+});
+
+test('a guest goes from the link to the team, and writes their sheet', async ({
+  page,
+  context,
+  request,
+  browser,
+}) => {
+  test.slow();
+  const chief = await signInAsNewPlayer(context, request);
+  const guest = await joinAsAnother(browser, request);
+  const late = await joinAsAnother(browser, request);
+  await createDive(page, 'Premier pas');
+  const diveUrl = page.url();
+  await invite(page, guest.player.name);
+  await expect(page.getByText('En attente', { exact: true })).toHaveCount(1);
+  await invite(page, late.player.name);
+  await expect(page.getByText('En attente', { exact: true })).toHaveCount(2);
+
+  // The address someone gave them says who asks, and takes the answer.
+  await guest.page.goto(diveUrl);
+  await expect(
+    guest.page.getByText(`Invitation de ${chief.name}`),
+  ).toBeVisible();
+  await expectNoOverflow(guest.page);
+  await guest.page
+    .getByRole('button', { name: 'Accepter Premier pas' })
+    .click();
+  await expect(heading(guest.page, 'Premier pas')).toBeVisible();
+
+  // The page says what is left to do, and what the words mean.
+  const steps = guest.page.getByRole('region', { name: 'Pour être prêt' });
+  await expect(steps.getByRole('listitem')).toHaveCount(3);
+  await steps.getByRole('link', { name: 'Ouvrir le lexique' }).click();
+  const glossary = guest.page.getByRole('dialog', { name: 'Lexique' });
+  await expect(glossary.getByText('UBA', { exact: true })).toBeVisible();
+  await glossary.getByRole('button', { name: 'Fermer la fiche' }).click();
+  await expect(glossary).toHaveCount(0);
+
+  await guest.page.getByRole('link', { name: 'Créer ma fiche' }).click();
+  await guest.page.getByLabel('UBA naturels').fill('150');
+  await guest.page
+    .getByRole('button', { name: 'Enregistrer la fiche' })
+    .click();
+  await expect(guest.page.getByText('Fiche enregistrée.')).toBeVisible();
+  await expectNoOverflow(guest.page);
+  await guest.page.getByRole('link', { name: 'Retour à la plongée' }).click();
+  await expect(heading(guest.page, 'Premier pas')).toBeVisible();
+  await expect(
+    guest.page.getByRole('link', { name: 'Créer ma fiche' }),
+  ).toHaveCount(0);
+  await expect(steps.getByText('Votre fiche : fait')).toBeVisible();
+  await expect(
+    steps.getByRole('link', { name: 'Choisir mes programmes' }),
+  ).toBeVisible();
+
+  // The programs say what they do, and lead to their sheets.
+  await guest.page
+    .getByRole('link', { name: 'Choisir les programmes' })
+    .click();
+  const catalogue = guest.page.getByRole('region', { name: 'Catalogue' });
+  await catalogue.getByLabel('Chercher un programme').fill('Raven');
+  await expect(catalogue.getByText(/oiseau aux plumes sombres/)).toBeVisible();
+  await catalogue.getByRole('link', { name: 'Raven' }).click();
+  await expect(guest.page.getByRole('dialog', { name: 'Raven' })).toBeVisible();
+  await guest.page.context().close();
+
+  // Whoever has not answered is named before the launch shuts them out.
+  await page.getByRole('button', { name: 'Lancer la plongée' }).click();
+  const dialog = page.getByRole('dialog');
+  const warning = dialog.getByText(
+    `${late.player.name} n’a pas répondu : son invitation expirera.`,
+  );
+  await expect(warning).toBeVisible();
+  // Both forgot the same thing: one line for the two.
+  await expect(dialog.getByText('n’embarquent aucun programme.')).toBeVisible();
+  await expectNoOverflow(page);
+  await dialog.getByRole('switch', { name: /Rejoindre en cours/ }).click();
+  await expect(warning).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Lancer', exact: true }).click();
+  await expect(page.getByRole('timer')).toBeVisible();
+  await late.page.goto(diveUrl);
+  await late.page.getByRole('button', { name: 'Accepter Premier pas' }).click();
+  await expect(late.page.getByRole('timer')).toBeVisible();
+  await late.page.context().close();
 });
 
 test('typing is not lost by leaving a form', async ({

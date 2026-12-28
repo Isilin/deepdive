@@ -8,7 +8,7 @@ import styles from './LoadoutDialog.module.css';
 
 import { ProgramPicker, usableProgramsQuery } from '@/feature/dive';
 import { formatClass, type ProgramSummary } from '@/feature/program';
-import { Gauge, Modal, TextButton } from '@/ui';
+import { Gauge, Modal, Tag, TextButton } from '@/ui';
 import { withDe } from '@/utils/text';
 import {
   storageUsed,
@@ -41,6 +41,8 @@ const toLive = (
   variableCpu: program.variableCpu,
   scope: program.scope,
   validated: program.validated,
+  // It was in the catalogue they see.
+  readable: true,
 });
 
 interface LoadoutDialogProps {
@@ -59,7 +61,6 @@ export const LoadoutDialog = (props: LoadoutDialogProps) => {
   return (
     <>
       <TextButton
-        className={styles.open}
         disabled={isLost}
         aria-label={
           isOwn
@@ -88,6 +89,10 @@ export const LoadoutDialog = (props: LoadoutDialogProps) => {
   );
 };
 
+/** What the press does to a program that runs. */
+const removalLabel = ({ activeCpu }: LiveProgram) =>
+  activeCpu === null ? 'Retirer' : 'Couper et retirer';
+
 const Correction = ({
   diveId,
   member,
@@ -100,6 +105,31 @@ const Correction = ({
   const usable = useQuery(usableProgramsQuery(diveId, dreadcastId));
   const canTouch = (location: ProgramLocation) =>
     isOperator || location === 'stocke';
+  /** The last one taken out, as it was: a slip is undone at once. */
+  const [removed, setRemoved] = useState<LiveProgram | null>(null);
+  const isGone =
+    removed !== null && !programs.some(({ id }) => id === removed.id);
+
+  const remove = (program: LiveProgram) => {
+    setRemoved(program);
+    act({ action: 'unload', dreadcastId, programId: program.id });
+  };
+  const putBack = (program: LiveProgram) => {
+    setRemoved(null);
+    act({
+      action: 'load',
+      dreadcastId,
+      program: { ...program, activeCpu: null },
+    });
+    if (program.activeCpu !== null) {
+      act({
+        action: 'activation',
+        dreadcastId,
+        programId: program.id,
+        cpu: program.activeCpu,
+      });
+    }
+  };
 
   return (
     <div className={styles.correction}>
@@ -123,20 +153,25 @@ const Correction = ({
                         <span className={styles.muted}>
                           {formatClass(program)}
                         </span>
+                        {program.activeCpu === null ? null : (
+                          <>
+                            {' '}
+                            <Tag>Actif</Tag>
+                          </>
+                        )}
+                        {canTouch(location) && !program.readable ? (
+                          <span className={styles.warning}>
+                            Retiré, vous ne pourriez pas le remettre.
+                          </span>
+                        ) : null}
                       </span>
                       {canTouch(location) ? (
                         <TextButton
-                          aria-label={`Retirer ${program.name}`}
+                          aria-label={`${removalLabel(program)} ${program.name}`}
                           disabled={isLost}
-                          onClick={() =>
-                            act({
-                              action: 'unload',
-                              dreadcastId,
-                              programId: program.id,
-                            })
-                          }
+                          onClick={() => remove(program)}
                         >
-                          Retirer
+                          {removalLabel(program)}
                         </TextButton>
                       ) : null}
                     </li>
@@ -147,12 +182,33 @@ const Correction = ({
           );
         })}
       </div>
+      <output className={styles.removed}>
+        {isGone ? (
+          <>
+            <span>
+              {removed.name} est retiré
+              {removed.activeCpu === null ? '' : ' et coupé'}.
+            </span>
+            {removed.readable ? (
+              <TextButton
+                aria-label={`Annuler le retrait ${withDe(removed.name)}`}
+                disabled={isLost}
+                onClick={() => putBack(removed)}
+              >
+                Annuler
+              </TextButton>
+            ) : null}
+          </>
+        ) : null}
+      </output>
       <h3>Ajouter un programme</h3>
       <ProgramPicker
         usable={usable}
         isOwn={isOwn}
         loaded={new Map(programs.map(({ id, location }) => [id, location]))}
         places={isOperator ? undefined : ['stocke']}
+        // A sheet would open under this dialog.
+        hasSheets={false}
         isBusy={() => isLost}
         onLoad={(program, location) =>
           act({

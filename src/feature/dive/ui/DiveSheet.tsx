@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { formatDiveDate } from '../model/dive.format';
-import { teamAlerts } from '../model/dive.team';
+import { isUnready, teamAlerts } from '../model/dive.team';
 import {
   useChangeDive,
   useDeleteDive,
@@ -13,6 +13,7 @@ import styles from './DiveSheet.module.css';
 import { Guests } from './Guests';
 import { MemberCard } from './MemberCard';
 import { ObservationPanel } from './Observation';
+import { ReadySteps } from './ReadySteps';
 import { RemovalDialog } from './RemovalDialog';
 
 import { useAuthUser } from '@/feature/auth';
@@ -26,6 +27,8 @@ export const DiveSheet = ({ dive }: { dive: DiveDetail }) => {
   const user = useAuthUser();
   const isOwn = ({ dreadcastId }: { dreadcastId: string }) =>
     dreadcastId === user?.dreadcastId;
+  const own = dive.members.find(isOwn);
+  const unready = own && isUnready(own) ? own : undefined;
   // One's own card first, the others in the order they joined.
   const members = [
     ...dive.members.filter(isOwn),
@@ -35,9 +38,15 @@ export const DiveSheet = ({ dive }: { dive: DiveDetail }) => {
   return (
     <div className={styles.sheet}>
       <div className={styles.info}>
-        <Briefing dive={dive} />
+        <Briefing dive={dive} except={unready?.dreadcastId} />
       </div>
+      {dive.access.manage ? (
+        <div className={styles.compose}>
+          <InvitePanel dive={dive} />
+        </div>
+      ) : null}
       <div className={styles.team}>
+        {unready ? <ReadySteps dive={dive} own={unready} /> : null}
         {members.length > 0 ? (
           <ul className={styles.members} aria-label="Équipe">
             {members.map((member) => (
@@ -56,16 +65,23 @@ export const DiveSheet = ({ dive }: { dive: DiveDetail }) => {
         )}
       </div>
       <div className={styles.tools}>
-        <TeamPanel dive={dive} isMember={members.some(isOwn)} />
+        <CrewPanel dive={dive} isMember={own !== undefined} />
         <ObservationPanel dive={dive} />
-        <EndPanel dive={dive} own={members.find(isOwn)} />
+        <EndPanel dive={dive} own={own} />
       </div>
     </div>
   );
 };
 
-const Briefing = ({ dive }: { dive: DiveDetail }) => {
-  const alerts = teamAlerts(dive.members);
+const Briefing = ({
+  dive,
+  except,
+}: {
+  dive: DiveDetail;
+  /** The reader, when the steps beside already tell them what they lack. */
+  except?: string;
+}) => {
+  const alerts = teamAlerts(dive.members, except);
   return (
     <Panel title="Briefing">
       <Facts
@@ -96,8 +112,35 @@ const Briefing = ({ dive }: { dive: DiveDetail }) => {
   );
 };
 
-/** Who joins the team, and keeping it for the next dives. */
-const TeamPanel = ({
+/** Asking someone to come, and who has not answered: what comes first. */
+const InvitePanel = ({ dive }: { dive: DiveDetail }) => {
+  const change = useChangeDive(dive.id);
+  return (
+    <Panel title="Invitations">
+      <div className={styles.fields}>
+        <PlayerPicker
+          label="Inviter un plongeur"
+          hint="Il entre dans l’équipe quand il accepte, au poste de son profil favori."
+          excluded={[...dive.members, ...dive.guests].map(
+            ({ dreadcastId }) => dreadcastId,
+          )}
+          onPick={({ dreadcastId }) =>
+            change.mutate({ action: 'add', dreadcastId })
+          }
+        />
+        {change.error ? (
+          <p className={styles.error} role="alert">
+            {change.error.message}
+          </p>
+        ) : null}
+        <Guests dive={dive} />
+      </div>
+    </Panel>
+  );
+};
+
+/** Taking a saved team along, and keeping this one for the next dives. */
+const CrewPanel = ({
   dive,
   isMember,
 }: {
@@ -105,33 +148,20 @@ const TeamPanel = ({
   isMember: boolean;
 }) => {
   const change = useChangeDive(dive.id);
-  const canSave = dive.members.length > 0 && (isMember || dive.access.manage);
-  if (!dive.access.manage && !canSave) {
+  const { manage } = dive.access;
+  const canSave = dive.members.length > 0 && (isMember || manage);
+  if (!manage && !canSave) {
     return null;
   }
-
   return (
-    <Panel title="Composer l’équipe">
+    <Panel title={manage ? 'Équipes enregistrées' : 'Garder cette équipe'}>
       <div className={styles.fields}>
-        {dive.access.manage ? (
-          <>
-            <PlayerPicker
-              label="Inviter un plongeur"
-              hint="Il entre dans l’équipe quand il accepte, au poste de son profil favori."
-              excluded={[...dive.members, ...dive.guests].map(
-                ({ dreadcastId }) => dreadcastId,
-              )}
-              onPick={({ dreadcastId }) =>
-                change.mutate({ action: 'add', dreadcastId })
-              }
-            />
-            <Guests dive={dive} />
-            <CrewLoader
-              present={dive.members.map(({ dreadcastId }) => dreadcastId)}
-              disabled={change.isPending}
-              onLoad={(crewId) => change.mutate({ action: 'crew', crewId })}
-            />
-          </>
+        {manage ? (
+          <CrewLoader
+            present={dive.members.map(({ dreadcastId }) => dreadcastId)}
+            disabled={change.isPending}
+            onLoad={(crewId) => change.mutate({ action: 'crew', crewId })}
+          />
         ) : null}
         {change.error ? (
           <p className={styles.error} role="alert">
@@ -198,6 +228,7 @@ const EndPanel = ({ dive, own }: { dive: DiveDetail; own?: DiveMember }) => {
         onOpenChange={close}
         title={`Supprimer ${dive.name} ?`}
         confirmLabel="Supprimer"
+        isDestructive
         pendingLabel="Suppression…"
         isPending={remove.isPending}
         error={remove.error?.message}

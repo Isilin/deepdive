@@ -1,0 +1,26 @@
+.groups {
+  display: grid;
+  gap: var(--space-5);
+
+  & h3 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--type-title);
+    font-weight: 650;
+  }
+
+  & dl {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  & dt {
+    color: var(--text-strong);
+    font-weight: 600;
+  }
+
+  & dd {
+    max-width: 65ch;
+    margin: 0;
+  }
+}

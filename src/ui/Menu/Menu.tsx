@@ -19,3 +19,19 @@ export const MenuPopup = ({ children }: { children: ReactNode }) => (
 
 /** The look of Menu.Item and Menu.LinkItem. */
 export const menuItemClass = styles.item;
+
+/** Last in its menu, apart from what is harmless: it destroys something. */
+export const MenuDangerItem = ({
+  children,
+  onClick,
+}: {
+  children: ReactNode;
+  onClick: () => void;
+}) => (
+  <>
+    <Menu.Separator className={styles.separator} />
+    <Menu.Item className={`${styles.item} ${styles.danger}`} onClick={onClick}>
+      {children}
+    </Menu.Item>
+  </>
+);

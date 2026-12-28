@@ -7,7 +7,14 @@ import {
   journalLine,
   startFrom,
 } from './live.format';
-import { defaultView, parseLiveView, teamLine } from './live.view';
+import {
+  cpuOver,
+  defaultView,
+  isDown,
+  liveTitle,
+  parseLiveView,
+  teamLine,
+} from './live.view';
 
 import type {
   LiveEvent,
@@ -32,6 +39,7 @@ const program = (
   variableCpu: false,
   scope: null,
   validated: true,
+  readable: true,
 });
 
 const member = (
@@ -63,6 +71,20 @@ it('takes an hour as the last time it was', () => {
   expect(startFrom('23:50', at(25, 0, 10))).toBe(at(24, 23, 50));
   expect(startFrom('', at(24, 21, 42))).toBeNull();
   expect(startFrom('21', at(24, 21, 42))).toBeNull();
+});
+
+it('sees who has no PV left, and who takes too much CPU', () => {
+  const kern = member(
+    'kern',
+    [],
+    [program('lame', 'embarque', 2), program('ecran', 'embarque', 2)],
+  );
+  expect(cpuOver(kern)).toBe(1);
+  expect(cpuOver({ ...kern, cpu: 4 })).toBe(0);
+  // No sheet: nothing to go over.
+  expect(cpuOver({ ...kern, cpu: null })).toBe(0);
+  expect(isDown(kern)).toBe(false);
+  expect(isDown({ pv: 0 })).toBe(true);
 });
 
 describe('applyActions', () => {
@@ -137,6 +159,28 @@ describe('applyActions', () => {
       { id: 'lame', location: 'stocke', activeCpu: null },
       { id: 'ecran', location: 'embarque' },
     ]);
+  });
+});
+
+describe('liveTitle', () => {
+  it('puts what cannot wait before the name of the dive', () => {
+    const well = member('kern', []);
+    const down = (id: string) => ({ ...member(id, []), pv: 0 });
+    expect(liveTitle('Assaut', [well])).toBe('Assaut');
+    expect(liveTitle('Assaut', [well, down('aria')])).toBe(
+      '0 PV\u00A0: aria · Assaut',
+    );
+    expect(liveTitle('Assaut', ['a', 'b', 'c'].map(down))).toBe(
+      '0 PV\u00A0: a, b +1 · Assaut',
+    );
+    const over = {
+      ...down('v4r'),
+      cpu: 1,
+      programs: [program('lame', 'embarque', 3)],
+    };
+    expect(liveTitle('Assaut', [over])).toBe(
+      '0 PV\u00A0: v4r · CPU +2\u00A0: v4r · Assaut',
+    );
   });
 });
 

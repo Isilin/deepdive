@@ -124,6 +124,17 @@ test('a dive is lived by its operator and a diver', async ({
     .getByRole('button', { name: 'Activer WHOOSH ! avec 3 CPU' })
     .click();
   await expect(theirs.getByText('5 sur 1')).toBeVisible();
+  // Said at the top of the page too, whatever is read below.
+  await expect(
+    page.getByText(/^CPU (\+4|dépassé : )/).filter({ visible: true }),
+  ).toHaveCount(1);
+  // Read on the tab, behind the game; beside the clock, it leads to the panel.
+  await expect(page).toHaveTitle(new RegExp(`^CPU \\+4\u00A0: ${persona} · `));
+  const alert = page.getByRole('button', { name: `CPU +4, voir ${persona}` });
+  if (await alert.isVisible()) {
+    await alert.click();
+    await expect(theirs).toBeFocused();
+  }
   await page.getByRole('button', { name: `Retirer 1 PV à ${persona}` }).click();
   await page.getByRole('button', { name: `Retirer 1 PV à ${persona}` }).click();
   await expect(own.getByText('1 / 3 PV')).toBeVisible();
@@ -243,6 +254,35 @@ test('what was forgotten is corrected during the dive', async ({
     ),
   ).toBeVisible();
 
+  // A slip is undone, and the program runs again.
+  await theirs.getByRole('switch', { name: /Neon Edge/ }).click();
+  await expect(own.getByRole('switch', { name: /Neon Edge/ })).toBeChecked();
+  await theirs
+    .getByRole('button', { name: `Corriger le chargement d’${persona}` })
+    .click();
+  await dialog
+    .getByRole('button', { name: 'Couper et retirer Neon Edge' })
+    .click();
+  await expect(
+    dialog.getByText('Neon Edge est retiré et coupé.'),
+  ).toBeVisible();
+  await expect(own.getByRole('switch', { name: /Neon Edge/ })).toHaveCount(0);
+  await dialog
+    .getByRole('button', { name: 'Annuler le retrait de Neon Edge' })
+    .click();
+  await expect(own.getByRole('switch', { name: /Neon Edge/ })).toBeChecked();
+  await expectNoOverflow(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+
+  // Its sheet opens beside the dive; the name stays the switch.
+  await own.getByRole('link', { name: 'Fiche de Neon Edge' }).click();
+  await expect(
+    late.page.getByRole('dialog', { name: 'Neon Edge' }),
+  ).toBeVisible();
+  await late.page.goBack();
+  await expect(late.page.getByRole('dialog')).toHaveCount(0);
+
   // The clock was started late.
   await page.getByRole('button', { name: 'Organiser' }).click();
   await page
@@ -348,4 +388,94 @@ test('a refused order is undone, and said', async ({
   await expect(page.getByRole('link', { name: /^Refus/ })).toContainText(
     'Lancée à',
   );
+});
+
+test('a phone keeps the commands under the thumb, and stays awake', async ({
+  page,
+  context,
+  request,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone', 'Laid out for a phone only');
+  await page.addInitScript(() => {
+    const asked: string[] = [];
+    Object.assign(window, { asked });
+    Object.defineProperty(navigator, 'wakeLock', {
+      value: {
+        request: (type: string) => {
+          asked.push(type);
+          return Promise.resolve({
+            release: () => {
+              asked.push('released');
+              return Promise.resolve();
+            },
+          });
+        },
+      },
+    });
+  });
+  const locks = () =>
+    page.evaluate(() => (window as unknown as { asked: string[] }).asked);
+  const { name } = await signInAsNewPlayer(context, request);
+  await page.goto('/plongees/nouvelle');
+  await page.getByLabel('Nom', { exact: true }).fill('Pouce');
+  await page.getByRole('button', { name: 'Créer la plongée' }).click();
+  await page.getByRole('button', { name: 'Lancer la plongée' }).click();
+  const dialog = page.getByRole('dialog');
+  // The dialog stands on the bottom of the screen.
+  await expect
+    .poll(async () => {
+      const box = await dialog.boundingBox();
+      return box && Math.round(box.y + box.height);
+    })
+    .toBe(page.viewportSize()?.height);
+  expect(await locks()).toEqual([]);
+  await dialog.getByRole('button', { name: 'Lancer' }).click();
+  await expect(page.getByRole('timer')).toBeVisible();
+  await expect.poll(locks).toContain('screen');
+
+  // Short enough for a single diver to scroll.
+  await page.setViewportSize({ width: 390, height: 560 });
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(
+    page.getByRole('button', { name: 'Clôturer' }),
+  ).not.toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Organiser' })).toBeInViewport({
+    ratio: 1,
+  });
+  const team = page.getByRole('button', { name: 'Équipe', exact: true });
+  await expect(team).toBeInViewport({ ratio: 1 });
+  await team.click();
+  await page
+    .getByRole('list', { name: 'État de l’équipe' })
+    .getByRole('button', { name })
+    .click();
+  await expect(panel(page, name)).toBeFocused();
+  await expect(
+    panel(page, name).getByRole('heading', { level: 2 }),
+  ).toBeInViewport({ ratio: 1 });
+
+  // From one end to the other, the keyboard never goes behind the bars.
+  const isHidden = () =>
+    page.evaluate(() => {
+      const element = document.activeElement;
+      if (!element?.closest('main') || element.matches('main')) {
+        return false;
+      }
+      const { left, top, width, height } = element.getBoundingClientRect();
+      const over = document.elementFromPoint(
+        left + width / 2,
+        top + height / 2,
+      );
+      return !over || !(element.contains(over) || over.contains(element));
+    });
+  for (const key of ['Tab', 'Shift+Tab']) {
+    for (let stop = 0; stop < 15; stop++) {
+      await page.keyboard.press(key);
+      expect(await isHidden()).toBe(false);
+    }
+  }
+
+  await page.getByRole('link', { name: 'Programmes', exact: true }).click();
+  await expect(heading(page, 'Programmes')).toBeVisible();
+  expect((await locks()).at(-1)).toBe('released');
 });

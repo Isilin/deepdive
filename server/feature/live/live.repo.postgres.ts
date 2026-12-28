@@ -74,6 +74,7 @@ const programsOf = async (tx: Tx, id: string) => {
       variableCpu: live_program.variable_cpu,
       scope: live_program.scope,
       validated: live_program.validated,
+      readable: sql<boolean>`private.can_read_program(${live_program.program_id})`,
     })
     .from(live_program)
     .where(eq(live_program.dive_id, id))

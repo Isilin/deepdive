@@ -83,6 +83,14 @@ export const isFiltered = ({
   auteur,
 }: ProgramFilters) => Boolean(q || type || classe || portee || auteur);
 
+/** Those set beside the search. */
+export const countFilters = ({
+  type,
+  classe,
+  portee,
+  auteur,
+}: ProgramFilters) => [type, classe, portee, auteur].filter(Boolean).length;
+
 export const programsInView = (
   programs: ReadonlyArray<ProgramSummary>,
   { vue }: ProgramFilters,
@@ -111,6 +119,7 @@ export const filterPrograms = (
         program.versionLabel,
         program.type,
         program.description,
+        program.effect,
         ...program.authors.map(({ name }) => name),
       ]),
   );

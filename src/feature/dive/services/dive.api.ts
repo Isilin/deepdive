@@ -6,7 +6,11 @@ import {
 
 import { callApi, type ApiCallOptions } from '@/utils/api-client';
 import { createRepositoryErrorClass } from '@/utils/repository-error';
-import { phaseOf, type ProgramLocation } from '@server/feature/dive/dive.rules';
+import {
+  phaseOf,
+  type DiveOutcome,
+  type ProgramLocation,
+} from '@server/feature/dive/dive.rules';
 import type {
   CreateDivePayload,
   DiveDetail,
@@ -215,7 +219,10 @@ export const useChangeDive = (id: string) => {
 
 /** What happens to a dive besides its preparation: see DiveRepo. */
 export type DiveStep =
-  | { step: 'end' | 'reopen' | 'share' | 'unshare' }
+  | { step: 'reopen' | 'share' | 'unshare' }
+  /** Closes it; null: nobody says yet how it turned out. */
+  | { step: 'end'; outcome: DiveOutcome | null }
+  | { step: 'outcome'; outcome: DiveOutcome | null }
   | { step: 'report'; payload: ReportPayload };
 
 const take = async (id: string, order: DiveStep): Promise<DiveDetail> => {
@@ -224,7 +231,12 @@ const take = async (id: string, order: DiveStep): Promise<DiveDetail> => {
     const param = { id };
     switch (order.step) {
       case 'end':
-        return api.end.$post({ param });
+        return api.end.$post({
+          param,
+          query: { outcome: order.outcome ?? undefined },
+        });
+      case 'outcome':
+        return api.outcome.$put({ param, json: { outcome: order.outcome } });
       case 'reopen':
         return api.end.$delete({ param });
       case 'report':

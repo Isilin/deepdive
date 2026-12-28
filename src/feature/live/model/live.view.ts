@@ -1,4 +1,6 @@
-import { isLeader, isOperator } from '@server/feature/dive/dive.rules';
+import { shownName } from './live.format';
+
+import { cpuUsed, isLeader, isOperator } from '@server/feature/dive/dive.rules';
 import type { LiveDive, LiveMember } from '@server/feature/live/live.schema';
 
 /** The whole team, or one's own panel first. */
@@ -11,6 +13,60 @@ export const parseLiveView = (value: unknown): LiveView | undefined =>
 /** Those in the Matrix, in the order they joined: a panel never moves. */
 export const diversOf = ({ members }: Pick<LiveDive, 'members'>) =>
   members.filter(({ roles }) => !isOperator(roles));
+
+/** No PV left. */
+export const isDown = ({ pv }: Pick<LiveMember, 'pv'>): boolean => pv === 0;
+
+/** CPU taken beyond what they have; 0 when it holds, or is unknown. */
+export const cpuOver = ({
+  cpu,
+  programs,
+}: Pick<LiveMember, 'cpu' | 'programs'>): number =>
+  cpu === null ? 0 : Math.max(0, cpuUsed(programs) - cpu);
+
+export interface LiveAlert {
+  tone: 'danger' | 'warning';
+  label: string;
+  members: ReadonlyArray<LiveMember>;
+}
+
+/** What cannot wait, the worst first. */
+export const liveAlerts = (members: ReadonlyArray<LiveMember>): LiveAlert[] => {
+  const down = members.filter(isDown);
+  const over = members.filter((member) => cpuOver(member) > 0);
+  const [first] = over;
+  return [
+    ...(down.length > 0
+      ? [{ tone: 'danger' as const, label: '0 PV', members: down }]
+      : []),
+    ...(first
+      ? [
+          {
+            tone: 'warning' as const,
+            label: over.length === 1 ? `CPU +${cpuOver(first)}` : 'CPU dépassé',
+            members: over,
+          },
+        ]
+      : []),
+  ];
+};
+
+/** Named by an alert; beyond, they are counted. */
+export const NAMED = 2;
+
+/** "0 PV : Abysse · Assaut": read on the tab, behind the game. */
+export const liveTitle = (
+  name: string,
+  members: ReadonlyArray<LiveMember>,
+): string =>
+  [
+    ...liveAlerts(members).map(({ label, members: concerned }) => {
+      const more = concerned.length - NAMED;
+      const names = concerned.slice(0, NAMED).map(shownName).join(', ');
+      return `${label}\u00A0: ${names}${more > 0 ? ` +${more}` : ''}`;
+    }),
+    name,
+  ].join(' · ');
 
 /** Who leads sees the team first; a diver sees their own panel. */
 export const defaultView = (own: LiveMember | undefined): LiveView =>

@@ -1,5 +1,5 @@
 import type { DiveRole } from '../diver/diver.rules.js';
-import type { ProgramLocation } from './dive.rules.js';
+import type { DiveOutcome, ProgramLocation } from './dive.rules.js';
 import type {
   CreateDivePayload,
   DiveDetail,
@@ -91,9 +91,14 @@ export interface DiveRepo {
     programId: string,
   ) => Promise<DiveDetail>;
   /** Stops the clock and freezes the journal. Managers only, as below. */
-  readonly end: (id: string) => Promise<DiveDetail>;
-  /** Undoes a closing made too soon. */
+  readonly end: (id: string, outcome?: DiveOutcome) => Promise<DiveDetail>;
+  /** Undoes a closing made too soon, and forgets how it turned out. */
   readonly reopen: (id: string) => Promise<DiveDetail>;
+  /** How a closed dive turned out; null: nobody says. */
+  readonly setOutcome: (
+    id: string,
+    outcome: DiveOutcome | null,
+  ) => Promise<DiveDetail>;
   readonly saveReport: (
     id: string,
     payload: ReportPayload,

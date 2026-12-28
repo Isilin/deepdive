@@ -40,6 +40,16 @@
   gap: var(--space-4);
 }
 
+/* On the column itself: inside it, there would be no room to follow. */
+@media (min-width: 1041px) {
+  .stack[data-follows] {
+    position: sticky;
+    top: 20px;
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto;
+  }
+}
+
 .facts {
   margin: 0;
 

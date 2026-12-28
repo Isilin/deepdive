@@ -53,8 +53,12 @@ const launch = async (
   await expect(page.getByRole('timer')).toBeVisible();
 };
 
-const close = async (page: Page) => {
+const close = async (page: Page, outcome?: string) => {
   await button(page, 'Clôturer').click();
+  if (outcome) {
+    await page.getByRole('radio', { name: outcome, exact: true }).check();
+    await expectNoOverflow(page);
+  }
   await confirm(page, 'Clôturer');
   await expect(page.getByRole('heading', { name: 'Bilan' })).toBeVisible();
 };
@@ -79,7 +83,7 @@ test('a dive is closed, told, shared, then the link is cut', async ({
   await expect(button(diver.page, 'Clôturer')).toHaveCount(0);
 
   await expectNoOverflow(page);
-  await close(page);
+  await close(page, 'Réussite partielle');
   // Everyone leaves the live screen.
   await expect(
     diver.page.getByRole('heading', { name: 'Bilan' }),
@@ -88,6 +92,14 @@ test('a dive is closed, told, shared, then the link is cut', async ({
     diver.page.getByText('Pas de compte rendu pour l’instant.'),
   ).toBeVisible();
   await expect(button(diver.page, 'Créer un lien')).toHaveCount(0);
+  await expect(diver.page.getByText('Réussite partielle')).toBeVisible();
+  await expect(diver.page.getByLabel('Issue')).toHaveCount(0);
+  await expect(page.getByLabel('Issue')).toHaveValue('partielle');
+  await page.getByLabel('Issue').selectOption('Réussite');
+  await expect(page.getByText('L’objectif est atteint.')).toBeVisible();
+  await expect(diver.page.getByText('Réussite', { exact: true })).toBeVisible({
+    timeout: 10_000,
+  });
 
   await expect(journal(page).getByRole('listitem')).toHaveText([
     /lance la plongée$/,
@@ -118,6 +130,7 @@ test('a dive is closed, told, shared, then the link is cut', async ({
   await visitor.goto(link);
   await expect(heading(visitor, 'Retour')).toBeVisible();
   await expect(visitor.getByText('Fichier ramené.')).toBeVisible();
+  await expect(visitor.getByText('Réussite', { exact: true })).toBeVisible();
   await expect(journal(visitor).getByRole('listitem')).toHaveCount(3);
   await expect(visitor.getByRole('navigation')).toHaveCount(0);
   await expect(visitor.getByText('Entrée par le conduit')).toHaveCount(0);

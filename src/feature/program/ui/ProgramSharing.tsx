@@ -279,6 +279,7 @@ const Removal = ({ program }: { program: ProgramDetail }) => {
         onOpenChange={setIsOpen}
         title={`Supprimer ${program.name} ?`}
         confirmLabel="Supprimer"
+        isDestructive
         pendingLabel="Suppression…"
         isPending={remove.isPending}
         error={remove.error?.message}

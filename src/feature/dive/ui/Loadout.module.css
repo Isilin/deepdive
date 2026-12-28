@@ -115,3 +115,23 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+@media (max-width: 760px) {
+  /* A name takes the thumb around it, and no more room. */
+  .name a {
+    margin-block: -12px;
+    padding-block: 12px;
+  }
+}
+
+.removed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  margin-top: var(--space-3);
+
+  &:empty {
+    display: none;
+  }
+}

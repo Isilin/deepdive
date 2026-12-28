@@ -1,32 +1,40 @@
 import { Link, useSearch } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
-import { diverSheet, programSheet } from '@/utils/sheets';
+import { diverSheet, glossarySheet, programSheet } from '@/utils/sheets';
 
 type SheetLinkProps = {
   className?: string;
+  /** When it shows no text. */
+  'aria-label'?: string;
   children: ReactNode;
-} & ({ program: string } | { diver: string });
+} & ({ program: string } | { diver: string } | { glossary: true });
 
-/** Opens the sheet of a program or of a diver beside the page. */
+/** Opens the sheet of a program or a diver, or the glossary, beside the page. */
 export const SheetLink = ({
   className,
   children,
+  'aria-label': label,
   ...target
 }: SheetLinkProps) => {
   const open = useSearch({ strict: false });
   const sheet =
     'program' in target
       ? programSheet(target.program)
-      : diverSheet(target.diver);
+      : 'diver' in target
+        ? diverSheet(target.diver)
+        : glossarySheet;
   const isOpen =
-    open.programme === sheet.programme && open.plongeur === sheet.plongeur;
+    open.programme === sheet.programme &&
+    open.plongeur === sheet.plongeur &&
+    open.lexique === sheet.lexique;
   return (
     <Link
       to="."
       search={(current) => ({ ...current, ...sheet })}
       resetScroll={false}
       className={className}
+      aria-label={label}
       aria-current={isOpen ? 'true' : undefined}
     >
       {children}

@@ -2,9 +2,15 @@ import { describe, expect, it } from 'vite-plus/test';
 
 import { checkDiveDraft, toDiveDraft, toLocalInput } from './dive.draft';
 import { formatDiveDate, groupDives, type DiveSort } from './dive.format';
-import { isHandMade, programAlerts, teamAlerts } from './dive.team';
+import {
+  isHandMade,
+  launchAlerts,
+  programAlerts,
+  teamAlerts,
+} from './dive.team';
 
 import type {
+  DiveDetail,
   DiveMember,
   DiveProgram,
   DiveSummary,
@@ -16,6 +22,7 @@ const summary = (id: string, scheduledAt: string | null): DiveSummary => ({
   scheduledAt,
   startedAt: null,
   endedAt: null,
+  outcome: null,
   isOwn: true,
   isObserved: false,
   objective: '',
@@ -178,24 +185,85 @@ describe('alerts', () => {
   it('name the missing places, storages exceeded and missing sheets', () => {
     expect(
       teamAlerts([
-        member({ programs: [program(), program({ id: 'q' })] }),
-        member({ name: 'Bob', diver: null }),
+        member({ programs: [program(), program({ id: 'q', name: 'Masse' })] }),
+        member({ name: 'Bob', roles: [], diver: null }),
       ]),
     ).toEqual([
       'Aucun opérateur : personne ne pourra échanger de programme en plongée.',
       'Aucun chef de plongée.',
-      'Alice dépasse son stockage de 1 classe.',
+      'Bob n’a pas de poste.',
       'Bob n’a pas de fiche : stockage inconnu.',
+      'Bob n’embarque aucun programme.',
+      'Alice dépasse son stockage de 1 classe.',
+      'Alice n’a pas assez de CPU pour Lame, Masse.',
     ]);
+  });
+
+  it('name an empty implant, and a program no CPU can start', () => {
+    const team = [
+      member({ roles: ['operateur'], diver: null }),
+      member({
+        dreadcastId: '10002',
+        roles: ['chef', 'soutien'],
+        programs: [program({ name: 'Lourd', class: 9 })],
+      }),
+      member({
+        dreadcastId: '10003',
+        name: 'Bob',
+        roles: ['offensif'],
+        programs: [program({ location: 'stocke', class: 9 })],
+      }),
+    ];
+    expect(teamAlerts(team)).toEqual([
+      'Bob n’embarque aucun programme.',
+      expect.stringMatching(/^Alice dépasse son stockage/),
+      'Alice n’a pas assez de CPU pour Lourd.',
+    ]);
+    // Bob reads it from the steps on his own page.
+    expect(teamAlerts(team, '10003').join()).not.toContain('Bob');
   });
 
   it('stay quiet for a team that is ready', () => {
     expect(
       teamAlerts([
-        member({ roles: ['chef'], programs: [program()] }),
+        member({ roles: ['chef'], programs: [program({ class: 1 })] }),
         member({ roles: ['operateur'], diver: null }),
       ]),
     ).toEqual([]);
+  });
+
+  it('warn that the launch ends the invitations nobody answered', () => {
+    const guest = (
+      name: string,
+      change: Partial<DiveDetail['guests'][number]> = {},
+    ) => ({
+      dreadcastId: name,
+      name,
+      roles: [],
+      isObserver: false,
+      status: 'pending' as const,
+      ...change,
+    });
+    const dive = {
+      members: [
+        member({ roles: ['chef'], programs: [program({ class: 1 })] }),
+        member({ roles: ['operateur'], diver: null }),
+      ],
+      lateJoin: false,
+      guests: [
+        guest('Nova'),
+        // They may still accept once it has started.
+        guest('Vera', { isObserver: true }),
+        guest('Kern', { status: 'declined' }),
+      ],
+    };
+    expect(launchAlerts(dive)).toEqual([
+      'Nova n’a pas répondu : son invitation expirera.',
+    ]);
+    expect(
+      launchAlerts({ ...dive, guests: [guest('Nova'), guest('Iris')] }),
+    ).toEqual(['Nova, Iris n’ont pas répondu : leurs invitations expireront.']);
+    expect(launchAlerts({ ...dive, lateJoin: true })).toEqual([]);
   });
 
   it('flag a program the diver could never start', () => {

@@ -135,6 +135,7 @@ const ReportForm = ({
         onOpenChange={setIsLeaving}
         title="Abandonner vos modifications ?"
         confirmLabel="Abandonner"
+        isDestructive
         pendingLabel="Abandonner"
         cancelLabel="Continuer à écrire"
         onConfirm={onDone}

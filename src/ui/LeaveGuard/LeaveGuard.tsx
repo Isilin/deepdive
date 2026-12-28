@@ -8,7 +8,9 @@ import { ConfirmDialog } from '../ConfirmDialog';
  */
 export const LeaveGuard = ({ isDirty }: { isDirty: () => boolean }) => {
   const { status, proceed, reset } = useBlocker({
-    shouldBlockFn: isDirty,
+    // A sheet opens beside the page: the form stays.
+    shouldBlockFn: ({ current, next }) =>
+      current.pathname !== next.pathname && isDirty(),
     enableBeforeUnload: isDirty,
     withResolver: true,
   });
@@ -22,6 +24,7 @@ export const LeaveGuard = ({ isDirty }: { isDirty: () => boolean }) => {
       }}
       title="Quitter sans enregistrer ?"
       confirmLabel="Quitter"
+      isDestructive
       pendingLabel="Quitter"
       cancelLabel="Rester"
       onConfirm={() => proceed?.()}

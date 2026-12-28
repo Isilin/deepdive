@@ -4,10 +4,19 @@
   gap: var(--space-3);
 }
 
+/* The list is long: searching stays at hand, level with the side column. */
 .filters {
+  --gap: var(--picker-gap, 20px);
+
+  position: sticky;
+  top: var(--picker-top, 0px);
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 200px;
   gap: var(--space-2);
+  margin: calc(-1 * var(--gap)) 0 calc(-1 * var(--space-2));
+  padding: var(--gap) 0 var(--space-2);
+  background: var(--picker-ground, var(--canvas));
 }
 
 .note {
@@ -51,9 +60,29 @@
   gap: 2px var(--space-2);
   overflow-wrap: anywhere;
 
+  & a,
   & b {
+    color: var(--text-primary);
     font-weight: 600;
   }
+
+  & a {
+    text-decoration-color: var(--border-control);
+
+    &:hover {
+      text-decoration-color: currentcolor;
+    }
+  }
+}
+
+/* Enough to tell it from the next; the sheet has the rest. */
+.effect {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 75ch;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow-wrap: anywhere;
 }
 
 .kind {
@@ -66,12 +95,42 @@
   gap: var(--space-4);
 }
 
+/* What takes the focus stops under the search. */
+.list :is(a, button) {
+  scroll-margin-top: 76px;
+}
+
+@media (max-width: 1040px) {
+  .filters {
+    --gap: var(--space-2);
+  }
+
+  /* The room left is there too. */
+  .list :is(a, button) {
+    scroll-margin-top: 124px;
+  }
+}
+
 @media (max-width: 760px) {
   .filters {
+    /* The menu of the app is above it. */
+    top: var(--picker-top, 56px);
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   }
 
   .list li {
     gap: var(--space-3);
+  }
+
+  .effect {
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (max-width: 760px) {
+  /* A name takes the thumb around it, and no more room. */
+  .name a {
+    margin-block: -12px;
+    padding-block: 12px;
   }
 }

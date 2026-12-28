@@ -12,6 +12,7 @@ import {
   Button,
   QueryState,
   SelectInput,
+  SheetLink,
   StatePanel,
   Tag,
   TextButton,
@@ -37,6 +38,10 @@ interface ProgramPickerProps {
   places?: ReadonlyArray<ProgramLocation>;
   isBusy: (programId: string) => boolean;
   onLoad: (program: ProgramSummary, location: ProgramLocation) => void;
+  /** Its name opens its sheet, beside the page. */
+  hasSheets?: boolean;
+  /** What stays in sight with the filters where nothing is beside them. */
+  status?: ReactNode;
   /** Between the filters and the programs. */
   children?: ReactNode;
 }
@@ -70,6 +75,8 @@ const Catalogue = ({
   places = ['embarque', 'stocke'],
   isBusy,
   onLoad,
+  hasSheets = true,
+  status,
   children,
 }: Omit<ProgramPickerProps, 'usable'> & {
   programs: ReadonlyArray<ProgramSummary>;
@@ -84,6 +91,7 @@ const Catalogue = ({
         program.name,
         program.type,
         program.description,
+        program.effect,
         ...program.authors.map(({ name }) => name),
       ]),
   );
@@ -101,7 +109,7 @@ const Catalogue = ({
 
   return (
     <section className={styles.catalogue} aria-label="Catalogue">
-      <search className={styles.filters}>
+      <search className={styles.filters} data-filters="">
         <TextInput
           type="search"
           aria-label="Chercher un programme"
@@ -119,6 +127,7 @@ const Catalogue = ({
             <option key={value}>{value}</option>
           ))}
         </SelectInput>
+        {status}
       </search>
       {children}
       {isOwn ? null : (
@@ -138,11 +147,17 @@ const Catalogue = ({
         <ul className={styles.list}>
           {shown.map((program) => {
             const location = loaded.get(program.id);
+            // Many authors only described what one sees.
+            const effect = program.effect || program.description;
             return (
               <li key={program.id}>
                 <span className={styles.program}>
                   <span className={styles.name}>
-                    <b>{program.name}</b>
+                    {hasSheets ? (
+                      <SheetLink program={program.id}>{program.name}</SheetLink>
+                    ) : (
+                      <b>{program.name}</b>
+                    )}
                     <span className={styles.kind}>{program.versionLabel}</span>
                     {program.validated ? null : (
                       <Tag tone="warning">Non validé</Tag>
@@ -162,6 +177,9 @@ const Catalogue = ({
                       ? `, par ${program.authors.map(({ name }) => name).join(' et ')}`
                       : ''}
                   </span>
+                  {effect ? (
+                    <span className={styles.effect}>{effect}</span>
+                  ) : null}
                 </span>
                 {location ? (
                   <Tag tone="success">

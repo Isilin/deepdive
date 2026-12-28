@@ -29,3 +29,10 @@
     cursor: default;
   }
 }
+
+@media (max-width: 760px) {
+  .lead input {
+    width: 24px;
+    height: 24px;
+  }
+}

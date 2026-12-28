@@ -1,0 +1,61 @@
+.steps {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: flex;
+    gap: var(--space-3);
+  }
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  place-items: center;
+  border: 1px solid var(--border-control);
+  border-radius: 50%;
+
+  [data-done] > & {
+    border-color: var(--success);
+    color: var(--success);
+    background: var(--success-surface);
+  }
+}
+
+.step {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+
+  & h3 {
+    margin: 0;
+    font-size: var(--type-body);
+    font-weight: 600;
+  }
+
+  & p {
+    max-width: 65ch;
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  & a {
+    margin-top: var(--space-3);
+  }
+}
+
+.done {
+  color: var(--success);
+  font-weight: 400;
+}
+
+.words {
+  margin: var(--space-4) 0 0;
+  color: var(--text-secondary);
+}

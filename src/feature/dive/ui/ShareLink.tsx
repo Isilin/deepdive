@@ -96,6 +96,7 @@ const Link = ({ dive, token }: { dive: DiveDetail; token: string }) => {
         onOpenChange={setIsCutting}
         title="Couper le lien ?"
         confirmLabel="Couper le lien"
+        isDestructive
         pendingLabel="Coupure…"
         isPending={step.isPending}
         error={step.error?.message}

@@ -1,13 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
-import { invitationsQuery, useAnswer } from '../services/invitation.api';
+import {
+  invitationsQuery,
+  useAnswer,
+  type DiveInvitation,
+} from '../services/invitation.api';
 import styles from './Invitations.module.css';
 
 import { CrewPreview } from '@/feature/crew';
 import { formatDiveDate } from '@/feature/dive';
-import { Button, Panel } from '@/ui';
+import { Button, Panel, QueryState } from '@/ui';
 import Routes from '@/utils/routes';
 import {
   DIVE_ROLE_LABELS,
@@ -20,7 +24,6 @@ const placesOf = (roles: ReadonlyArray<DiveRole>) =>
 /** Dives that ask the player to come. Nothing without one. */
 export const DiveInvitations = () => {
   const { data } = useQuery(invitationsQuery);
-  const navigate = useNavigate();
   if (!data || data.dives.length === 0) {
     return null;
   }
@@ -28,50 +31,100 @@ export const DiveInvitations = () => {
     <Panel title="Invitations à une plongée">
       <ul className={styles.list}>
         {data.dives.map((dive) => (
-          <Invitation
-            key={dive.id}
-            to="dives"
-            id={dive.id}
-            name={dive.name}
-            about={
-              dive.startedAt ? 'En cours' : formatDiveDate(dive.scheduledAt)
-            }
-            from={dive.invitedBy}
-            onAccepted={() =>
-              void navigate({ to: Routes.dive, params: { id: dive.id } })
-            }
-          >
-            {dive.objective ? (
-              <p className={styles.objective}>{dive.objective}</p>
-            ) : null}
-            {dive.isObserver ? (
-              <p>
-                En <b>observateur</b> : vous suivez la plongée sans y prendre
-                part.
-              </p>
-            ) : null}
-            <p>
-              {dive.roles.length > 0 ? (
-                <>
-                  Votre poste : <b>{placesOf(dive.roles)}</b>.{' '}
-                </>
-              ) : null}
-              {dive.members.length > 0 ? (
-                <>
-                  Déjà dans l’équipe :{' '}
-                  {dive.members
-                    .map(({ name, roles }) =>
-                      roles.length > 0 ? `${name} (${placesOf(roles)})` : name,
-                    )
-                    .join(', ')}
-                  .
-                </>
-              ) : null}
-            </p>
-          </Invitation>
+          <ToDive key={dive.id} dive={dive} />
         ))}
       </ul>
     </Panel>
+  );
+};
+
+/**
+ * The page of a dive, for whoever has only been asked to come: they answer
+ * there. Anyone else reads the children.
+ */
+export const InvitedDive = ({
+  id,
+  children,
+}: {
+  id: string;
+  children: ReactNode;
+}) => {
+  const query = useQuery(invitationsQuery);
+  const navigate = useNavigate();
+  const found = query.data?.dives.find((dive) => dive.id === id);
+  // Once answered it is no longer in the list, and the dive is not read yet.
+  const [known, setKnown] = useState(found);
+  if (found && found !== known) {
+    setKnown(found);
+  }
+  const dive = found ?? known;
+  return (
+    <QueryState query={query} loading="Lecture de la plongée…">
+      {() =>
+        dive ? (
+          <Panel title="On vous invite à cette plongée">
+            <ul className={styles.list}>
+              <ToDive
+                dive={dive}
+                onRefused={() => void navigate({ to: Routes.dives })}
+              />
+            </ul>
+          </Panel>
+        ) : (
+          children
+        )
+      }
+    </QueryState>
+  );
+};
+
+const ToDive = ({
+  dive,
+  onRefused,
+}: {
+  dive: DiveInvitation;
+  onRefused?: () => void;
+}) => {
+  const navigate = useNavigate();
+  return (
+    <Invitation
+      to="dives"
+      id={dive.id}
+      name={dive.name}
+      about={dive.startedAt ? 'En cours' : formatDiveDate(dive.scheduledAt)}
+      from={dive.invitedBy}
+      onAccepted={() =>
+        void navigate({ to: Routes.dive, params: { id: dive.id } })
+      }
+      onRefused={onRefused}
+    >
+      {dive.objective ? (
+        <p className={styles.objective}>{dive.objective}</p>
+      ) : null}
+      {dive.isObserver ? (
+        <p>
+          En <b>observateur</b> : vous suivez la plongée sans y prendre part.
+        </p>
+      ) : null}
+      <p>
+        {dive.roles.length > 0 ? (
+          <>
+            Votre poste : <b>{placesOf(dive.roles)}</b>.{' '}
+          </>
+        ) : null}
+        {dive.members.length > 0 ? (
+          <>
+            Déjà dans l’équipe :{' '}
+            {dive.members
+              .map(({ name, roles }) =>
+                roles.length > 0 ? `${name} (${placesOf(roles)})` : name,
+              )
+              .join(', ')}
+            .
+          </>
+        ) : null}
+      </p>
+    </Invitation>
   );
 };
 
@@ -111,6 +164,7 @@ const Invitation = ({
   about,
   from,
   onAccepted,
+  onRefused,
   children,
 }: {
   to: 'dives' | 'crews';
@@ -120,6 +174,7 @@ const Invitation = ({
   /** Who asks. */
   from: string | null;
   onAccepted?: () => void;
+  onRefused?: () => void;
   children: ReactNode;
 }) => {
   const answer = useAnswer();
@@ -136,7 +191,12 @@ const Invitation = ({
         <Button
           disabled={answer.isPending}
           aria-label={`Refuser ${name}`}
-          onClick={() => answer.mutate({ to, id, accepts: false })}
+          onClick={() =>
+            answer.mutate(
+              { to, id, accepts: false },
+              { onSuccess: () => onRefused?.() },
+            )
+          }
         >
           Refuser
         </Button>

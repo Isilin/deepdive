@@ -46,3 +46,18 @@
     cursor: progress;
   }
 }
+
+.separator {
+  height: 1px;
+  margin: var(--space-1) 0;
+  background: var(--border-strong);
+}
+
+.danger,
+.danger[data-highlighted] {
+  color: var(--danger);
+}
+
+.danger[data-highlighted] {
+  background: var(--danger-surface);
+}

@@ -1,11 +1,13 @@
 import { Menu } from '@base-ui/react/menu';
 import { signOut } from '@isilin/dc-auth-client/browser';
+import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import styles from './AccountMenu.module.css';
 
 import { useAuthUser } from '@/feature/auth/model';
 import { menuItemClass, MenuPopup, UpDownIcon } from '@/ui';
+import { glossarySheet } from '@/utils/sheets';
 
 /** dc-auth's page of the account (password), shared by the Dreadcast tools. */
 const DC_AUTH_ACCOUNT_URL = 'https://dc-auth.isilinbn.fr/compte';
@@ -33,6 +35,19 @@ export const AccountMenu = () => {
           <span className={styles.fullName}>{user.name}</span>
           ID matriciel {user.dreadcastId}
         </p>
+        <Menu.LinkItem
+          className={menuItemClass}
+          closeOnClick
+          render={
+            <Link
+              to="."
+              search={(current) => ({ ...current, ...glossarySheet })}
+              resetScroll={false}
+            />
+          }
+        >
+          Lexique
+        </Menu.LinkItem>
         <Menu.LinkItem
           className={menuItemClass}
           href={DC_AUTH_ACCOUNT_URL}

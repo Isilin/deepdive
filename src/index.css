@@ -54,6 +54,13 @@ a {
   opacity: 1;
 }
 
+/* On a phone, what takes the focus stops between the two bars of the menu. */
+@media (max-width: 760px) {
+  :root {
+    scroll-padding: 56px 0 calc(60px + env(safe-area-inset-bottom));
+  }
+}
+
 p,
 li,
 dd {

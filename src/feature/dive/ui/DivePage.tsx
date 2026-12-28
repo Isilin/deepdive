@@ -17,6 +17,8 @@ interface DivePageProps {
   id: string;
   /** The page changes the dive: those who run it only. */
   managersOnly?: boolean;
+  /** What to show instead when the dive may be one they are asked to join. */
+  otherwise?: (notFound: ReactNode) => ReactNode;
   children: (dive: DiveDetail) => ReactNode;
 }
 
@@ -24,6 +26,7 @@ interface DivePageProps {
 export const DivePage = ({
   id,
   managersOnly = false,
+  otherwise = (notFound) => notFound,
   children,
 }: DivePageProps) => {
   const query = useQuery(diveQuery(id));
@@ -55,19 +58,22 @@ export const DivePage = ({
                 </p>
               </StatePanel>
             ) : (
-              <StatePanel
-                title="Plongée introuvable"
-                actions={
-                  <Link to={Routes.dives} className={buttonClass('primary')}>
-                    Retour aux plongées
-                  </Link>
-                }
-              >
-                <p>
-                  Elle a été supprimée, ou vous ne faites pas partie de l’équipe
-                  ni des observateurs.
-                </p>
-              </StatePanel>
+              otherwise(
+                <StatePanel
+                  title="Plongée introuvable"
+                  actions={
+                    <Link to={Routes.dives} className={buttonClass('primary')}>
+                      Retour aux plongées
+                    </Link>
+                  }
+                >
+                  <p>
+                    Elle a été supprimée, ou vous ne faites pas partie de
+                    l’équipe ni des observateurs. Une invitation a pu expirer :
+                    demandez-en une autre.
+                  </p>
+                </StatePanel>,
+              )
             )
           }
         </QueryState>

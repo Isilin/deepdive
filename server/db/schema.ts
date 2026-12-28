@@ -503,6 +503,8 @@ export const dive = pgTable(
     ended_at: timestamptz(),
     /** What the team keeps of it, written once it is closed. */
     report: text().default('').notNull(),
+    /** How it turned out, once closed. null: nobody said. */
+    outcome: text(),
     /** Secret of the read-only link: private.shared_dive. null: no link. */
     share_token: text().unique(),
     /** Invitations sent before the launch still hold after it. */
@@ -545,6 +547,10 @@ export const dive = pgTable(
     ),
     check('valid_dive_report', sql`char_length(report) <= 8000`),
     check('valid_dive_end', sql`ended_at IS NULL OR started_at IS NOT NULL`),
+    check(
+      'valid_dive_outcome',
+      sql`outcome IS NULL OR (ended_at IS NOT NULL AND outcome = ANY (ARRAY['reussite'::text, 'partielle'::text, 'echec'::text, 'repli'::text, 'interrompue'::text, 'sans_objectif'::text]))`,
+    ),
   ],
 );
 

@@ -1,17 +1,26 @@
 /*
- * In the order of a phone: what the dive is, one's own card, then the tools of
- * those who gather the team. On a wide screen the tools go under the briefing.
+ * In the order of a phone: what the dive is, inviting for those who run it,
+ * the cards, then the rest. On a wide screen the cards stand beside.
  */
 .sheet {
   display: grid;
   grid-template-areas:
     'info team'
+    'compose team'
     'tools team';
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto 1fr;
   grid-template-columns: 320px minmax(0, 1fr);
   align-items: start;
   gap: var(--space-4);
   max-width: 1200px;
+}
+
+/* Nobody to invite: no empty row, nor its two gaps. */
+.sheet:not(:has(> .compose)) {
+  grid-template-areas:
+    'info team'
+    'tools team';
+  grid-template-rows: auto 1fr;
 }
 
 .info {
@@ -19,8 +28,16 @@
   min-width: 0;
 }
 
+.compose {
+  grid-area: compose;
+  min-width: 0;
+}
+
 .team {
+  display: grid;
   grid-area: team;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
   min-width: 0;
 }
 
@@ -90,8 +107,13 @@
 
 @media (max-width: 1040px) {
   .sheet {
-    grid-template-areas: 'info' 'team' 'tools';
+    grid-template-areas: 'info' 'compose' 'team' 'tools';
     grid-template-rows: none;
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sheet:not(:has(> .compose)) {
+    grid-template-areas: 'info' 'team' 'tools';
+    grid-template-rows: none;
   }
 }

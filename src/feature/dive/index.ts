@@ -4,7 +4,12 @@ export {
   formatHour,
   type DiveSort,
 } from './model/dive.format';
-export { isOperator, managesDive, teamAlerts } from './model/dive.team';
+export {
+  isOperator,
+  launchAlerts,
+  managesDive,
+  waitingGuests,
+} from './model/dive.team';
 export {
   diveQuery,
   DIVES_KEY,
@@ -20,10 +25,11 @@ export { DiveForm } from './ui/DiveForm';
 export { DiveList } from './ui/DiveList';
 export { DivePage } from './ui/DivePage';
 export { DiveSheet } from './ui/DiveSheet';
-export { Guests } from './ui/Guests';
+export { Guests, LateJoin } from './ui/Guests';
 export { LoadoutEditor } from './ui/LoadoutEditor';
 export { LoadoutLists } from './ui/LoadoutLists';
 export { ObservationPanel, Observers, Watchers } from './ui/Observation';
+export { OutcomeChoice, OutcomeSelect, OutcomeTag } from './ui/Outcome';
 export { PlaceSelects } from './ui/PlaceSelects';
 export { ProgramPicker } from './ui/ProgramPicker';
 export { RemovalDialog } from './ui/RemovalDialog';

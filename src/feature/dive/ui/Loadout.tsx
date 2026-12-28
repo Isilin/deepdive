@@ -41,6 +41,13 @@ export const Loadout = ({ diveId, member, canLoad }: LoadoutProps) => {
                     dreadcastId,
                     programId: id,
                   }),
+                onRestore: ({ id, location }) =>
+                  change.mutate({
+                    action: 'load',
+                    dreadcastId,
+                    programId: id,
+                    location,
+                  }),
               }
             : undefined
         }

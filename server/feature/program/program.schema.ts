@@ -42,6 +42,7 @@ export const ProgramSummary = z
     variableCpu: z.boolean(),
     scope: Scope.nullable(),
     description: z.string(),
+    effect: z.string(),
     validated: z.boolean(),
     authors: z.array(ProgramAuthor),
     /** What the caller is to the program. */

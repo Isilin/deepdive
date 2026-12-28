@@ -82,13 +82,19 @@ export const LiveScreen = ({ id, name, view, onView }: LiveScreenProps) => {
     <LiveLayout
       live={live}
       subtitle={`En cours depuis ${formatHour(live.startedAt)}, ${teamLine(live)}`}
-      before={own ? <ViewSwitch view={shown} onView={onView} /> : null}
+      dock={
+        own || live.access.manage ? (
+          <>
+            {own ? <ViewSwitch view={shown} onView={onView} /> : null}
+            {live.access.manage ? (
+              <LiveMenu live={live} isLost={isLost} />
+            ) : null}
+          </>
+        ) : null
+      }
       after={
         live.access.manage ? (
-          <span className={styles.manage}>
-            <LiveMenu live={live} isLost={isLost} />
-            <CloseButton id={id} isLost={isLost} />
-          </span>
+          <CloseButton id={id} objective={live.objective} isLost={isLost} />
         ) : null
       }
       lostSince={isLost ? receivedAt : null}

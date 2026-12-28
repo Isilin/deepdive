@@ -6,6 +6,7 @@ import {
   toSubmission,
 } from './program.draft';
 import {
+  countFilters,
   filterPrograms,
   parseProgramFilters,
   programsInView,
@@ -29,6 +30,7 @@ const program = (change: Partial<ProgramSummary>): ProgramSummary => ({
   variableCpu: false,
   scope: null,
   description: 'Un oiseau aux plumes sombres.',
+  effect: 'Révèle un point faible.',
   validated: true,
   authors: [{ name: 'Hina Asano', dreadcastId: null }],
   relation: null,
@@ -88,6 +90,11 @@ describe('filters', () => {
     expect(
       ids(filterPrograms(programs, { type: 'Booster', q: 'raven' })),
     ).toEqual([]);
+  });
+
+  it('counts those set beside the search', () => {
+    expect(countFilters({ q: 'raven', vue: 'miens', tri: '-nom' })).toBe(0);
+    expect(countFilters({ q: 'raven', type: 'Booster', classe: 1 })).toBe(2);
   });
 
   it('sorts by a column, then by name', () => {

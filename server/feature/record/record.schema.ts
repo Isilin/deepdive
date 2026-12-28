@@ -1,5 +1,6 @@
 import { z } from '@hono/zod-openapi';
 
+import { DiveOutcomeSchema } from '../dive/dive.schema.js';
 import { DiveRoleSchema } from '../diver/diver.schema.js';
 import { LIVE_EVENTS, LiveProgram } from '../live/live.schema.js';
 
@@ -38,6 +39,8 @@ export const DiveRecord = z
   .object({
     name: z.string(),
     objective: z.string(),
+    /** null: nobody said. */
+    outcome: DiveOutcomeSchema.nullable(),
     report: z.string(),
     startedAt: z.string(),
     endedAt: z.string(),
@@ -60,7 +63,8 @@ export const SharedLive = z
         /** null: no sheet, unknown. */
         storage: z.number().nullable(),
         cpu: z.number().nullable(),
-        programs: z.array(LiveProgram),
+        // A sheet needs an account.
+        programs: z.array(LiveProgram.omit({ readable: true })),
       }),
     ),
     /** Latest first, as many as the live screen shows. */

@@ -10,6 +10,7 @@ import { TeamDialog } from './TeamDialog';
 import {
   buttonClass,
   ConfirmDialog,
+  MenuDangerItem,
   menuItemClass,
   MenuPopup,
   UpDownIcon,
@@ -68,15 +69,14 @@ export const LiveMenu = ({
           >
             Modifier le briefing
           </Menu.LinkItem>
-          <Menu.Item
-            className={menuItemClass}
+          <MenuDangerItem
             onClick={() => {
               reset.reset();
               setAsking('reset');
             }}
           >
             Remettre à zéro
-          </Menu.Item>
+          </MenuDangerItem>
         </MenuPopup>
       </Menu.Root>
       <TeamDialog id={id} open={asking === 'team'} onOpenChange={close} />
@@ -91,6 +91,7 @@ export const LiveMenu = ({
         onOpenChange={close}
         title="Remettre la plongée à zéro ?"
         confirmLabel="Remettre à zéro"
+        isDestructive
         pendingLabel="Remise à zéro…"
         isPending={reset.isPending}
         error={reset.error?.message}

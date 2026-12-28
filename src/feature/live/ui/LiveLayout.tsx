@@ -1,22 +1,32 @@
-import type { ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 
 import { shownName } from '../model/live.format';
-import { diversOf } from '../model/live.view';
+import { cpuOver, diversOf, liveTitle } from '../model/live.view';
 import type { FollowedDive } from '../services/live.api';
 import { panelId } from './DiverPanel';
 import styles from './LiveScreen.module.css';
 import { PvBadge } from './Pv';
+import { TeamAlerts } from './TeamAlerts';
 import { Timer } from './Timer';
 
 import { formatHour } from '@/feature/dive';
 import { PageBody, PageHeader, StatePanel } from '@/ui';
+import { useWakeLock } from '@/utils/wake-lock';
 import type { LiveMember } from '@server/feature/live/live.schema';
 
 interface LiveLayoutProps {
   live: Pick<FollowedDive, 'name' | 'startedAt' | 'clockOffset' | 'members'>;
   subtitle: string;
-  /** Before the clock, then after it. */
-  before?: ReactNode;
+  /** Around the clock; on a phone, at the bottom under the thumb. */
+  dock?: ReactNode;
+  /** After them, and never under the thumb: what ends the dive. */
   after?: ReactNode;
   /** When the state shown was received, once the connection is lost. */
   lostSince: number | null;
@@ -34,7 +44,7 @@ interface LiveLayoutProps {
 export const LiveLayout = ({
   live,
   subtitle,
-  before,
+  dock,
   after,
   lostSince,
   lostNote,
@@ -44,19 +54,27 @@ export const LiveLayout = ({
   isPublic = false,
 }: LiveLayoutProps) => {
   const divers = diversOf(live);
+  useWakeLock();
+  const top = useRef<HTMLDivElement>(null);
+  const covered = useCovered(top);
   return (
     <>
-      <div className={styles.top}>
+      <div className={styles.top} ref={top}>
         <PageHeader
           title={live.name}
+          tabTitle={liveTitle(live.name, divers)}
           subtitle={subtitle}
           actions={
             <div className={styles.actions}>
-              {before}
+              {dock ? <span className={styles.dock}>{dock}</span> : null}
               <span className={styles.wide}>
+                <TeamAlerts
+                  members={divers}
+                  onOpen={only ? undefined : goToPanel}
+                />
                 <Timer live={live} />
               </span>
-              {after}
+              {after ? <span className={styles.after}>{after}</span> : null}
             </div>
           }
         />
@@ -76,7 +94,11 @@ export const LiveLayout = ({
         </div>
       </div>
       <PageBody>
-        <div className={styles.screen}>
+        <div
+          className={styles.screen}
+          data-docked={Boolean(dock)}
+          style={{ '--covered': `${covered}px` } as CSSProperties}
+        >
           {only ? (
             <div className={styles.own}>{only}</div>
           ) : divers.length > 0 ? (
@@ -97,6 +119,36 @@ export const LiveLayout = ({
   );
 };
 
+/**
+ * Height of what stays above the page: the header, or on a phone its bar
+ * alone. It grows with the team, and when the connection is lost.
+ */
+const useCovered = (top: RefObject<HTMLDivElement | null>): number => {
+  const [covered, setCovered] = useState(0);
+  useEffect(() => {
+    const header = top.current;
+    const bar = header?.lastElementChild;
+    if (!header || !(bar instanceof HTMLElement)) {
+      return;
+    }
+    // On a phone, the header is no box of its own: it measures 0.
+    const observer = new ResizeObserver(() =>
+      setCovered(header.offsetHeight || bar.offsetHeight),
+    );
+    observer.observe(header);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [top]);
+  return covered;
+};
+
+/** To the panel of a diver, just under the bar that stays above it. */
+const goToPanel = (dreadcastId: string) => {
+  const panel = document.getElementById(panelId(dreadcastId));
+  panel?.scrollIntoView();
+  panel?.focus({ preventScroll: true });
+};
+
 /** The team at the top of a phone, whatever is being read below. */
 const TeamBar = ({
   members,
@@ -109,21 +161,20 @@ const TeamBar = ({
   <ul className={styles.teamBar} aria-label="État de l’équipe">
     {members.map((member) => {
       const { dreadcastId, pv } = member;
+      const over = cpuOver(member);
       const state = (
         <>
-          <span>{shownName(member)}</span>
+          <span className={styles.who}>
+            <span>{shownName(member)}</span>
+            {over > 0 ? <b>CPU +{over}</b> : null}
+          </span>
           <PvBadge pv={pv} compact />
         </>
       );
       return (
         <li key={dreadcastId}>
           {isLinked ? (
-            <button
-              type="button"
-              onClick={() =>
-                document.getElementById(panelId(dreadcastId))?.scrollIntoView()
-              }
-            >
+            <button type="button" onClick={() => goToPanel(dreadcastId)}>
               {state}
             </button>
           ) : (

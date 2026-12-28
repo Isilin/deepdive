@@ -132,6 +132,7 @@ export const ProfileList = ({
         }}
         title={`Supprimer « ${removed?.name ?? ''} » ?`}
         confirmLabel="Supprimer"
+        isDestructive
         pendingLabel="Suppression…"
         isPending={remove.isPending}
         error={remove.error?.message}

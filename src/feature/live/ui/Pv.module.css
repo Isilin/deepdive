@@ -9,8 +9,9 @@
   white-space: nowrap;
 
   &[data-size='compact'] {
-    padding: 1px 8px;
+    padding: 1px 6px;
     font-size: var(--type-caption);
+    word-spacing: -0.15em;
 
     /* Still read aloud. */
     & .unit {

@@ -136,6 +136,11 @@
     overflow: visible;
     border-right: 0;
     border-bottom: 1px solid var(--border-subtle);
+
+    /* Always in sight: taking the focus moves nothing. */
+    & :is(a, button) {
+      scroll-margin: -56px 0 -60px;
+    }
   }
 
   .brand {

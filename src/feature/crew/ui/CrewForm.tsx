@@ -248,6 +248,7 @@ const Removal = ({
         onOpenChange={setIsOpen}
         title={`Supprimer ${crew.name} ?`}
         confirmLabel="Supprimer"
+        isDestructive
         pendingLabel="Suppression…"
         isPending={remove.isPending}
         error={remove.error?.message}

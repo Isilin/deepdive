@@ -104,6 +104,7 @@ export const ProfileForm = ({
   return (
     <Columns
       asideFirst
+      asideFollows
       aside={
         <Panel title="Profil">
           <LeaveGuard isDirty={() => isDirty.current} />
@@ -199,6 +200,8 @@ export const ProfileForm = ({
                     change({
                       programs: programs.filter((other) => other.id !== id),
                     }),
+                  onRestore: (program) =>
+                    change({ programs: [...programs, program] }),
                 }}
               />
             )}
@@ -224,19 +227,20 @@ export const ProfileForm = ({
           onLoad={(program, location) =>
             change({ programs: withProgram(programs, program, location) })
           }
-        >
-          {/* On a phone, the profile scrolled away. */}
-          <div className={styles.bar}>
-            <Gauge
-              label="Stockage"
-              used={storageUsed(programs)}
-              max={storage}
-            />
-            <Button type="submit" form={formId} disabled={save.isPending}>
-              Enregistrer
-            </Button>
-          </div>
-        </ProgramPicker>
+          status={
+            // On a phone, the profile scrolled away.
+            <div className={styles.bar}>
+              <Gauge
+                label="Stockage"
+                used={storageUsed(programs)}
+                max={storage}
+              />
+              <Button type="submit" form={formId} disabled={save.isPending}>
+                Enregistrer
+              </Button>
+            </div>
+          }
+        />
       )}
     </Columns>
   );

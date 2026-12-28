@@ -20,6 +20,9 @@
   --accent: #a98bff;
   --action-primary: #7c5ce0;
   --action-primary-hover: #6b4bd0;
+  /* What is lost for good, once confirmed. */
+  --action-danger: #c0373d;
+  --action-danger-hover: #a82c32;
   --link: #b9a2ff;
   --focus-ring: #b9a2ff;
   --selection: #4a3a80;

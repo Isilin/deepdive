@@ -2,6 +2,7 @@ import { Menu } from '@base-ui/react/menu';
 import { useId } from 'react';
 
 import { formatRoles, shownName } from '../model/live.format';
+import { isDown } from '../model/live.view';
 import { useLiveAction } from '../services/live.api';
 import styles from './DiverPanel.module.css';
 import { LoadoutDialog } from './LoadoutDialog';
@@ -9,7 +10,15 @@ import { MemberAvatar } from './MemberAvatar';
 import { PvBadge, PvControl } from './Pv';
 
 import { formatClass } from '@/feature/program';
-import { Gauge, menuItemClass, MenuPopup, Switch } from '@/ui';
+import {
+  Gauge,
+  InfoIcon,
+  menuItemClass,
+  MenuPopup,
+  SheetLink,
+  Switch,
+  Tag,
+} from '@/ui';
 import { withDe } from '@/utils/text';
 import {
   cpuChoices,
@@ -50,8 +59,11 @@ export const DiverPanel = ({
   return (
     <section
       id={panelId(dreadcastId)}
+      // The bar of a phone leads here.
+      tabIndex={-1}
       className={styles.panel}
       data-size={large ? 'large' : undefined}
+      data-down={isDown(member) || undefined}
       aria-label={name}
     >
       <div className={styles.header}>
@@ -110,7 +122,10 @@ export const DiverPanel = ({
                   }
                 />
               ) : (
-                <ProgramState program={program} />
+                <>
+                  <ProgramState program={program} />
+                  <ProgramSheetLink program={program} />
+                </>
               )}
             </li>
           ))}
@@ -118,42 +133,47 @@ export const DiverPanel = ({
       ) : (
         <p className={styles.empty}>Implant vide.</p>
       )}
-      {stored.length > 0 ? (
+      {stored.length > 0 || canAct ? (
         <div className={styles.stored}>
-          <h3>Stockés</h3>
-          <ul>
-            {stored.map((program) => (
-              <li key={program.id}>
-                <ProgramName program={program} />
-                {canSwap ? (
-                  <SwapMenu
-                    entering={program}
-                    loaded={loaded}
-                    memberName={name}
-                    disabled={isLost}
-                    onSwap={(leaving) =>
-                      act({
-                        action: 'swap',
-                        dreadcastId,
-                        entering: program.id,
-                        leaving,
-                      })
-                    }
-                  />
-                ) : null}
-              </li>
-            ))}
-          </ul>
+          <div className={styles.storedHead}>
+            <h3>{stored.length > 0 ? 'Stockés' : 'Aucun stocké'}</h3>
+            {canAct ? (
+              <LoadoutDialog
+                diveId={diveId}
+                member={member}
+                isOwn={isOwn}
+                isOperator={canSwap}
+                isLost={isLost}
+              />
+            ) : null}
+          </div>
+          {stored.length > 0 ? (
+            <ul>
+              {stored.map((program) => (
+                <li key={program.id}>
+                  <ProgramName program={program} />
+                  <ProgramSheetLink program={program} />
+                  {canSwap ? (
+                    <SwapMenu
+                      entering={program}
+                      loaded={loaded}
+                      memberName={name}
+                      disabled={isLost}
+                      onSwap={(leaving) =>
+                        act({
+                          action: 'swap',
+                          dreadcastId,
+                          entering: program.id,
+                          leaving,
+                        })
+                      }
+                    />
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
-      ) : null}
-      {canAct ? (
-        <LoadoutDialog
-          diveId={diveId}
-          member={member}
-          isOwn={isOwn}
-          isOperator={canSwap}
-          isLost={isLost}
-        />
       ) : null}
     </section>
   );
@@ -183,7 +203,10 @@ const ProgramName = ({
   note?: string | null;
 }) => (
   <span className={styles.program}>
-    <span className={styles.name}>{program.name}</span>
+    <span className={styles.title}>
+      <span className={styles.name}>{program.name}</span>
+      {program.validated ? null : <Tag tone="warning">Non validé</Tag>}
+    </span>
     <span className={styles.kind}>
       <span className={styles.type}>{program.type}, classe </span>
       {formatClass(program)}
@@ -191,6 +214,18 @@ const ProgramName = ({
     </span>
   </span>
 );
+
+/** Beside the name, which is already what turns the program on. */
+const ProgramSheetLink = ({ program }: { program: LiveProgram }) =>
+  program.readable ? (
+    <SheetLink
+      program={program.id}
+      className={styles.sheet}
+      aria-label={`Fiche ${withDe(program.name)}`}
+    >
+      <InfoIcon width={18} height={18} />
+    </SheetLink>
+  ) : null;
 
 /** What the others see: a state, not something to press. */
 const ProgramState = ({ program }: { program: LiveProgram }) => (
@@ -229,6 +264,7 @@ const ProgramSwitch = ({ program, disabled, onChange }: ProgramSwitchProps) => {
           note={program.variableCpu ? null : undefined}
         />
       </label>
+      <ProgramSheetLink program={program} />
       {program.variableCpu ? (
         <fieldset
           className={styles.choices}

@@ -160,6 +160,11 @@ describe('starting', () => {
       ],
     });
     expect(lines(dive)).toEqual(['debut Bob']);
+    // Personal programs of Carl: the others see them, not their sheets.
+    const readable = (seen: LiveDive | null) =>
+      carlIn(seen)?.programs.map((loaded) => loaded.readable);
+    expect(readable(dive)).toEqual([false, false]);
+    expect(readable(await read(carl, id))).toEqual([true, true]);
     expect((await dives(carl).get(id)).startedAt).toBe(dive?.startedAt);
   });
 
