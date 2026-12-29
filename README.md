@@ -87,7 +87,7 @@ Les comptes de test, leurs fiches et leur plongée d'essai n'existent que sur le
    ```
 
 4. Renseigner les trois variables `DC_AUTH_*` dans l'environnement Preview de Vercel. `DC_AUTH_CLIENT_ID` est l'identifiant aléatoire affiché par la commande, pas le nom `deepdive-dev`.
-5. Sur GitHub, renseigner la variable `NEON_PROJECT_ID` et le secret `NEON_API_KEY` : `neon-cleanup.yml` supprime alors les bases des branches effacées.
+5. Sur GitHub, renseigner la variable `NEON_PROJECT_ID` et le secret `NEON_API_KEY` : `neon-cleanup.yml` supprime alors les bases des branches effacées. Renseigner aussi les variables `VERCEL_PROJECT_ID` et `VERCEL_TEAM_ID` et le secret `VERCEL_TOKEN` : `preview-cleanup.yml` supprime alors les aperçus de ces branches, et ne garde que le dernier de chaque branche vivante.
 
 ### Mise en route de la production
 
