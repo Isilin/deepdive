@@ -97,7 +97,7 @@ promesse.
 - Libre : tout plongeur peut l'embarquer. Perso : seulement l'auteur et les plongeurs à qui il le
   donne ; il apparaît alors dans leur catalogue.
 - Fiche : nom, type, classe, auteurs, description, effet, mode d'emploi, portée (soi, cible, groupe,
-  zone), image, versions, lien source, validation par le compilateur.
+  zone), image, versions, lien source, validation par le Compilateur.
 - La validation est déclarée par l'auteur. Un programme non validé est signalé, pas interdit.
 - Le coût d'un programme est fixe, pour le stockage comme pour le CPU. Une plage de classes (I-III)
   n'est qu'indicative. Exception : la fiche peut déclarer un **CPU variable**, choisi à l'activation

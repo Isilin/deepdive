@@ -366,7 +366,7 @@ export const ProgramForm = ({ mode, program }: ProgramFormProps) => {
             )}
           </Field>
           <CheckField
-            label="Validé par le compilateur"
+            label="Validé par le Compilateur"
             hint="Sans cela, le programme reste utilisable mais il est signalé."
             checked={draft.validated}
             onChange={(event) => change({ validated: event.target.checked })}

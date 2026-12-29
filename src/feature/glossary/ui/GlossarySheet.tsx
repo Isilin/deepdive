@@ -63,7 +63,7 @@ const GROUPS: ReadonlyArray<{
       {
         word: 'Non validé',
         meaning:
-          'Programme expérimental qui n’a pas passé les Compilateurs. Son utilisation peut donner des résultats inattendus.',
+          'Programme expérimental qui n’a pas passé le Compilateur. Son utilisation peut donner des résultats inattendus.',
       },
     ],
   },
