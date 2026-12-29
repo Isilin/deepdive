@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/Isilin/deepdive/compare/v0.3.1...v0.3.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **ui:** show refused program sharing actions in red, like every other error ([#35](https://github.com/Isilin/deepdive/issues/35)) ([792e1fd](https://github.com/Isilin/deepdive/commit/792e1fd9d7521c55913ffd84ec28e77b43c8b445))
+
 ## [0.3.1](https://github.com/Isilin/deepdive/compare/v0.3.0...v0.3.1) (2026-12-29)
 
 
