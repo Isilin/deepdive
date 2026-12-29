@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/Isilin/deepdive/compare/v0.3.0...v0.3.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **ui:** make the cancel button of dialogs easier to see ([#33](https://github.com/Isilin/deepdive/issues/33)) ([a9b9e79](https://github.com/Isilin/deepdive/commit/a9b9e79e8a3587f14d39378f2fa078cfc822e42d))
+
 ## [0.3.0](https://github.com/Isilin/deepdive/compare/v0.2.0...v0.3.0) (2026-12-29)
 
 
