@@ -17,7 +17,7 @@
   align-items: baseline;
   gap: var(--space-2);
   padding: 0;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .group > .label {
@@ -32,7 +32,7 @@
 
 .hint,
 .error {
-  max-width: 65ch;
+  max-width: var(--measure);
   margin: 0;
   color: var(--text-secondary);
   font-size: var(--type-caption);
@@ -50,7 +50,7 @@
   border-radius: var(--small-radius);
   color: var(--text-primary);
   background: var(--canvas);
-  transition: border-color 120ms ease;
+  transition: border-color var(--duration-color) ease;
 
   &:hover {
     border-color: var(--text-secondary);
@@ -90,7 +90,7 @@
   }
 
   & label {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
     cursor: pointer;
   }
 }
@@ -111,8 +111,8 @@
   border-radius: var(--small-radius);
   cursor: pointer;
   transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
+    background-color var(--duration-color) ease,
+    border-color var(--duration-color) ease;
 
   &:hover {
     border-color: var(--text-secondary);
@@ -132,6 +132,13 @@
     margin: 0;
     outline: none;
   }
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
 }
 
 .row {
@@ -161,7 +168,7 @@
 }
 
 .failure {
-  max-width: 65ch;
+  max-width: var(--measure);
   margin: 0;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--small-radius);
@@ -184,7 +191,7 @@
 
     & label {
       display: inline-block;
-      min-height: 44px;
+      min-height: var(--touch-target);
       padding: 11px 0;
     }
   }

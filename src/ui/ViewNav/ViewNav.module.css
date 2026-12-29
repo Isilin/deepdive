@@ -1,7 +1,7 @@
 .views {
   display: flex;
   gap: var(--space-5);
-  max-width: 1200px;
+  max-width: var(--page-width);
   margin-bottom: var(--space-4);
   border-bottom: 1px solid var(--border-subtle);
 
@@ -21,7 +21,7 @@
     &[aria-current='page'] {
       border-bottom-color: var(--accent);
       color: var(--text-strong);
-      font-weight: 600;
+      font-weight: var(--weight-strong);
     }
   }
 }

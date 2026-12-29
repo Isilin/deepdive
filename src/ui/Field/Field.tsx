@@ -1,4 +1,4 @@
-import { useId, type ComponentProps, type ReactNode } from 'react';
+import { useId, type ComponentProps, type ReactNode, type Ref } from 'react';
 
 import styles from './Field.module.css';
 
@@ -160,6 +160,22 @@ export const ChoiceGroup = <T extends string>({
     </fieldset>
   );
 };
+
+/** Fields one under the other, in a panel. */
+export const Fields = ({
+  ref,
+  children,
+}: {
+  ref?: Ref<HTMLDivElement>;
+  children: ReactNode;
+}) => (
+  <div className={styles.fields} ref={ref}>
+    {children}
+  </div>
+);
+
+/** The same, for a `<form>` that is the stack itself. */
+export const fieldsClass = styles.fields;
 
 /** Fields side by side while there is room. */
 export const FieldRow = ({ children }: { children: ReactNode }) => (

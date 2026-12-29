@@ -10,8 +10,8 @@
   appearance: none;
   cursor: pointer;
   transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
+    background-color var(--duration-color) ease,
+    border-color var(--duration-color) ease;
 
   &::after {
     position: absolute;
@@ -23,8 +23,8 @@
     background: var(--text-secondary);
     content: '';
     transition:
-      transform 120ms var(--ease-out),
-      background-color 120ms ease;
+      transform var(--duration-color) var(--ease-out),
+      background-color var(--duration-color) ease;
   }
 
   &:checked {
@@ -45,7 +45,7 @@
 
 @media (max-width: 760px), (pointer: coarse) {
   .switch {
-    width: 44px;
+    width: var(--touch-target);
     height: 26px;
     border-radius: 13px;
 

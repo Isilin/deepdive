@@ -86,8 +86,8 @@
   flex: 1;
   margin: 0;
   font-size: var(--type-title);
-  font-weight: 650;
-  line-height: 1.3;
+  font-weight: var(--weight-title);
+  line-height: var(--leading-title);
   text-wrap: balance;
 }
 
@@ -132,8 +132,8 @@
 @media (max-width: 760px), (pointer: coarse) {
   /* A full target in a header that stays as high. */
   .dismiss {
-    width: 44px;
-    height: 44px;
+    width: var(--touch-target);
+    height: var(--touch-target);
     margin: -6px calc(-1 * var(--space-2)) -6px 0;
   }
 }

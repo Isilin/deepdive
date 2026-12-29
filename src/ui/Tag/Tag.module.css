@@ -1,11 +1,11 @@
 .tag {
   display: inline-block;
   padding: 2px 8px;
-  border-radius: 10px;
+  border-radius: var(--tag-radius);
   color: var(--text-primary);
   background: var(--border-subtle);
   font-size: var(--type-caption);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   line-height: 1.35;
   white-space: nowrap;
 

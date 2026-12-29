@@ -11,13 +11,13 @@
 
   & b {
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 }
 
 .over {
   color: var(--warning);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   white-space: nowrap;
 }
 
@@ -31,7 +31,7 @@
     height: 8px;
     border-radius: 2px;
     background: var(--border-strong);
-    transition: background-color 120ms ease;
+    transition: background-color var(--duration-color) ease;
   }
 
   & [data-state='used'] {

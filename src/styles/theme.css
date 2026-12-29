@@ -36,12 +36,21 @@
   --success-surface: #17362a;
 
   --font: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  /* Under an icon of the menu, or a count beside a word. */
+  --type-label: 0.75rem;
   --type-caption: 0.8125rem;
   --type-body: 0.875rem;
   --type-title: 1.0625rem;
   --type-page: 1.25rem;
   /* The clock of a live dive, read from across the desk. */
   --type-timer: 2.125rem;
+  /* A name, a value, a button. */
+  --weight-strong: 600;
+  /* Titles rise in weight more than in size. */
+  --weight-title: 650;
+  --leading-title: 1.3;
+  /* No line of text is longer. */
+  --measure: 65ch;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -49,10 +58,15 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 40px;
+  /* Where a page stops, but for the live dive. */
+  --page-width: 1200px;
 
   --radius: 8px;
   --small-radius: 6px;
+  --tag-radius: 10px;
   --control-height: 38px;
+  /* What a thumb can press: the least on a touch screen. */
+  --touch-target: 44px;
   --elevation: 0 12px 32px -8px rgb(0 0 0 / 60%);
 
   --z-nav: 10;
@@ -61,11 +75,13 @@
   --z-modal: 30;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* A change of colour, under the pointer or once chosen. */
+  --duration-color: 120ms;
 }
 
 /* Thumbs: larger controls. */
 @media (max-width: 760px), (pointer: coarse) {
   :root {
-    --control-height: 44px;
+    --control-height: var(--touch-target);
   }
 }

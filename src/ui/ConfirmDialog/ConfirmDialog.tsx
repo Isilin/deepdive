@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { Button } from '../Button';
 import { Modal } from '../Modal';
+import { ErrorText } from '../Text';
 import styles from './ConfirmDialog.module.css';
 
 interface ConfirmDialogProps {
@@ -52,11 +53,7 @@ export const ConfirmDialog = ({
           {children}
         </Modal.Description>
         {fields ? <div className={styles.fields}>{fields}</div> : null}
-        {error ? (
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
-        ) : null}
+        <ErrorText className={styles.error}>{error}</ErrorText>
       </Modal.Content>
       <Modal.Footer>
         <Modal.Close label={cancelLabel} disabled={isPending} />
