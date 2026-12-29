@@ -17,6 +17,9 @@ colors:
   action-violet: '#7c5ce0'
   action-violet-hover: '#6b4bd0'
   link-violet: '#b9a2ff'
+  selection: '#4a3a80'
+  action-danger: '#c0373d'
+  action-danger-hover: '#a82c32'
   danger: '#ff8f8f'
   danger-surface: '#421d20'
   warning: '#f3c14f'
@@ -56,6 +59,22 @@ typography:
     fontSize: '0.8125rem'
     fontWeight: 400
     lineHeight: 1.5
+  timer-compact:
+    fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
+    fontSize: '1.5rem'
+    fontWeight: 600
+    lineHeight: 1.1
+    fontFeature: 'tnum'
+  field-touch:
+    fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
+    fontSize: '1rem'
+    fontWeight: 400
+    lineHeight: 1.5
+  menu-label:
+    fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
+    fontSize: '0.75rem'
+    fontWeight: 400
+    lineHeight: 1.5
 rounded:
   control: '6px'
   panel: '8px'
@@ -81,34 +100,113 @@ components:
     rounded: '{rounded.control}'
     padding: '0 16px'
     height: '38px'
+  button-secondary-hover:
+    backgroundColor: '{colors.active-entry}'
+  button-danger:
+    backgroundColor: '{colors.action-danger}'
+    textColor: '{colors.text-strong}'
+    rounded: '{rounded.control}'
+    padding: '0 16px'
+    height: '38px'
+  button-danger-hover:
+    backgroundColor: '{colors.action-danger-hover}'
+  input:
+    backgroundColor: '{colors.canvas}'
+    textColor: '{colors.text-primary}'
+    rounded: '{rounded.control}'
+    padding: '0 12px'
+    height: '38px'
+  tag:
+    backgroundColor: '{colors.border-subtle}'
+    textColor: '{colors.text-primary}'
+    typography: '{typography.caption}'
+    rounded: '{rounded.tag}'
+    padding: '2px 8px'
+  tag-success:
+    backgroundColor: '{colors.success-surface}'
+    textColor: '{colors.success}'
+  tag-warning:
+    backgroundColor: '{colors.warning-surface}'
+    textColor: '{colors.warning}'
+  tag-danger:
+    backgroundColor: '{colors.danger-surface}'
+    textColor: '{colors.danger}'
   panel:
     backgroundColor: '{colors.panel}'
     rounded: '{rounded.panel}'
-    padding: '24px'
+    padding: '20px 24px 24px'
   menu-entry-active:
     backgroundColor: '{colors.active-entry}'
     textColor: '{colors.text-strong}'
     rounded: '{rounded.control}'
 ---
 
+# Design System: DC DeepDive
+
 ## Overview
 
-Une console qui s'efface devant la plongée : un menu étroit et calme, une zone de travail qui prend l'écran. Elle sert le plus souvent sur un second écran, à côté du jeu, dans une pièce sombre : d'où un thème sombre unique. L'interface est standard ; ce sont les mots qui parlent comme un outil de netrunner (« Liaison coupée », « Aucun nœud à cette adresse »), sans jamais gêner la compréhension.
+**Creative North Star: "Le poste de l'opérateur"**
+
+L'opérateur reste hors de la Matrice et veille sur les plongeurs. L'app offre à toute l'équipe ce poste de surveillance : chacun s'y lit d'un regard, et ce qui ne va pas ressort avant le reste.
+
+C'est une console qui s'efface devant la plongée : un menu étroit et calme, une zone de travail qui prend l'écran. Elle sert le plus souvent sur un second écran, à côté du jeu, dans une pièce sombre : d'où un thème sombre unique. L'interface est standard ; ce sont les mots qui parlent comme un outil de netrunner (« Liaison coupée », « Aucun nœud à cette adresse »), sans jamais gêner la compréhension.
 
 L'outil refuse le terminal vert ou néon des interfaces de pirate.
 
 Les valeurs vivent dans `src/styles/theme.css`.
 
+**Key Characteristics:**
+
+- Un seul thème, sombre, fait de fonds étagés et de bordures de 1px.
+- Un seul accent, le violet ; le rouge, l'ambre et le vert ne disent que des états.
+- Une seule police, des titres distingués par la graisse, des chiffres qui ne bougent pas.
+- Une place réservée à ce qui peut survenir pendant le direct.
+
 ## Colors
 
+Des gris bleutés très sombres, un violet, et trois couleurs d'état.
+
+### Primary
+
+- **Violet** : `accent-violet` pour la marque, les jauges et l'icône active ; `action-violet` pour l'action principale, l'interrupteur allumé et le nombre d'invitations ; `link-violet` pour les liens et l'anneau de focus ; `selection` sous le texte sélectionné. C'est le seul accent, distinct du cyan de DC Simulator et de l'or de KNX.
+
+### Neutral
+
 - **Fonds** : du plus profond au plus proche, le menu, la page, le panneau, l'entrée active, puis ce qui flotte (menus, dialogues).
-- **Violet** : `accent-violet` pour la marque, les jauges et l'icône active ; `action-violet` pour l'action principale ; `link-violet` pour les liens et l'anneau de focus. C'est le seul accent, distinct du cyan de DC Simulator et de l'or de KNX.
-- **Rouge, ambre, vert** : réservés aux états d'une plongée et aux erreurs, toujours doublés d'un chiffre ou d'un mot. Un rouge plein (`--action-danger`) ne sert qu'à confirmer une perte définitive.
-- Le texte secondaire reste au-dessus de 4,5:1 sur tous les fonds.
+- **Bordures** : `border-subtle` sépare et entoure les panneaux ; `border-strong` borde ce qui flotte, marque l'entrée visée d'un menu et remplit les cases vides d'une jauge ; `border-control` borde un champ ou un bouton, à 3:1 au moins sur tous les fonds.
+- **Textes** : `text-strong` pour ce qui est actif, `text-primary` pour lire, `text-secondary` pour le reste. Le texte secondaire reste au-dessus de 4,5:1 sur tous les fonds.
+
+### États
+
+- **Rouge, ambre, vert** : réservés aux états d'une plongée et aux erreurs, en texte clair sur le fond sombre du même nom (`danger` sur `danger-surface`).
+- **Rouge plein** (`action-danger`) : ne sert qu'à confirmer une perte définitive.
+
+### Named Rules
+
+**La règle de l'accent unique.** Hors des états et de la confirmation d'une perte, tout est gris ou violet.
+
+**La règle du mot.** Une couleur d'état est toujours doublée d'un chiffre ou d'un mot : l'écran se comprend encore en noir et blanc.
 
 ## Typography
 
-Inter seule, servie par l'app. Les titres montent en graisse (650) plus qu'en taille. Les chiffres sont tabulaires partout : le timer, les PV et le CPU changent sans faire bouger la ligne. Un texte ne dépasse pas 65 caractères de large.
+**Police :** Inter seule, servie par l'app, avec Segoe UI puis la police du système en secours.
+
+Les titres montent en graisse (650) plus qu'en taille. Un texte ne dépasse pas 65 caractères de large.
+
+### Hierarchy
+
+- **Timer** (`timer`) : l'horloge du direct, lue depuis l'autre bout du bureau ; `timer-compact` sur téléphone et dans une fenêtre basse.
+- **Titre d'accueil** (`gate-title`) : seulement avant la connexion.
+- **Titre de page** (`page-title`) : l'en-tête d'une page et celui d'une fiche latérale.
+- **Titre de panneau** (`panel-title`) : panneaux, sections de liste, nom d'un plongeur en direct.
+- **Texte** (`body`) : tout le reste, contrôles compris. En gras (600) pour un libellé, un bouton ou une valeur.
+- **Légende** (`caption`) : aides, erreurs de champ, étiquettes, titres de colonnes.
+- **Champ tactile** (`field-touch`) : le texte des champs sur écran tactile.
+- **Entrée de menu** (`menu-label`) : le mot sous l'icône quand le menu est une barre ou une colonne étroite, et le nombre d'invitations.
+
+### Named Rules
+
+**La règle des chiffres immobiles.** Les chiffres sont tabulaires partout : le timer, les PV et le CPU changent sans faire bouger la ligne.
 
 ## Layout
 
@@ -117,14 +215,37 @@ Inter seule, servie par l'app. Les titres montent en graisse (650) plus qu'en ta
 - **Téléphone couché ou fenêtre basse** (600px de large au moins, 500px de haut au plus) : pas de barre en bas ; le menu devient une colonne de 88px, icône et mot, et l'en-tête du direct une seule ligne. Les deux requêtes sont dans `src/utils/media.ts` (`PHONE`, `COMPACT`) ; les feuilles de style les recopient.
 - **Barres fixes** : ce qui prend le focus au clavier s'arrête toujours entre elles, jamais dessous. Une nouvelle barre fixe ou collante déclare sa hauteur (`scroll-padding`, `scroll-margin`).
 - **Focus** : il ne retombe jamais sur la page. Un bouton qui emporte sa ligne le laisse au même bouton de la ligne suivante, sinon au titre de la liste (`useLineFocus`) ; une page qui s'ouvre le donne à son titre. Ce que fait une action se dit aussi aux lecteurs d'écran (`Announcement`).
+- **Largeurs** : une page s'arrête à 1200px (le direct prend tout l'écran), un message seul à 720px. Sous 1040px les deux colonnes s'empilent, sous 1100px l'écran de direct aussi. Les listes, elles, se replient selon leur propre largeur (`@container`, 800, 640 ou 520px).
+- **Rythme** : 16px entre deux panneaux, 24px entre deux groupes, 12px entre deux contrôles, 8px à l'intérieur d'un contrôle, 40px au bas d'une page.
+
+### Named Rules
+
+**La règle de la place réservée.** Pendant le direct, ce qui apparaît ou disparaît ne déplace rien : sa place existe déjà, même vide.
 
 ## Elevation & Depth
 
-La profondeur vient des fonds et d'une bordure de 1px. Seul ce qui flotte (menu du compte, dialogue) porte une ombre, décalée et douce. Ni halo coloré, ni verre.
+La profondeur vient des fonds et d'une bordure de 1px. Ni halo coloré, ni verre.
+
+**Shadow Vocabulary**
+
+- **Flottant** (`box-shadow: 0 12px 32px -8px rgb(0 0 0 / 60%)`) : la seule ombre, décalée et douce. Menus, listes de suggestions, dialogues et fiche latérale.
+- **Voile** (`rgb(5 6 8 / 72%)`) : derrière un dialogue seulement. La fiche latérale n'en a pas, la page reste utilisable.
+
+Du plus bas au plus haut : les barres du menu (10), la fiche latérale (15), les menus (20), les dialogues (30).
+
+Le mouvement est court et ne porte aucune information : 120ms pour un changement de couleur, 140 à 180ms pour ce qui apparaît. Il disparaît quand le système demande moins d'animations.
+
+### Named Rules
+
+**La règle de ce qui flotte.** Une ombre veut dire « au-dessus de la page ». Un panneau posé dans la page n'en a jamais.
 
 ## Shapes
 
-8px pour les panneaux, 6px pour les contrôles et les entrées de menu, 10px pour les étiquettes d'état. Marque : trois chevrons vers le bas, de plus en plus étroits. Icônes dessinées dans une boîte de 24px, trait de 1,75, bouts ronds (`src/ui/Icon`).
+8px pour les panneaux, 6px pour les contrôles et les entrées de menu, 10px pour les étiquettes d'état. Les pastilles et l'interrupteur s'arrondissent à la moitié de leur hauteur ; les cases d'une jauge gardent 2px ; seule la marque d'une étape est ronde.
+
+Portraits carrés de 36, 48 ou 96px, coins de 6px (8px pour le plus grand).
+
+Marque : trois chevrons vers le bas, de plus en plus étroits. Icônes dessinées dans une boîte de 24px, trait de 1,75, bouts ronds (`src/ui/Icon`).
 
 ## Components
 
@@ -140,12 +261,17 @@ La profondeur vient des fonds et d'une bordure de 1px. Seul ce qui flotte (menu 
 - **SidePanel, Sheet, SheetLink** : la fiche d'un programme ou d'un plongeur s'ouvre à droite de la page (520px), qui reste utilisable : une autre ligne remplace la fiche. Sur téléphone, elle couvre tout l'écran. Là où le nom est déjà un interrupteur, une icône « i » ouvre la fiche. Jamais depuis un dialogue : elle s'ouvrirait dessous. Créer et modifier gardent une page entière.
 - **SortHead, SortMenu** : les titres de colonnes trient, un second clic inverse ; une flèche violette montre le sens. Sans la place pour des colonnes, une liste « Trier par » et un bouton de sens.
 - **CrewPreview** : les membres d'une équipe, leurs postes et leur réponse, montrés avant de la charger dans une plongée.
+- **FormerTeam** : quand on prépare une plongée comme une autre, qui revient et à quel poste, avec ce qui se passera pour ceux dont il faut l'accord.
 - **Invitations** : en tête des plongées et des équipes, seulement quand il y en a. « Accepter » est l'action principale. Le menu porte leur nombre, lu à voix haute en toutes lettres.
 - **ViewNav** : plusieurs vues d'une même page, chacune à son adresse, soulignées de violet.
 - **TextButton** : une petite action dans une ligne (« Stocker », « Retirer »), un mot souligné plutôt qu'une boîte ; elle agit aussitôt.
+- **ReadySteps** : « Pour être prêt », ce qu'il reste à faire à un plongeur, dans l'ordre. Une étape faite est cochée en vert et le dit ; rien n'empêche de plonger sans. Le lexique s'ouvre au bas du panneau.
+- **GlossarySheet** : les mots du jeu et de l'app, en groupes, dans la fiche latérale. S'ouvre depuis « Pour être prêt », le formulaire de la fiche et le menu du compte.
 - **Fiche de plongée** : le briefing et ce qu'il faut vérifier, sa propre carte puis celles des autres, enfin les réglages de l'équipe. Sur ordinateur, ces réglages passent sous le briefing.
 - **Écran de direct** : le timer (34px), l'heure et la connexion perdue restent en haut ; un panneau par plongeur, avec son portrait (48px), le journal à droite sur toute la hauteur. Un plongeur voit d'abord son panneau en grand, puis l'équipe en résumé ; une bascule donne l'autre vue. À gauche du timer, une place toujours réservée nomme qui est à 0 PV (rouge) et qui dépasse son CPU (ambre). Les touches des programmes se lisent dans la marge du panneau actif, sans rien déplacer. Sur téléphone, une barre garde le timer et les PV de chacun sous le menu, avec « CPU +1 » sous le nom ; la bascule et « Organiser » tiennent dans une barre au-dessus du menu bas, « Clôturer » reste en haut.
+- **TeamAlerts** : ces alertes, une par état, en pastilles de 24px : le libellé, les noms, puis « +2 » pour les autres. Un nom mène au panneau du plongeur. Faute de place, le nom du joueur se coupe en premier, jamais le libellé ni le nombre.
 - **Plongée terminée** : le bilan à gauche (issue en étiquette, objectif, durée, équipe, PV à la clôture), le compte rendu puis le journal à droite, le partage sous le bilan. Sur téléphone, le partage passe avant le journal, qui peut être long. Le compte rendu s'écrit sur place, sans changer de page.
+- **OutcomeTag, OutcomeChoice, OutcomeSelect** : l'issue d'une plongée. Demandée à la clôture sans être obligatoire, corrigée sur place dans le bilan. Vert pour une réussite, ambre pour une réussite partielle, rouge pour un échec ; les autres issues restent neutres, « Issue à préciser » comprise. Une phrase dit ce que veut dire le choix.
 - **Fiche et profils** : la page de la fiche empile ce qui ne dépend pas d'un profil, puis les profils, le favori en tête ; les dernières modifications à droite. Un profil se remplit à côté du catalogue et s'enregistre d'un bloc ; dans la plongée, il se choisit au-dessus du chargement, avec l'étiquette « Profil non favori » s'il y a lieu.
 - **Page partagée** : le direct puis la fiche, sans menu ni compte ni commande, sous une ligne qui dit « en lecture seule ».
 - **Observateurs** : un panneau sous la composition de l'équipe, et un dialogue pendant la plongée, réunissent ceux qui regardent et le lien. Pour les autres, le même panneau dit qui regarde ; il n'apparaît que s'il y a quelqu'un ou un lien. Pendant le direct, une seule ligne à déplier (« 1 observateur, lien actif ») : le journal garde la place.
@@ -156,13 +282,25 @@ La profondeur vient des fonds et d'une bordure de 1px. Seul ce qui flotte (menu 
 - **Tag** : un mot sur l'état (« Non validé »), jamais une couleur seule.
 - **Listes** : une ligne par élément, toute la ligne est le lien ; les colonnes se replient quand la liste manque de place, pas seulement l'écran.
 - **ConfirmDialog** : avant ce que d'autres verront ou ce qui ne se rattrape pas ; il dit la conséquence. **LeaveGuard** retient un formulaire modifié.
+- **RemovalDialog** : quelqu'un quitte l'équipe ; s'il la dirigeait, on dit d'abord qui prend la suite.
+- **Announcement** : ce qu'une action vient de faire, pour les lecteurs d'écran seulement. Toujours présent dans la page, vide le reste du temps ; un message déjà visible n'est pas lu deux fois.
 - **QueryState** : lecture en cours, échec avec « Réessayer », ou les données.
 - **AppShell** : le menu et la zone de travail. **SessionGate** : tout ce qu'on voit avant d'être connecté.
 
 ## Do's and Don'ts
 
+### Do:
+
 - Nommer un bouton par son action, une erreur par son problème et par sa sortie.
 - Distinguer un serveur muet d'une déconnexion : ce ne sont pas les mêmes gestes.
 - Garder le menu quand une page échoue ou n'existe pas.
-- Pas de surtitre au-dessus d'un titre, pas de barre de couleur sur un seul côté d'un panneau, pas d'emoji en guise d'icône.
-- Pas de panneau dans un panneau.
+- Écrire le mot ou le chiffre à côté de chaque couleur d'état.
+- Donner 44px à ce qui se touche sur un écran tactile.
+
+### Don't:
+
+- Ne pas mettre de surtitre au-dessus d'un titre.
+- Ne pas poser de barre de couleur sur un seul côté d'un panneau.
+- Ne pas prendre un emoji en guise d'icône.
+- Ne pas mettre un panneau dans un panneau.
+- Ne pas imiter un terminal vert ou néon, ni ajouter de halo coloré ou de verre.
