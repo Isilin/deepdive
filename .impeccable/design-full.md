@@ -153,7 +153,7 @@ C'est une console qui s'efface devant la plongée : un menu étroit et calme, un
 
 L'outil refuse le terminal vert ou néon des interfaces de pirate.
 
-Les valeurs vivent dans `src/styles/theme.css`.
+Les valeurs vivent dans `src/styles/theme.css`. Une feuille de style n'écrit pas une valeur qui y a un nom.
 
 **Key Characteristics:**
 
@@ -202,7 +202,9 @@ Les titres montent en graisse (650) plus qu'en taille. Un texte ne dépasse pas 
 - **Texte** (`body`) : tout le reste, contrôles compris. En gras (600) pour un libellé, un bouton ou une valeur.
 - **Légende** (`caption`) : aides, erreurs de champ, étiquettes, titres de colonnes.
 - **Champ tactile** (`field-touch`) : le texte des champs sur écran tactile.
-- **Entrée de menu** (`menu-label`) : le mot sous l'icône quand le menu est une barre ou une colonne étroite, et le nombre d'invitations.
+- **Entrée de menu** (`menu-label`, `--type-label`) : le mot sous l'icône quand le menu est une barre ou une colonne étroite, et le nombre d'invitations.
+
+Les graisses ont un nom : `--weight-strong` (600) pour un nom, une valeur ou un bouton, `--weight-title` (650) avec `--leading-title` (1.3) pour un titre. `--measure` (65ch) borne un texte. Pas de raccourci `font:` sur un titre : il ferait perdre les chiffres tabulaires.
 
 ### Named Rules
 
@@ -215,7 +217,8 @@ Les titres montent en graisse (650) plus qu'en taille. Un texte ne dépasse pas 
 - **Téléphone couché ou fenêtre basse** (600px de large au moins, 500px de haut au plus) : pas de barre en bas ; le menu devient une colonne de 88px, icône et mot, et l'en-tête du direct une seule ligne. Les deux requêtes sont dans `src/utils/media.ts` (`PHONE`, `COMPACT`) ; les feuilles de style les recopient.
 - **Barres fixes** : ce qui prend le focus au clavier s'arrête toujours entre elles, jamais dessous. Une nouvelle barre fixe ou collante déclare sa hauteur (`scroll-padding`, `scroll-margin`).
 - **Focus** : il ne retombe jamais sur la page. Un bouton qui emporte sa ligne le laisse au même bouton de la ligne suivante, sinon au titre de la liste (`useLineFocus`) ; une page qui s'ouvre le donne à son titre. Ce que fait une action se dit aussi aux lecteurs d'écran (`Announcement`).
-- **Largeurs** : une page s'arrête à 1200px (le direct prend tout l'écran), un message seul à 720px. Sous 1040px les deux colonnes s'empilent, sous 1100px l'écran de direct aussi. Les listes, elles, se replient selon leur propre largeur (`@container`, 800, 640 ou 520px).
+- **Cible tactile** : `--touch-target` (44px) est le minimum de ce qui se touche ; `--control-height` y passe toute seule sur un écran tactile.
+- **Largeurs** : une page s'arrête à 1200px (`--page-width`) (le direct prend tout l'écran), un message seul à 720px. Sous 1040px les deux colonnes s'empilent, sous 1100px l'écran de direct aussi. Les listes, elles, se replient selon leur propre largeur (`@container`, 800, 640 ou 520px).
 - **Rythme** : 16px entre deux panneaux, 24px entre deux groupes, 12px entre deux contrôles, 8px à l'intérieur d'un contrôle, 40px au bas d'une page.
 
 ### Named Rules
@@ -233,7 +236,7 @@ La profondeur vient des fonds et d'une bordure de 1px. Ni halo coloré, ni verre
 
 Du plus bas au plus haut : les barres du menu (10), la fiche latérale (15), les menus (20), les dialogues (30).
 
-Le mouvement est court et ne porte aucune information : 120ms pour un changement de couleur, 140 à 180ms pour ce qui apparaît. Il disparaît quand le système demande moins d'animations.
+Le mouvement est court et ne porte aucune information : 120ms (`--duration-color`) pour un changement de couleur, 140 à 180ms pour ce qui apparaît. Il disparaît quand le système demande moins d'animations.
 
 ### Named Rules
 
@@ -241,7 +244,7 @@ Le mouvement est court et ne porte aucune information : 120ms pour un changement
 
 ## Shapes
 
-8px pour les panneaux, 6px pour les contrôles et les entrées de menu, 10px pour les étiquettes d'état. Les pastilles et l'interrupteur s'arrondissent à la moitié de leur hauteur ; les cases d'une jauge gardent 2px ; seule la marque d'une étape est ronde.
+8px pour les panneaux, 6px pour les contrôles et les entrées de menu, 10px pour les étiquettes d'état (`--tag-radius`). Les pastilles et l'interrupteur s'arrondissent à la moitié de leur hauteur ; les cases d'une jauge gardent 2px ; seule la marque d'une étape est ronde.
 
 Portraits carrés de 36, 48 ou 96px, coins de 6px (8px pour le plus grand).
 
@@ -254,6 +257,12 @@ Marque : trois chevrons vers le bas, de plus en plus étroits. Icônes dessinée
 - **StatePanel** : un panneau qui parle à la place des données (vide, en erreur, introuvable), avec l'action qui en sort.
 - **Modal** : seulement pour ce qui mérite d'interrompre. Sur téléphone, ancré en bas, coins hauts arrondis, au-dessus du clavier.
 - **Field, TextInput, TextArea, SelectInput, CheckField, ChoiceGroup** : libellé au-dessus, aide et erreur dessous ; « facultatif » se dit à côté du libellé. L'erreur s'affiche à l'envoi et le premier champ fautif prend le focus. Un formulaire qui ressemble à un écran où tout s'enregistre seul dit « Modifications non enregistrées » au-dessus de son bouton (`isUnsaved`). Texte en 16px sur téléphone, sinon iOS agrandit la page.
+- **Fields, fieldsClass** : les champs d'un panneau, l'un sous l'autre, à 20px. `fieldsClass` quand le `<form>` est lui-même la pile.
+- **Stack** : des blocs l'un sous l'autre, à 16px.
+- **ErrorText** : pourquoi une action a échoué, en rouge, à côté de ce qu'on a pressé, lu aussitôt à voix haute. On lui passe le message, il ne montre rien sans : `<ErrorText>{change.error?.message}</ErrorText>`. Sous un champ, c'est `error` de Field ; à la fin d'un formulaire, celle de FormActions.
+- **Note** : un paragraphe qui explique, ou qui dit qu'il n'y a encore rien. Comme pour ErrorText, `className` ne sert qu'à le placer ; un parent ne règle ni sa couleur ni sa marge par un sélecteur `p`.
+- **ListPanel** : une liste posée sur la page, dans son propre cadre, un trait entre deux lignes. Jamais dans un Panel.
+- **Unseen, unseenClass** : ce qui ne se lit qu'à voix haute.
 - **Panel, Columns, Facts** : une fiche se lit en deux colonnes, l'essentiel chiffré à gauche (320px) ; sous 1040px il passe en premier. À côté d'une longue liste, la colonne étroite suit le défilement (`asideFollows`), et la recherche reste en haut de la liste.
 - **Gauge** : une case par classe de programme, en violet, puis en ambre au-delà de la capacité ; le chiffre et « Dépassé de 1 » sont toujours écrits.
 - **RoleSelects** : le poste d'un joueur, puis la case « Chef » en plus du poste, grisée pour l'opérateur.
@@ -264,7 +273,7 @@ Marque : trois chevrons vers le bas, de plus en plus étroits. Icônes dessinée
 - **FormerTeam** : quand on prépare une plongée comme une autre, qui revient et à quel poste, avec ce qui se passera pour ceux dont il faut l'accord.
 - **Invitations** : en tête des plongées et des équipes, seulement quand il y en a. « Accepter » est l'action principale. Le menu porte leur nombre, lu à voix haute en toutes lettres.
 - **ViewNav** : plusieurs vues d'une même page, chacune à son adresse, soulignées de violet.
-- **TextButton** : une petite action dans une ligne (« Stocker », « Retirer »), un mot souligné plutôt qu'une boîte ; elle agit aussitôt.
+- **TextButton** : une petite action dans une ligne (« Stocker », « Retirer »), un mot souligné plutôt qu'une boîte ; elle agit aussitôt. `textLinkClass` donne le même air à un lien ou à un bouton de menu.
 - **ReadySteps** : « Pour être prêt », ce qu'il reste à faire à un plongeur, dans l'ordre. Une étape faite est cochée en vert et le dit ; rien n'empêche de plonger sans. Le lexique s'ouvre au bas du panneau.
 - **GlossarySheet** : les mots du jeu et de l'app, en groupes, dans la fiche latérale. S'ouvre depuis « Pour être prêt », le formulaire de la fiche et le menu du compte.
 - **Fiche de plongée** : le briefing et ce qu'il faut vérifier, sa propre carte puis celles des autres, enfin les réglages de l'équipe. Sur ordinateur, ces réglages passent sous le briefing.
