@@ -11,6 +11,7 @@ import styles from './ProgramSheet.module.css';
 import {
   buttonClass,
   Facts,
+  Note,
   Panel,
   QueryState,
   Sheet,
@@ -56,7 +57,7 @@ const Texts = ({ version }: { version: Version }) => {
   ].filter(({ text }) => text !== '');
 
   return texts.length === 0 ? (
-    <p className={styles.muted}>L’auteur n’a encore rien décrit.</p>
+    <Note>L’auteur n’a encore rien décrit.</Note>
   ) : (
     <div className={styles.texts}>
       {texts.map(({ title, text }) => (

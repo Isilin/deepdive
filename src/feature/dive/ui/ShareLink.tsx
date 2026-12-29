@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { useDiveStep, type DiveDetail } from '../services/dive.api';
 import styles from './ShareLink.module.css';
 
-import { Button, ConfirmDialog, Field, TextInput } from '@/ui';
+import { Button, ConfirmDialog, ErrorText, Field, Note, TextInput } from '@/ui';
 import Routes from '@/utils/routes';
 
 /** The read-only link of a dive, for those who run it. Off at first. */
@@ -13,15 +13,15 @@ export const ShareLink = ({ dive }: { dive: DiveDetail }) => {
   return (
     <div className={styles.share}>
       <h3>Lien de partage</h3>
-      <p>
+      <Note>
         {dive.shareToken
           ? 'Quiconque a ce lien regarde la plongée, même sans compte : le direct, puis le compte rendu.'
           : 'Aucun lien pour l’instant. Il montrerait le direct, puis le compte rendu, même sans compte.'}
-      </p>
-      <p>
+      </Note>
+      <Note>
         On y voit les vrais noms, les programmes et le journal. Ni les personas
         ni le briefing.
-      </p>
+      </Note>
       {dive.shareToken ? (
         <Link dive={dive} token={dive.shareToken} />
       ) : (
@@ -32,11 +32,7 @@ export const ShareLink = ({ dive }: { dive: DiveDetail }) => {
           >
             {step.isPending ? 'Création…' : 'Créer un lien'}
           </Button>
-          {step.error ? (
-            <p className={styles.error} role="alert">
-              {step.error.message}
-            </p>
-          ) : null}
+          <ErrorText>{step.error?.message}</ErrorText>
         </>
       )}
     </div>

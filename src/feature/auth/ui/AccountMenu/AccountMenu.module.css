@@ -12,7 +12,7 @@
   background: transparent;
   text-align: left;
   cursor: pointer;
-  transition: background-color 120ms ease;
+  transition: background-color var(--duration-color) ease;
 
   &:hover,
   &[data-popup-open] {
@@ -44,7 +44,7 @@
   display: block;
   color: var(--text-primary);
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   overflow-wrap: anywhere;
 }
 

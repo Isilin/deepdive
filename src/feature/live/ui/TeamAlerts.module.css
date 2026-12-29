@@ -16,7 +16,7 @@
   padding: 0 var(--space-2);
   border-radius: 12px;
   font-size: var(--type-caption);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   white-space: nowrap;
 
   &[data-tone='danger'] {

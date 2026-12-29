@@ -1,10 +1,10 @@
 .badge {
   flex: none;
   padding: 3px 10px;
-  border-radius: 10px;
+  border-radius: var(--tag-radius);
   color: var(--danger);
   background: var(--danger-surface);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   line-height: 1.35;
   white-space: nowrap;
 
@@ -12,15 +12,6 @@
     padding: 1px 6px;
     font-size: var(--type-caption);
     word-spacing: -0.15em;
-
-    /* Still read aloud. */
-    & .unit {
-      position: absolute;
-      overflow: hidden;
-      width: 1px;
-      height: 1px;
-      clip-path: inset(50%);
-    }
   }
 
   &[data-pv='3'] {
@@ -57,7 +48,7 @@
     color: var(--text-primary);
     background: transparent;
     cursor: pointer;
-    transition: background-color 120ms ease;
+    transition: background-color var(--duration-color) ease;
 
     &:hover:not(:disabled) {
       background: var(--surface-interactive);
@@ -72,7 +63,7 @@
 
 @media (max-width: 760px), (pointer: coarse) {
   .control button {
-    width: 44px;
-    height: 44px;
+    width: var(--touch-target);
+    height: var(--touch-target);
   }
 }

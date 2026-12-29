@@ -31,7 +31,7 @@
 .title {
   margin: 0;
   font-size: 1.5rem;
-  font-weight: 650;
+  font-weight: var(--weight-title);
   line-height: 1.25;
 }
 

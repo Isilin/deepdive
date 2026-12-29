@@ -35,15 +35,11 @@
 
 .name {
   font-size: var(--type-title);
-  font-weight: 650;
+  font-weight: var(--weight-title);
 }
 
 .objective {
-  font-weight: 600;
-}
-
-.muted {
-  color: var(--text-secondary);
+  font-weight: var(--weight-strong);
 }
 
 .answers {
@@ -53,7 +49,6 @@
 
 .error {
   grid-column: 1 / -1;
-  color: var(--danger);
 }
 
 @media (max-width: 760px) {

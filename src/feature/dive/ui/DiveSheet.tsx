@@ -19,7 +19,16 @@ import { RemovalDialog } from './RemovalDialog';
 import { useAuthUser } from '@/feature/auth';
 import { CrewLoader, CrewSaver } from '@/feature/crew';
 import { PlayerPicker } from '@/feature/diver';
-import { Button, ConfirmDialog, Facts, Panel, StatePanel } from '@/ui';
+import {
+  Button,
+  ConfirmDialog,
+  ErrorText,
+  Facts,
+  Fields,
+  Note,
+  Panel,
+  StatePanel,
+} from '@/ui';
 import { useLineFocus } from '@/utils/focus';
 import Routes from '@/utils/routes';
 
@@ -106,7 +115,9 @@ const Briefing = ({
         <p className={styles.briefing}>{dive.briefing}</p>
       ) : null}
       {dive.objective || dive.briefing ? null : (
-        <p className={styles.muted}>Ni objectif ni briefing pour l’instant.</p>
+        <Note className={styles.nothing}>
+          Ni objectif ni briefing pour l’instant.
+        </Note>
       )}
       {alerts.length > 0 ? (
         <ul className={styles.alerts} aria-label="À vérifier">
@@ -125,7 +136,7 @@ const InvitePanel = ({ dive }: { dive: DiveDetail }) => {
   const lists = useLineFocus<HTMLDivElement>();
   return (
     <Panel title="Invitations">
-      <div className={styles.fields} ref={lists}>
+      <Fields ref={lists}>
         <PlayerPicker
           label="Inviter un plongeur"
           hint="Il entre dans l’équipe quand il accepte, au poste de son profil favori."
@@ -136,13 +147,9 @@ const InvitePanel = ({ dive }: { dive: DiveDetail }) => {
             change.mutate({ action: 'add', dreadcastId })
           }
         />
-        {change.error ? (
-          <p className={styles.error} role="alert">
-            {change.error.message}
-          </p>
-        ) : null}
+        <ErrorText>{change.error?.message}</ErrorText>
         <Guests dive={dive} />
-      </div>
+      </Fields>
     </Panel>
   );
 };
@@ -163,7 +170,7 @@ const CrewPanel = ({
   }
   return (
     <Panel title={manage ? 'Équipes enregistrées' : 'Garder cette équipe'}>
-      <div className={styles.fields}>
+      <Fields>
         {manage ? (
           <CrewLoader
             present={dive.members.map(({ dreadcastId }) => dreadcastId)}
@@ -171,13 +178,9 @@ const CrewPanel = ({
             onLoad={(crewId) => change.mutate({ action: 'crew', crewId })}
           />
         ) : null}
-        {change.error ? (
-          <p className={styles.error} role="alert">
-            {change.error.message}
-          </p>
-        ) : null}
+        <ErrorText>{change.error?.message}</ErrorText>
         {canSave ? <CrewSaver members={dive.members} /> : null}
-      </div>
+      </Fields>
     </Panel>
   );
 };

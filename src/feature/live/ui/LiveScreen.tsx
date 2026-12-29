@@ -21,7 +21,14 @@ import {
   WatchersDetails,
   watchersLine,
 } from '@/feature/dive';
-import { PageBody, PageHeader, QueryState, TextButton } from '@/ui';
+import {
+  ErrorText,
+  Note,
+  PageBody,
+  PageHeader,
+  QueryState,
+  TextButton,
+} from '@/ui';
 import { COMPACT, PHONE, useMediaQuery } from '@/utils/media';
 import type { LiveMember } from '@server/feature/live/live.schema';
 
@@ -174,7 +181,7 @@ const KeysNote = ({
   isOn: boolean;
   onChoose: (isOn: boolean) => void;
 }) => (
-  <p className={styles.keys}>
+  <Note>
     {isOn
       ? `Au clavier${name ? `, pour ${name}` : ''}\u00A0: ${
           isIdle ? 'cliquez sur un panneau, puis ' : ''
@@ -186,7 +193,7 @@ const KeysNote = ({
     >
       {isOn ? 'Désactiver' : 'Activer'}
     </TextButton>
-  </p>
+  </Note>
 );
 
 /** One's own wounds, wherever the page is: noted with the thumb. */
@@ -202,11 +209,7 @@ const OwnPv = ({
   const { act, error } = useLiveAction(diveId);
   return (
     <>
-      {error ? (
-        <p className={styles.refused} role="alert">
-          {error}
-        </p>
-      ) : null}
+      <ErrorText className={styles.refused}>{error}</ErrorText>
       <div className={styles.ownPv}>
         <PvControl member={member} disabled={isLost} compact onAct={act} />
       </div>

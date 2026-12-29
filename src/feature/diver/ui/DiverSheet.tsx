@@ -14,6 +14,7 @@ import {
   Avatar,
   buttonClass,
   Facts,
+  Note,
   Panel,
   PlayerAvatar,
   QueryState,
@@ -137,7 +138,7 @@ const Details = ({ diver }: { diver: Diver }) => (
             Poste favori : <Tag>{DIVE_ROLE_LABELS[diver.role]}</Tag>
           </p>
         ) : (
-          <p className={styles.muted}>Aucun poste favori.</p>
+          <Note>Aucun poste favori.</Note>
         )}
       </div>
     </Panel>

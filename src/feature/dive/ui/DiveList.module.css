@@ -3,27 +3,13 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
-  max-width: 1200px;
+  max-width: var(--page-width);
 
   & h2 {
     margin: 0 0 var(--space-3);
     font-size: var(--type-title);
-    font-weight: 650;
-    line-height: 1.3;
-  }
-}
-
-.list {
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius);
-  background: var(--surface);
-  list-style: none;
-
-  & li + li {
-    border-top: 1px solid var(--border-subtle);
+    font-weight: var(--weight-title);
+    line-height: var(--leading-title);
   }
 }
 
@@ -51,7 +37,7 @@
 .row {
   color: var(--text-secondary);
   text-decoration: none;
-  transition: background-color 120ms ease;
+  transition: background-color var(--duration-color) ease;
 
   &:hover {
     background: var(--surface-interactive);
@@ -79,7 +65,7 @@
 .name {
   min-width: 0;
   color: var(--text-primary);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .date {

@@ -14,8 +14,10 @@ import {
   Avatar,
   Button,
   Field,
+  fieldsClass,
   FormActions,
   LeaveGuard,
+  Note,
   Panel,
   SheetLink,
   TextInput,
@@ -70,7 +72,7 @@ export const DiverForm = ({ sheet, isOwn }: DiverFormProps) => {
   return (
     <Panel title={diver ? 'Fiche' : 'Nouvelle fiche'}>
       <LeaveGuard isDirty={() => isDirty.current} />
-      <form className={styles.form} noValidate onSubmit={submit}>
+      <form className={fieldsClass} noValidate onSubmit={submit}>
         {access.persona ? (
           <>
             <Field
@@ -118,10 +120,10 @@ export const DiverForm = ({ sheet, isOwn }: DiverFormProps) => {
             </Field>
           </>
         ) : (
-          <p className={styles.muted}>
+          <Note>
             Sa persona est secrète : vous la verrez, et pourrez la corriger,
             pendant la plongée.
-          </p>
+          </Note>
         )}
         <Field
           label="UBA naturels"

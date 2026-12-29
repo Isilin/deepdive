@@ -6,7 +6,7 @@ import styles from './RecordJournal.module.css';
 
 import { formatHour } from '@/feature/dive';
 import { formatElapsed, journalLine } from '@/feature/live';
-import { Panel, SelectInput } from '@/ui';
+import { Note, Panel, SelectInput } from '@/ui';
 
 /** The whole journal in the order it happened, on the clock of the dive. */
 export const RecordJournal = ({ record }: { record: DiveRecord }) => {
@@ -50,7 +50,7 @@ export const RecordJournal = ({ record }: { record: DiveRecord }) => {
           })}
         </ol>
       ) : (
-        <p className={styles.empty}>Rien au journal pour ce plongeur.</p>
+        <Note>Rien au journal pour ce plongeur.</Note>
       )}
     </Panel>
   );

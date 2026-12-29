@@ -5,7 +5,7 @@ import styles from './TrustList.module.css';
 
 import { useAuthUser } from '@/feature/auth';
 import { PlayerPicker } from '@/feature/diver';
-import { Panel, QueryState, TextButton } from '@/ui';
+import { ErrorText, Note, Panel, QueryState, Stack, TextButton } from '@/ui';
 import { useLineFocus } from '@/utils/focus';
 
 /** Who may add the player to a dive without asking. Saved at once. */
@@ -16,12 +16,12 @@ export const TrustList = () => {
   const own = useAuthUser()?.dreadcastId ?? '';
   return (
     <Panel title="Liste de confiance">
-      <div className={styles.trust} ref={lists}>
-        <p className={styles.hint}>
+      <Stack ref={lists}>
+        <Note>
           Ces joueurs vous ajoutent à leurs plongées sans attendre votre accord.
           Personne ne sait qui est dans votre liste. Une équipe vous demandera
           toujours.
-        </p>
+        </Note>
         <QueryState query={query} loading="Lecture de la liste…">
           {(trusted) => (
             <>
@@ -62,12 +62,8 @@ export const TrustList = () => {
             </>
           )}
         </QueryState>
-        {trust.error ? (
-          <p className={styles.error} role="alert">
-            {trust.error.message}
-          </p>
-        ) : null}
-      </div>
+        <ErrorText>{trust.error?.message}</ErrorText>
+      </Stack>
     </Panel>
   );
 };

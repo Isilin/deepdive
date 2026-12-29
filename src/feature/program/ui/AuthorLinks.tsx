@@ -5,7 +5,7 @@ import { unlinkedAuthorsQuery, useLinkAuthor } from '../services/program.api';
 import styles from './AuthorLinks.module.css';
 
 import { PlayerPicker, type Player } from '@/feature/diver';
-import { ConfirmDialog, QueryState, StatePanel } from '@/ui';
+import { ConfirmDialog, ListPanel, QueryState, StatePanel } from '@/ui';
 
 interface Link {
   name: string;
@@ -30,7 +30,7 @@ export const AuthorLinks = () => {
               <p>Aucun nom du catalogue libre n’attend de rattachement.</p>
             </StatePanel>
           ) : (
-            <ul className={styles.list}>
+            <ListPanel className={styles.list}>
               {authors.map(({ name, programs }) => (
                 <li key={name}>
                   <div>
@@ -46,7 +46,7 @@ export const AuthorLinks = () => {
                   />
                 </li>
               ))}
-            </ul>
+            </ListPanel>
           )
         }
       </QueryState>

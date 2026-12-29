@@ -9,6 +9,8 @@ import type { Diver } from '@/feature/diver';
 import {
   buttonClass,
   ConfirmDialog,
+  ErrorText,
+  Note,
   Panel,
   Tag,
   TextButton,
@@ -55,10 +57,10 @@ export const ProfileList = ({
         ) : null
       }
     >
-      <p className={styles.hint}>
+      <Note className={styles.hint}>
         Un poste, un équipement et les programmes qui vont avec. Le favori est
         chargé dans chaque plongée, sauf si le poste prévu en appelle un autre.
-      </p>
+      </Note>
       {profiles.length === 0 ? (
         <p className={styles.empty}>Aucun profil pour l’instant.</p>
       ) : (
@@ -118,11 +120,7 @@ export const ProfileList = ({
           })}
         </ul>
       )}
-      {save.error ? (
-        <p className={styles.error} role="alert">
-          {save.error.message}
-        </p>
-      ) : null}
+      <ErrorText className={styles.error}>{save.error?.message}</ErrorText>
       <ConfirmDialog
         open={removed !== null}
         onOpenChange={(open) => {

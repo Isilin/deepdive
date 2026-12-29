@@ -13,7 +13,16 @@ import styles from './ProgramSheet.module.css';
 
 import { useAuthUser } from '@/feature/auth';
 import { PlayerPicker } from '@/feature/diver';
-import { Button, ConfirmDialog, Field, Panel, TextInput } from '@/ui';
+import {
+  Button,
+  ConfirmDialog,
+  ErrorText,
+  Field,
+  Note,
+  Panel,
+  TextButton,
+  TextInput,
+} from '@/ui';
 import Routes from '@/utils/routes';
 import { AUTHORS_MAX } from '@server/feature/program/program.rules';
 
@@ -47,11 +56,11 @@ const Visibility = ({ program }: { program: ProgramDetail }) => {
   return (
     <div className={styles.block}>
       <h3>Diffusion</h3>
-      <p>
+      <Note className={styles.about}>
         {isShared
           ? 'Catalogue libre : tous les plongeurs peuvent l’embarquer.'
           : 'Personnel : ses auteurs, et ceux à qui vous le donnez.'}
-      </p>
+      </Note>
       <Button
         onClick={() => {
           setVisibility.reset();
@@ -102,15 +111,13 @@ const Grants = ({ program }: { program: ProgramDetail }) => {
           {grants.map(({ dreadcastId, name }) => (
             <li key={dreadcastId}>
               {name}
-              <button
-                type="button"
-                className={styles.remove}
+              <TextButton
                 aria-label={`Reprendre à ${name}`}
                 disabled={setGrant.isPending}
                 onClick={() => setGrant.mutate({ dreadcastId, given: false })}
               >
                 Reprendre
-              </button>
+              </TextButton>
             </li>
           ))}
         </ul>
@@ -127,11 +134,7 @@ const Grants = ({ program }: { program: ProgramDetail }) => {
           setGrant.mutate({ dreadcastId, given: true })
         }
       />
-      {setGrant.error ? (
-        <p className={styles.error} role="alert">
-          {setGrant.error.message}
-        </p>
-      ) : null}
+      <ErrorText className={styles.error}>{setGrant.error?.message}</ErrorText>
     </div>
   );
 };
@@ -172,9 +175,7 @@ const AuthorList = ({ program }: { program: ProgramDetail }) => {
               {author.dreadcastId ? null : <small>Sans compte rattaché</small>}
             </span>
             {authors.length > 1 ? (
-              <button
-                type="button"
-                className={styles.remove}
+              <TextButton
                 aria-label={`Retirer ${author.name} des auteurs`}
                 disabled={setAuthors.isPending}
                 onClick={() =>
@@ -184,7 +185,7 @@ const AuthorList = ({ program }: { program: ProgramDetail }) => {
                 }
               >
                 Retirer
-              </button>
+              </TextButton>
             ) : null}
           </li>
         ))}
@@ -221,9 +222,9 @@ const AuthorList = ({ program }: { program: ProgramDetail }) => {
         </>
       ) : null}
       {setAuthors.error && !leaving ? (
-        <p className={styles.error} role="alert">
+        <ErrorText className={styles.error}>
           {setAuthors.error.message}
-        </p>
+        </ErrorText>
       ) : null}
       <ConfirmDialog
         open={leaving !== null}

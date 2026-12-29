@@ -5,7 +5,7 @@ import type { DiveProgram } from '../services/dive.api';
 import styles from './Loadout.module.css';
 
 import { formatClass } from '@/feature/program';
-import { Announcement, Gauge, SheetLink, Tag, TextButton } from '@/ui';
+import { Announcement, Gauge, Note, SheetLink, Tag, TextButton } from '@/ui';
 import { useLineFocus } from '@/utils/focus';
 import { withDe } from '@/utils/text';
 import {
@@ -92,7 +92,7 @@ export const LoadoutLists = ({
                 {title}
               </h3>
               {shown.length === 0 ? (
-                <p className={styles.empty}>{empty}</p>
+                <Note>{empty}</Note>
               ) : (
                 <ul className={styles.programs}>
                   {shown.map((program) => (

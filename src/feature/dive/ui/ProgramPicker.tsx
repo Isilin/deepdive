@@ -12,6 +12,8 @@ import {
 import {
   Announcement,
   Button,
+  ListPanel,
+  Note,
   QueryState,
   SelectInput,
   SheetLink,
@@ -194,10 +196,10 @@ const Catalogue = ({
       </Announcement>
       {children}
       {isOwn ? null : (
-        <p className={styles.note}>
+        <Note className={styles.note}>
           Ses programmes personnels n’apparaissent que si leur auteur vous les a
           donnés aussi. Sinon, c’est au plongeur de les ajouter.
-        </p>
+        </Note>
       )}
       {shown.length === 0 ? (
         <StatePanel
@@ -207,7 +209,7 @@ const Catalogue = ({
           <p>Élargissez la recherche ou retirez un filtre.</p>
         </StatePanel>
       ) : (
-        <ul className={styles.list}>
+        <ListPanel className={styles.list}>
           {shown.map((program) => {
             const location = loaded.get(program.id);
             // Many authors only described what one sees.
@@ -288,7 +290,7 @@ const Catalogue = ({
               </li>
             );
           })}
-        </ul>
+        </ListPanel>
       )}
     </section>
   );

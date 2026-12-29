@@ -1,6 +1,6 @@
 .table {
   container-type: inline-size;
-  max-width: 1200px;
+  max-width: var(--page-width);
   overflow: hidden;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius);
@@ -43,10 +43,10 @@
 }
 
 .row {
-  min-height: 44px;
+  min-height: var(--touch-target);
   color: var(--text-secondary);
   text-decoration: none;
-  transition: background-color 120ms ease;
+  transition: background-color var(--duration-color) ease;
 
   &:hover,
   &[aria-current] {
@@ -68,7 +68,7 @@
 
 .title {
   color: var(--text-primary);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   overflow-wrap: anywhere;
 }
 

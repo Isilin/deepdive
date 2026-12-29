@@ -20,6 +20,7 @@ import {
   ChoiceGroup,
   Field,
   FieldRow,
+  Fields,
   FormActions,
   LeaveGuard,
   Panel,
@@ -123,7 +124,7 @@ export const ProgramForm = ({ mode, program }: ProgramFormProps) => {
       <LeaveGuard isDirty={() => isDirty.current} />
       {mode === 'publish' ? null : (
         <Panel title="Identité">
-          <div className={styles.fields}>
+          <Fields>
             <FieldRow>
               <Field label="Nom" error={errors.name}>
                 {(control) => (
@@ -204,12 +205,12 @@ export const ProgramForm = ({ mode, program }: ProgramFormProps) => {
                 onToggle={(visibility) => change({ visibility })}
               />
             ) : null}
-          </div>
+          </Fields>
         </Panel>
       )}
 
       <Panel title={mode === 'create' ? 'Première version' : 'Version'}>
-        <div className={styles.fields}>
+        <Fields>
           <FieldRow>
             <Field label="Numéro de version" error={errors.label}>
               {(control) => (
@@ -371,7 +372,7 @@ export const ProgramForm = ({ mode, program }: ProgramFormProps) => {
             checked={draft.validated}
             onChange={(event) => change({ validated: event.target.checked })}
           />
-        </div>
+        </Fields>
       </Panel>
 
       <FormActions error={submitProgram.error?.message}>

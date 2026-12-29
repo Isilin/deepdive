@@ -13,6 +13,7 @@ import { useLiveKeys } from './useLiveKeys';
 
 import { formatClass } from '@/feature/program';
 import {
+  ErrorText,
   Gauge,
   InfoIcon,
   menuItemClass,
@@ -20,6 +21,8 @@ import {
   SheetLink,
   Switch,
   Tag,
+  textLinkClass,
+  Unseen,
 } from '@/ui';
 import { withDe } from '@/utils/text';
 import {
@@ -130,11 +133,7 @@ export const DiverPanel = ({
           max={member.storage}
         />
       </div>
-      {error ? (
-        <p className={styles.error} role="alert">
-          {error}
-        </p>
-      ) : null}
+      <ErrorText className={styles.error}>{error}</ErrorText>
       {loaded.length > 0 ? (
         <ul className={styles.programs} aria-label="Embarqués">
           {loaded.map((program, index) => (
@@ -258,9 +257,7 @@ const ProgramSheetLink = ({ program }: { program: LiveProgram }) =>
 const ProgramState = ({ program }: { program: LiveProgram }) => (
   <span className={styles.row}>
     <span className={styles.mark} aria-hidden="true" />
-    <span className={styles.hidden}>
-      {program.activeCpu === null ? 'Éteint :' : 'Actif :'}
-    </span>
+    <Unseen>{program.activeCpu === null ? 'Éteint :' : 'Actif :'}</Unseen>
     <ProgramName program={program} />
   </span>
 );
@@ -350,7 +347,7 @@ const SwapMenu = ({
 }: SwapMenuProps) => (
   <Menu.Root>
     <Menu.Trigger
-      className={styles.swap}
+      className={textLinkClass}
       disabled={disabled}
       aria-label={`Échanger ${entering.name} pour ${memberName}`}
     >

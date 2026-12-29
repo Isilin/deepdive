@@ -11,7 +11,7 @@ import { ShareLink } from './ShareLink';
 
 import { useAuthUser } from '@/feature/auth';
 import { PlayerPicker } from '@/feature/diver';
-import { Button, Panel, TextButton } from '@/ui';
+import { Button, ErrorText, Note, Panel, TextButton } from '@/ui';
 import { useLineFocus } from '@/utils/focus';
 import Routes from '@/utils/routes';
 
@@ -78,11 +78,7 @@ export const Observers = ({ dive }: { dive: DiveDetail }) => {
           }}
         />
       )}
-      {error ? (
-        <p className={styles.error} role="alert">
-          {error.message}
-        </p>
-      ) : null}
+      <ErrorText>{error?.message}</ErrorText>
       <ShareLink dive={dive} />
     </div>
   );
@@ -131,10 +127,10 @@ export const WatchersDetails = ({ dive }: { dive: Watched }) => {
         <p>{observers.map(({ name }) => name).join(', ')}</p>
       ) : null}
       {isShared ? (
-        <p className={styles.muted}>
+        <Note>
           La plongée se regarde aussi par un lien, sans compte. Le briefing
           reste à l’équipe.
-        </p>
+        </Note>
       ) : null}
       {access.observe && user ? (
         <Button
@@ -149,11 +145,7 @@ export const WatchersDetails = ({ dive }: { dive: Watched }) => {
           Ne plus observer
         </Button>
       ) : null}
-      {remove.error ? (
-        <p className={styles.error} role="alert">
-          {remove.error.message}
-        </p>
-      ) : null}
+      <ErrorText>{remove.error?.message}</ErrorText>
     </div>
   );
 };

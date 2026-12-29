@@ -1,6 +1,5 @@
 .hint {
-  margin: 0 0 var(--space-4);
-  color: var(--text-secondary);
+  margin-bottom: var(--space-4);
 }
 
 .empty {
@@ -47,6 +46,5 @@
 }
 
 .error {
-  margin: var(--space-3) 0 0;
-  color: var(--danger);
+  margin-top: var(--space-3);
 }

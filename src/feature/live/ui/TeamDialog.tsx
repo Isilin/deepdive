@@ -14,7 +14,7 @@ import {
   type DiveDetail,
 } from '@/feature/dive';
 import { PlayerPicker } from '@/feature/diver';
-import { Modal, QueryState, TextButton } from '@/ui';
+import { ErrorText, Modal, Note, QueryState, Stack, TextButton } from '@/ui';
 import { useLineFocus } from '@/utils/focus';
 
 interface TeamDialogProps {
@@ -59,7 +59,7 @@ const Members = ({ dive }: { dive: DiveDetail }) => {
   const name = leaving?.name;
 
   return (
-    <div className={styles.team} ref={lists}>
+    <Stack ref={lists}>
       <PlayerPicker
         label="Inviter un plongeur"
         hint="Il entre en plongée dès qu’il accepte, avec 3 PV et sans programme."
@@ -71,11 +71,7 @@ const Members = ({ dive }: { dive: DiveDetail }) => {
           change.mutate({ action: 'add', dreadcastId })
         }
       />
-      {change.error ? (
-        <p className={styles.error} role="alert">
-          {change.error.message}
-        </p>
-      ) : null}
+      <ErrorText>{change.error?.message}</ErrorText>
       <Guests dive={dive} />
       <ul
         className={styles.members}
@@ -107,9 +103,9 @@ const Members = ({ dive }: { dive: DiveDetail }) => {
           );
         })}
       </ul>
-      <p className={styles.hint}>
+      <Note>
         Qui devient opérateur sort de la Matrice : ses programmes sont coupés.
-      </p>
+      </Note>
       <RemovalDialog
         dive={dive}
         member={leaving}
@@ -124,6 +120,6 @@ const Members = ({ dive }: { dive: DiveDetail }) => {
           perdus&nbsp;; le journal garde ce qui s’est passé.
         </p>
       </RemovalDialog>
-    </div>
+    </Stack>
   );
 };

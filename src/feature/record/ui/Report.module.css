@@ -1,16 +1,12 @@
 .text,
 .empty {
-  max-width: 65ch;
+  max-width: var(--measure);
   margin: 0;
   overflow-wrap: anywhere;
 }
 
 .text {
   white-space: pre-line;
-}
-
-.empty {
-  color: var(--text-secondary);
 }
 
 .write {

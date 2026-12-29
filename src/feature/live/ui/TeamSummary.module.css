@@ -24,7 +24,7 @@
   overflow-wrap: anywhere;
 
   & b {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 }
 
@@ -49,5 +49,5 @@
 
 .over {
   color: var(--warning);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }

@@ -8,7 +8,15 @@ import styles from './LoadoutDialog.module.css';
 
 import { ProgramPicker, usableProgramsQuery } from '@/feature/dive';
 import { formatClass, type ProgramSummary } from '@/feature/program';
-import { Announcement, Gauge, Modal, Tag, TextButton } from '@/ui';
+import {
+  Announcement,
+  ErrorText,
+  Gauge,
+  Modal,
+  Note,
+  Tag,
+  TextButton,
+} from '@/ui';
 import { useLineFocus } from '@/utils/focus';
 import { withDe } from '@/utils/text';
 import {
@@ -150,14 +158,14 @@ const Correction = ({
                 {title}
               </h3>
               {shown.length === 0 ? (
-                <p className={styles.muted}>{empty}</p>
+                <Note>{empty}</Note>
               ) : (
                 <ul>
                   {shown.map((program) => (
                     <li key={program.id}>
                       <span className={styles.name}>
                         {program.name}{' '}
-                        <span className={styles.muted}>
+                        <span className={styles.kind}>
                           {formatClass(program)}
                         </span>
                         {program.activeCpu === null ? null : (
@@ -235,15 +243,11 @@ const Correction = ({
         }
       >
         {isOperator ? null : (
-          <p className={styles.muted}>
+          <Note>
             En plongée, vous ajoutez à vos stockés ; l’opérateur les embarque.
-          </p>
+          </Note>
         )}
-        {error ? (
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
-        ) : null}
+        <ErrorText>{error}</ErrorText>
       </ProgramPicker>
     </div>
   );

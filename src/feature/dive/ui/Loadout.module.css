@@ -19,7 +19,7 @@
 
   & b {
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 }
 
@@ -36,13 +36,8 @@
   & h3 {
     margin: 0 0 var(--space-1);
     font-size: var(--type-body);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
-}
-
-.empty {
-  margin: 0;
-  color: var(--text-secondary);
 }
 
 .programs {
@@ -86,7 +81,7 @@
   & a,
   & b {
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
     text-decoration: none;
   }
 
@@ -105,8 +100,7 @@
 }
 
 .error {
-  margin: var(--space-3) 0 0;
-  color: var(--danger);
+  margin-top: var(--space-3);
 }
 
 /* It measures its own room: a card is wide, the side column is not. */

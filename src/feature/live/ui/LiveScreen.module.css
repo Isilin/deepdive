@@ -71,7 +71,7 @@
     &[aria-pressed='true'] {
       color: var(--text-strong);
       background: var(--border-strong);
-      font-weight: 600;
+      font-weight: var(--weight-strong);
     }
   }
 }
@@ -82,14 +82,12 @@
   flex: none;
 
   & > :first-child > button {
-    flex: 1 0 44px;
+    flex: 1 0 var(--touch-target);
   }
 }
 
 .refused {
   flex: 1 0 100%;
-  margin: 0;
-  color: var(--danger);
 }
 
 .screen {
@@ -116,11 +114,6 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   min-width: 0;
-}
-
-.keys {
-  margin: 0;
-  color: var(--text-secondary);
 }
 
 .aside {
@@ -150,7 +143,7 @@
 
   & summary {
     font-size: var(--type-title);
-    font-weight: 650;
+    font-weight: var(--weight-title);
     cursor: pointer;
   }
 
@@ -293,7 +286,7 @@
       gap: var(--space-2);
       width: 100%;
       min-width: 0;
-      min-height: 44px;
+      min-height: var(--touch-target);
     }
 
     & button {
@@ -334,7 +327,7 @@
       & b {
         color: var(--warning);
         font-size: var(--type-caption);
-        font-weight: 600;
+        font-weight: var(--weight-strong);
         line-height: 1.1;
       }
     }

@@ -5,7 +5,7 @@ import { crewsQuery, type Crew } from '../services/crew.api';
 import styles from './Crew.module.css';
 
 import { useAuthUser } from '@/feature/auth';
-import { buttonClass, QueryState, StatePanel, Tag } from '@/ui';
+import { buttonClass, ListPanel, QueryState, StatePanel, Tag } from '@/ui';
 import Routes from '@/utils/routes';
 import { DIVE_ROLE_LABELS } from '@server/feature/diver/diver.rules';
 
@@ -56,7 +56,7 @@ export const CrewList = () => {
             {groupCrews(crews, own).map((group) => (
               <section key={group.title} aria-label={group.title}>
                 <h2 className={styles.group}>{group.title}</h2>
-                <ul className={styles.list}>
+                <ListPanel className={styles.list}>
                   {group.crews.map((crew) => (
                     <li key={crew.id}>
                       <CrewRow
@@ -65,7 +65,7 @@ export const CrewList = () => {
                       />
                     </li>
                   ))}
-                </ul>
+                </ListPanel>
               </section>
             ))}
           </div>

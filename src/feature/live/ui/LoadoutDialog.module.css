@@ -11,7 +11,7 @@
   & h3 {
     margin: 0;
     font-size: var(--type-body);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 }
 
@@ -58,14 +58,8 @@
   margin: 0;
 }
 
-.muted {
-  margin: 0;
+.kind {
   color: var(--text-secondary);
-}
-
-.error {
-  margin: 0;
-  color: var(--danger);
 }
 
 @media (max-width: 520px) {

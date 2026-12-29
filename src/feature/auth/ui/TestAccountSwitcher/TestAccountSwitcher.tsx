@@ -10,7 +10,7 @@ import {
   signInAsTestAccount,
   type TestAccount,
 } from '@/feature/auth/services/test-accounts.api';
-import { Modal } from '@/ui';
+import { ErrorText, Modal } from '@/ui';
 
 const VISITOR = 'visitor';
 
@@ -117,11 +117,7 @@ export const TestAccountSwitcher = ({
               </button>
             </li>
           </ul>
-          {error ? (
-            <p className={styles.error} role="alert">
-              {error}
-            </p>
-          ) : null}
+          <ErrorText className={styles.error}>{error}</ErrorText>
         </Modal.Content>
       </Modal>
     </Dialog.Root>

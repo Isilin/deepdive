@@ -19,6 +19,7 @@ import {
   Button,
   buttonClass,
   Field,
+  Fields,
   FormActions,
   LeaveGuard,
   Panel,
@@ -108,7 +109,7 @@ export const DiveForm = ({
     <form className={styles.form} noValidate onSubmit={submit}>
       <LeaveGuard isDirty={() => isDirty.current} />
       <Panel title="Plongée">
-        <div className={styles.fields}>
+        <Fields>
           <Field label="Nom" error={errors.name}>
             {(control) => (
               <TextInput
@@ -194,7 +195,7 @@ export const DiveForm = ({
               {crew ? <CrewPreview crew={crew} /> : null}
             </div>
           ) : null}
-        </div>
+        </Fields>
       </Panel>
       <FormActions error={save.error?.message}>
         <Button type="submit" variant="primary" disabled={save.isPending}>
