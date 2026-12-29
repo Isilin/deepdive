@@ -390,6 +390,34 @@ test('a refused order is undone, and said', async ({
   );
 });
 
+test('a phone on its side leaves the room to the dive', async ({
+  page,
+  context,
+  request,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone', 'Laid out for a phone only');
+  await signInAsNewPlayer(context, request);
+  await page.goto('/plongees/nouvelle');
+  await page
+    .getByLabel('Nom', { exact: true })
+    .fill('Une plongée au nom bien trop long pour tenir sur une seule ligne');
+  await page.getByRole('button', { name: 'Créer la plongée' }).click();
+  await page.getByRole('button', { name: 'Lancer la plongée' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Lancer' })
+    .click();
+  await expect(page.getByRole('timer')).toBeVisible();
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expectNoOverflow(page);
+  const header = await page.locator('main header').boundingBox();
+  expect(header?.height).toBeLessThan(64);
+  const wound = page.getByRole('button', { name: /^Retirer 1 PV/ });
+  await expect(wound).toBeInViewport({ ratio: 1 });
+  expect((await wound.boundingBox())?.height).toBe(44);
+});
+
 test('a phone keeps the commands under the thumb, and stays awake', async ({
   page,
   context,
@@ -436,12 +464,19 @@ test('a phone keeps the commands under the thumb, and stays awake', async ({
   // Short enough for a single diver to scroll.
   await page.setViewportSize({ width: 390, height: 560 });
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await expect(
-    page.getByRole('button', { name: 'Clôturer' }),
-  ).not.toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Clôturer' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Organiser' })).toBeInViewport({
     ratio: 1,
   });
+  // One's own wounds are noted from there, whatever is read.
+  await page.getByRole('button', { name: 'Mon panneau' }).click();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const wound = page.getByRole('button', { name: `Retirer 1 PV à ${name}` });
+  await expect(wound).toHaveCount(1);
+  await expect(wound).toBeInViewport({ ratio: 1 });
+  await wound.click();
+  await expect(panel(page, name).getByText('2 / 3 PV')).toBeVisible();
+
   const team = page.getByRole('button', { name: 'Équipe', exact: true });
   await expect(team).toBeInViewport({ ratio: 1 });
   await team.click();

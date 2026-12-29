@@ -55,7 +55,7 @@ a {
 }
 
 /* On a phone, what takes the focus stops between the two bars of the menu. */
-@media (max-width: 760px) {
+@media (max-width: 599px), (max-width: 760px) and (min-height: 501px) {
   :root {
     scroll-padding: 56px 0 calc(60px + env(safe-area-inset-bottom));
   }

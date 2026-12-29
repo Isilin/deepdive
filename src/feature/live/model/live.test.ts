@@ -8,6 +8,7 @@ import {
   startFrom,
 } from './live.format';
 import {
+  barMembers,
   cpuOver,
   defaultView,
   isDown,
@@ -56,6 +57,33 @@ const member = (
   storage: 5,
   cpu: 3,
   programs,
+});
+
+describe('barMembers', () => {
+  const team = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) =>
+    member(id, ['offensif']),
+  );
+  const ids = (members: ReadonlyArray<LiveMember>) =>
+    members.map(({ dreadcastId }) => dreadcastId);
+
+  it('names a small team whole', () => {
+    expect(barMembers(team.slice(0, 4))).toEqual({
+      shown: team.slice(0, 4),
+      others: [],
+    });
+  });
+
+  it('names those who need attention, in the order of the team', () => {
+    const { shown, others } = barMembers(
+      team.map((diver, index) => ({
+        ...diver,
+        pv: [3, 1, 2, 3, 3, 0][index] ?? 3,
+        programs: index === 3 ? [program('lame', 'embarque', 4)] : [],
+      })),
+    );
+    expect(ids(shown)).toEqual(['b', 'd', 'f']);
+    expect(ids(others)).toEqual(['a', 'c', 'e']);
+  });
 });
 
 it('counts minutes, then hours', () => {

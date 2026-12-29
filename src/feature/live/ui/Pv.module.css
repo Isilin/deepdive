@@ -70,7 +70,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) {
   .control button {
     width: 44px;
     height: 44px;

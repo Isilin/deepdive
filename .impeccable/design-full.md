@@ -113,7 +113,8 @@ Inter seule, servie par l'app. Les titres montent en graisse (650) plus qu'en ta
 ## Layout
 
 - **Ordinateur** : menu de 200px à gauche, compte en bas du menu ; en-tête de page de 80px, titre à gauche et action principale à droite ; panneaux espacés de 16px.
-- **Téléphone** (760px et moins) : la marque et le compte passent en haut, les quatre entrées dans une barre basse avec leur icône, les panneaux s'empilent. Les contrôles passent de 38 à 44px, les cases à cocher à 24px, l'interrupteur à 44 × 26px ; un nom qui ouvre une fiche se touche sur 44px de haut sans prendre plus de place.
+- **Téléphone** (760px et moins) : la marque et le compte passent en haut, les quatre entrées dans une barre basse avec leur icône, les panneaux s'empilent. Les contrôles passent de 38 à 44px, les cases à cocher à 24px, l'interrupteur à 44 × 26px ; un nom qui ouvre une fiche se touche sur 44px de haut sans prendre plus de place. Ces tailles valent pour tout écran tactile (`pointer: coarse`), tablette comprise.
+- **Téléphone couché ou fenêtre basse** (600px de large au moins, 500px de haut au plus) : pas de barre en bas ; le menu devient une colonne de 88px, icône et mot, et l'en-tête du direct une seule ligne. Les deux requêtes sont dans `src/utils/media.ts` (`PHONE`, `COMPACT`) ; les feuilles de style les recopient.
 - **Barres fixes** : ce qui prend le focus au clavier s'arrête toujours entre elles, jamais dessous. Une nouvelle barre fixe ou collante déclare sa hauteur (`scroll-padding`, `scroll-margin`).
 
 ## Elevation & Depth

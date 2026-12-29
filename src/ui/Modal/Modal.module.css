@@ -127,7 +127,7 @@
   font: 400 var(--type-body)/1.5 var(--font);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) {
   /* A full target in a header that stays as high. */
   .dismiss {
     width: 44px;

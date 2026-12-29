@@ -103,9 +103,13 @@ export const LateJoin = ({ dive }: { dive: DiveDetail }) => {
         <span>
           <b>Rejoindre en cours</b>
           <span className={styles.muted}>
-            {dive.lateJoin
-              ? 'Une invitation en attente reste valable après le lancement.'
-              : 'Une invitation en attente expire au lancement.'}
+            {dive.startedAt
+              ? dive.lateJoin
+                ? 'Les invitations envoyées avant le lancement restent valables.'
+                : 'Les invitations envoyées avant le lancement ont expiré ; les suivantes sont valables.'
+              : dive.lateJoin
+                ? 'Une invitation en attente reste valable après le lancement.'
+                : 'Une invitation en attente expire au lancement.'}
           </span>
         </span>
         <Switch

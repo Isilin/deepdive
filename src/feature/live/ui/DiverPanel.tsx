@@ -38,6 +38,8 @@ interface DiverPanelProps {
   isLost: boolean;
   /** One's own panel, read at a glance beside the game. */
   large?: boolean;
+  /** The commands of the wounds are at the bottom of the screen instead. */
+  hasPvBelow?: boolean;
 }
 
 /** A diver in the Matrix: wounds, storage and CPU, programs. */
@@ -49,6 +51,7 @@ export const DiverPanel = ({
   canSwap,
   isLost,
   large = false,
+  hasPvBelow = false,
 }: DiverPanelProps) => {
   const { act, error } = useLiveAction(diveId);
   const { dreadcastId, programs } = member;
@@ -80,7 +83,7 @@ export const DiverPanel = ({
             <p>{formatRoles(member)}</p>
           </div>
         </div>
-        {canAct ? (
+        {canAct && !hasPvBelow ? (
           <PvControl member={member} disabled={isLost} onAct={act} />
         ) : (
           <PvBadge pv={member.pv} />

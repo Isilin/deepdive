@@ -45,7 +45,7 @@ export const AppShell = ({
       <div className={styles.menu}>
         <Link to={Routes.dives} className={styles.brand}>
           <LogoMark />
-          DC DeepDive
+          <span className={styles.brandName}>DC DeepDive</span>
         </Link>
         <nav className={styles.nav} aria-label="Menu principal">
           {nav.map(

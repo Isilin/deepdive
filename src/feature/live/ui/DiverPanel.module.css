@@ -322,7 +322,9 @@
       font-size: var(--type-title);
     }
   }
+}
 
+@media (max-width: 760px), (pointer: coarse) {
   .choices {
     padding-bottom: var(--space-2);
 

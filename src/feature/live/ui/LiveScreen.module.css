@@ -76,6 +76,22 @@
   }
 }
 
+/* One's own wounds, under the thumb. */
+.ownPv {
+  display: grid;
+  flex: none;
+
+  & > :first-child > button {
+    flex: 1 0 44px;
+  }
+}
+
+.refused {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--danger);
+}
+
 .screen {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
@@ -147,7 +163,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 599px), (max-width: 760px) and (min-height: 501px) {
   /* The title leaves with the page, the bar stays under the menu. */
   .top {
     display: contents;
@@ -174,7 +190,8 @@
     inset: auto 0 var(--bottom-bar, 0px);
     z-index: calc(var(--z-nav) - 1);
     display: flex;
-    gap: var(--space-3);
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
     padding: var(--space-2) var(--space-4);
     border-top: 1px solid var(--border-subtle);
     background: var(--canvas);
@@ -185,16 +202,19 @@
 
     & > .views {
       flex: 2;
-      padding: 0;
 
       & button {
         flex: 1;
-        min-height: calc(var(--control-height) - 2px);
       }
     }
 
     & > .views + button {
       flex: none;
+    }
+
+    /* Three things do not fit on a line: the wounds take their own. */
+    &:has(> .views + button) > .ownPv {
+      flex: 1 0 100%;
     }
   }
 
@@ -202,11 +222,12 @@
     margin-left: 0;
   }
 
-  .screen[data-docked='true'] {
-    padding-bottom: calc(var(--control-height) + var(--space-4));
+  /* Nothing ends behind the commands. */
+  .screen {
+    padding-bottom: var(--dock, 0px);
 
     & :is(a, button, input, summary, [tabindex]) {
-      scroll-margin-bottom: calc(var(--control-height) + var(--space-5));
+      scroll-margin-bottom: calc(var(--dock, 0px) + var(--space-2));
     }
   }
 
@@ -263,6 +284,12 @@
       text-align: left;
     }
 
+    & .others {
+      color: var(--link);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
     /* Both lines fit in the height of one: the bar does not grow. */
     & .who {
       display: grid;
@@ -295,5 +322,62 @@
 
   .team {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+  .views {
+    padding: 0;
+
+    & button {
+      min-height: var(--control-height);
+    }
+  }
+}
+
+/* A phone on its side: one line above the dive, whatever its name. */
+@media (min-width: 600px) and (max-height: 500px) {
+  .top > header {
+    flex-wrap: nowrap;
+    gap: var(--space-3);
+    min-height: 0;
+    padding: var(--space-1) var(--space-4);
+
+    & > :first-child {
+      min-width: 0;
+    }
+
+    & h1,
+    & p {
+      overflow: hidden;
+      margin: 0;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & h1 {
+      font-size: var(--type-title);
+    }
+
+    & p {
+      font-size: var(--type-caption);
+    }
+  }
+
+  .actions {
+    justify-content: flex-end;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .wide {
+    gap: var(--space-3);
+  }
+
+  .lost {
+    padding: var(--space-1) var(--space-4);
+  }
+
+  .aside {
+    top: 80px;
   }
 }

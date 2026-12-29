@@ -10,3 +10,10 @@ export const useMediaQuery = (query: string): boolean =>
     },
     () => window.matchMedia(query).matches,
   );
+
+/** The layout of a phone held upright: bars at the top and the bottom. */
+export const PHONE =
+  '(max-width: 599px), (max-width: 760px) and (min-height: 501px)';
+
+/** That, or a phone on its side: room for what matters only. */
+export const COMPACT = '(max-width: 760px), (max-height: 500px)';

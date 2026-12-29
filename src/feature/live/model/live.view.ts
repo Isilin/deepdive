@@ -51,6 +51,39 @@ export const liveAlerts = (members: ReadonlyArray<LiveMember>): LiveAlert[] => {
   ];
 };
 
+/** A team of this size fits whole in the bar of a phone, on two lines. */
+const BAR = 4;
+
+/**
+ * Who the bar of a phone names: everyone, or in a larger team those who need
+ * the most attention, in the order of the team, beside a count of the others.
+ */
+export const barMembers = (
+  members: ReadonlyArray<LiveMember>,
+): { shown: ReadonlyArray<LiveMember>; others: ReadonlyArray<LiveMember> } => {
+  if (members.length <= BAR) {
+    return { shown: members, others: [] };
+  }
+  const worst = new Set(
+    [...members]
+      .sort(
+        (a, b) =>
+          Number(isDown(b)) - Number(isDown(a)) ||
+          Number(cpuOver(b) > 0) - Number(cpuOver(a) > 0) ||
+          a.pv - b.pv,
+      )
+      .slice(0, BAR - 1),
+  );
+  return {
+    shown: members.filter((member) => worst.has(member)),
+    others: members.filter((member) => !worst.has(member)),
+  };
+};
+
+/** No PV left, or beyond their CPU. */
+export const isInAlert = (member: LiveMember): boolean =>
+  isDown(member) || cpuOver(member) > 0;
+
 /** Named by an alert; beyond, they are counted. */
 export const NAMED = 2;
 
@@ -72,7 +105,7 @@ export const liveTitle = (
 export const defaultView = (own: LiveMember | undefined): LiveView =>
   own && !isLeader(own.roles) ? 'moi' : 'equipe';
 
-/** "En cours depuis 21:20, 4 plongeurs, opérateur Vera". */
+/** "4 plongeurs, opérateur Vera". */
 export const teamLine = (live: Pick<LiveDive, 'members'>): string => {
   const divers = diversOf(live).length;
   const operators = live.members.filter(({ roles }) => isOperator(roles));

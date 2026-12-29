@@ -167,7 +167,7 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 - Charger une équipe fait entrer ceux qui l'ont acceptée. Ceux qui n'ont pas encore répondu à l'équipe reçoivent une invitation à la plongée, avec leur poste ; ceux qui ont refusé l'équipe sont laissés tranquilles.
 - Une invitation à une plongée montre le nom, la date, l'objectif et les participants, jamais le briefing ni les chargements. L'invité trouve son poste en acceptant ; si quelqu'un d'autre est devenu chef entre-temps, il garde son poste sans le rôle de chef.
 - Qui est dans la liste de confiance de l'invité l'ajoute sans attendre. L'app ne dit à personne qu'il est dans une liste, mais un ajout immédiat le laisse deviner.
-- « Rejoindre en cours » est un réglage de la plongée, éteint au départ, que le créateur, le chef et l'opérateur changent quand ils veulent. Éteint, une invitation envoyée avant le lancement ne vaut plus après ; la rallumer la rend valable. Une invitation envoyée pendant la plongée vaut jusqu'à la clôture.
+- « Rejoindre en cours » est un réglage de la plongée, éteint au départ, que le créateur, le chef et l'opérateur changent quand ils veulent. Éteint, une invitation envoyée avant le lancement ne vaut plus après ; la rallumer la rend valable. Une fois la plongée lancée, le réglage le dit ainsi, et ne parle plus d'un lancement à venir. Une invitation envoyée pendant la plongée vaut jusqu'à la clôture.
 - Un refus se voit de ceux qui organisent, qui peuvent inviter de nouveau ou retirer l'invitation. Les autres membres ne voient pas les invitations.
 - Un administrateur lit toutes les équipes, sans les modifier.
 
@@ -215,8 +215,12 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 
 ## Sur téléphone (décidé le 2026-12-28)
 
-- Pendant le direct, la bascule « Mon panneau / Équipe » et « Organiser » restent en bas, sous le pouce. « Clôturer » reste en haut, exprès : il ne se touche pas par mégarde.
+- Pendant le direct, la bascule « Mon panneau / Équipe » et « Organiser » restent en bas, sous le pouce. « Clôturer la plongée » est la première entrée d'« Organiser », la plus loin du pouce, et se confirme : il ne se touche pas par mégarde. Sur ordinateur, le bouton reste dans l'en-tête.
+- Dans « Mon panneau », les PV se notent aussi en bas, sous le pouce ; le panneau n'en montre que le chiffre.
+- La barre du haut nomme toute l'équipe jusqu'à quatre plongeurs. Au-delà, elle nomme les trois plus en difficulté et compte les autres, avec ceux qui sont en alerte ; « 5 autres » déplie la liste.
 - Toucher un plongeur dans la barre du haut mène à son panneau, juste sous la barre, quelle que soit la taille de l'équipe.
+- Couché, le téléphone garde la place pour la plongée : le menu devient une colonne étroite, l'en-tête du direct tient sur une ligne. Une fenêtre basse sur ordinateur prend la même forme.
+- Dans « Corriger le chargement », toucher le nom d'un programme déplie son effet en entier.
 - Un téléphone reste allumé tant que le direct est affiché, aussi par le lien de partage. Si le navigateur refuse (batterie faible), il se met en veille comme d'habitude, sans message.
 - Les dialogues s'ancrent en bas de l'écran et remontent au-dessus du clavier.
 - Pour qui organise, seule l'invitation d'un plongeur vient avant les cartes de l'équipe ; les équipes enregistrées et les observateurs viennent après.

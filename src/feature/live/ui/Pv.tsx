@@ -28,10 +28,16 @@ export const PvBadge = ({
 interface PvControlProps {
   member: LiveMember;
   disabled: boolean;
+  compact?: boolean;
   onAct: (order: LiveAction) => void;
 }
 
-export const PvControl = ({ member, disabled, onAct }: PvControlProps) => {
+export const PvControl = ({
+  member,
+  disabled,
+  compact,
+  onAct,
+}: PvControlProps) => {
   const { dreadcastId, pv } = member;
   const name = shownName(member);
   const set = (next: number) => onAct({ action: 'pv', dreadcastId, pv: next });
@@ -45,7 +51,7 @@ export const PvControl = ({ member, disabled, onAct }: PvControlProps) => {
       >
         <MinusIcon width={18} height={18} />
       </button>
-      <PvBadge pv={pv} />
+      <PvBadge pv={pv} compact={compact} />
       <button
         type="button"
         aria-label={`Rendre 1 PV à ${name}`}

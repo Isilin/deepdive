@@ -38,7 +38,7 @@ interface ProgramPickerProps {
   places?: ReadonlyArray<ProgramLocation>;
   isBusy: (programId: string) => boolean;
   onLoad: (program: ProgramSummary, location: ProgramLocation) => void;
-  /** Its name opens its sheet, beside the page. */
+  /** Its name opens its sheet, beside the page; otherwise, its whole effect. */
   hasSheets?: boolean;
   /** What stays in sight with the filters where nothing is beside them. */
   status?: ReactNode;
@@ -83,6 +83,8 @@ const Catalogue = ({
 }) => {
   const [search, setSearch] = useState('');
   const [type, setType] = useState('');
+  /** Whose effect is read whole. */
+  const [unfolded, setUnfolded] = useState<string | null>(null);
 
   const matching = programs.filter(
     (program) =>
@@ -155,6 +157,18 @@ const Catalogue = ({
                   <span className={styles.name}>
                     {hasSheets ? (
                       <SheetLink program={program.id}>{program.name}</SheetLink>
+                    ) : effect ? (
+                      <button
+                        type="button"
+                        aria-expanded={unfolded === program.id}
+                        onClick={() =>
+                          setUnfolded(
+                            unfolded === program.id ? null : program.id,
+                          )
+                        }
+                      >
+                        {program.name}
+                      </button>
                     ) : (
                       <b>{program.name}</b>
                     )}
@@ -178,7 +192,12 @@ const Catalogue = ({
                       : ''}
                   </span>
                   {effect ? (
-                    <span className={styles.effect}>{effect}</span>
+                    <span
+                      className={styles.effect}
+                      data-whole={unfolded === program.id}
+                    >
+                      {effect}
+                    </span>
                   ) : null}
                 </span>
                 {location ? (

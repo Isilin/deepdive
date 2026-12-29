@@ -67,7 +67,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) {
   .text {
     min-height: 44px;
   }

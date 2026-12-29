@@ -15,7 +15,7 @@
   color: var(--text-secondary);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-height: 500px) {
   .timer {
     font-size: 1.5rem;
   }

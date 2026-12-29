@@ -8,7 +8,14 @@ import {
 } from 'react';
 
 import { shownName } from '../model/live.format';
-import { cpuOver, diversOf, liveTitle } from '../model/live.view';
+import {
+  barMembers,
+  cpuOver,
+  diversOf,
+  isInAlert,
+  liveTitle,
+  teamLine,
+} from '../model/live.view';
 import type { FollowedDive } from '../services/live.api';
 import { panelId } from './DiverPanel';
 import styles from './LiveScreen.module.css';
@@ -18,12 +25,12 @@ import { Timer } from './Timer';
 
 import { formatHour } from '@/feature/dive';
 import { PageBody, PageHeader, StatePanel } from '@/ui';
+import { COMPACT, useMediaQuery } from '@/utils/media';
 import { useWakeLock } from '@/utils/wake-lock';
 import type { LiveMember } from '@server/feature/live/live.schema';
 
 interface LiveLayoutProps {
   live: Pick<FollowedDive, 'name' | 'startedAt' | 'clockOffset' | 'members'>;
-  subtitle: string;
   /** Around the clock; on a phone, at the bottom under the thumb. */
   dock?: ReactNode;
   /** After them, and never under the thumb: what ends the dive. */
@@ -43,7 +50,6 @@ interface LiveLayoutProps {
 /** The dive under way: clock and state of the team stay in sight. */
 export const LiveLayout = ({
   live,
-  subtitle,
   dock,
   after,
   lostSince,
@@ -57,16 +63,28 @@ export const LiveLayout = ({
   useWakeLock();
   const top = useRef<HTMLDivElement>(null);
   const covered = useCovered(top);
+  const [commands, setCommands] = useState<HTMLElement | null>(null);
+  const docked = useHeight(commands);
+  const isCompact = useMediaQuery(COMPACT);
   return (
     <>
       <div className={styles.top} ref={top}>
         <PageHeader
           title={live.name}
           tabTitle={liveTitle(live.name, divers)}
-          subtitle={subtitle}
+          subtitle={
+            // The clock is enough where the room is short.
+            isCompact
+              ? teamLine(live)
+              : `En cours depuis ${formatHour(live.startedAt)}, ${teamLine(live)}`
+          }
           actions={
             <div className={styles.actions}>
-              {dock ? <span className={styles.dock}>{dock}</span> : null}
+              {dock ? (
+                <span className={styles.dock} ref={setCommands}>
+                  {dock}
+                </span>
+              ) : null}
               <span className={styles.wide}>
                 <TeamAlerts
                   members={divers}
@@ -96,8 +114,12 @@ export const LiveLayout = ({
       <PageBody>
         <div
           className={styles.screen}
-          data-docked={Boolean(dock)}
-          style={{ '--covered': `${covered}px` } as CSSProperties}
+          style={
+            {
+              '--covered': `${covered}px`,
+              '--dock': `${docked}px`,
+            } as CSSProperties
+          }
         >
           {only ? (
             <div className={styles.own}>{only}</div>
@@ -142,6 +164,23 @@ const useCovered = (top: RefObject<HTMLDivElement | null>): number => {
   return covered;
 };
 
+/** Of the commands at the bottom of a phone; 0 where they are in the header. */
+const useHeight = (element: HTMLElement | null): number => {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    if (!element) {
+      return;
+    }
+    const observer = new ResizeObserver(() => setHeight(element.offsetHeight));
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      setHeight(0);
+    };
+  }, [element]);
+  return height;
+};
+
 /** To the panel of a diver, just under the bar that stays above it. */
 const goToPanel = (dreadcastId: string) => {
   const panel = document.getElementById(panelId(dreadcastId));
@@ -157,31 +196,51 @@ const TeamBar = ({
   members: ReadonlyArray<LiveMember>;
   /** Their panels are on the page: a press leads there. */
   isLinked: boolean;
-}) => (
-  <ul className={styles.teamBar} aria-label="État de l’équipe">
-    {members.map((member) => {
-      const { dreadcastId, pv } = member;
-      const over = cpuOver(member);
-      const state = (
-        <>
-          <span className={styles.who}>
-            <span>{shownName(member)}</span>
-            {over > 0 ? <b>CPU +{over}</b> : null}
-          </span>
-          <PvBadge pv={pv} compact />
-        </>
-      );
-      return (
-        <li key={dreadcastId}>
-          {isLinked ? (
-            <button type="button" onClick={() => goToPanel(dreadcastId)}>
-              {state}
-            </button>
-          ) : (
-            state
-          )}
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const { shown, others } = barMembers(members);
+  const waiting = others.filter(isInAlert).length;
+  return (
+    <ul className={styles.teamBar} aria-label="État de l’équipe">
+      {(isOpen ? members : shown).map((member) => {
+        const { dreadcastId, pv } = member;
+        const over = cpuOver(member);
+        const state = (
+          <>
+            <span className={styles.who}>
+              <span>{shownName(member)}</span>
+              {over > 0 ? <b>CPU +{over}</b> : null}
+            </span>
+            <PvBadge pv={pv} compact />
+          </>
+        );
+        return (
+          <li key={dreadcastId}>
+            {isLinked ? (
+              <button type="button" onClick={() => goToPanel(dreadcastId)}>
+                {state}
+              </button>
+            ) : (
+              state
+            )}
+          </li>
+        );
+      })}
+      {others.length > 0 ? (
+        <li>
+          <button
+            type="button"
+            className={styles.others}
+            aria-expanded={isOpen}
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            <span className={styles.who}>
+              <span>{isOpen ? 'Réduire' : `${others.length} autres`}</span>
+              {waiting > 0 && !isOpen ? <b>{waiting} en alerte</b> : null}
+            </span>
+          </button>
         </li>
-      );
-    })}
-  </ul>
-);
+      ) : null}
+    </ul>
+  );
+};

@@ -43,7 +43,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) {
   .switch {
     width: 44px;
     height: 26px;

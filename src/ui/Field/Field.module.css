@@ -162,7 +162,7 @@
 }
 
 /* iOS zooms into a field under 16px. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) {
   .control {
     font-size: 1rem;
   }

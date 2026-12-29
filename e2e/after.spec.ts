@@ -54,7 +54,13 @@ const launch = async (
 };
 
 const close = async (page: Page, outcome?: string) => {
-  await button(page, 'Clôturer').click();
+  // In the menu on a phone, in the header elsewhere.
+  if (await button(page, 'Clôturer').isVisible()) {
+    await button(page, 'Clôturer').click();
+  } else {
+    await button(page, 'Organiser').click();
+    await page.getByRole('menuitem', { name: 'Clôturer la plongée' }).click();
+  }
   if (outcome) {
     await page.getByRole('radio', { name: outcome, exact: true }).check();
     await expectNoOverflow(page);

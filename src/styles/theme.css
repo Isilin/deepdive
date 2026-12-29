@@ -64,7 +64,7 @@
 }
 
 /* Thumbs: larger controls. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) {
   :root {
     --control-height: 44px;
   }

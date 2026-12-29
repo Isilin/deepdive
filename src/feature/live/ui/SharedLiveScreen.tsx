@@ -1,9 +1,7 @@
-import { teamLine } from '../model/live.view';
 import { DiverPanel } from './DiverPanel';
 import { Journal } from './Journal';
 import { LiveLayout } from './LiveLayout';
 
-import { formatHour } from '@/feature/dive';
 import type { SharedLive } from '@server/feature/record/record.schema';
 
 interface SharedLiveScreenProps {
@@ -38,7 +36,6 @@ export const SharedLiveScreen = ({
     <LiveLayout
       isPublic
       live={followed}
-      subtitle={`En cours depuis ${formatHour(live.startedAt)}, ${teamLine(followed)}`}
       lostSince={lostSince}
       lostNote="La suite viendra avec elle."
       panel={(member) => (

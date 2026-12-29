@@ -61,12 +61,23 @@
   overflow-wrap: anywhere;
 
   & a,
+  & button,
   & b {
     color: var(--text-primary);
     font-weight: 600;
   }
 
-  & a {
+  & button {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  & :is(a, button) {
     text-decoration-color: var(--border-control);
 
     &:hover {
@@ -83,6 +94,10 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 1;
   overflow-wrap: anywhere;
+}
+
+.program .effect[data-whole='true'] {
+  -webkit-line-clamp: none;
 }
 
 .kind {
@@ -111,7 +126,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 599px), (max-width: 760px) and (min-height: 501px) {
   .filters {
     /* The menu of the app is above it. */
     top: var(--picker-top, 56px);
@@ -127,9 +142,9 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) {
   /* A name takes the thumb around it, and no more room. */
-  .name a {
+  .name :is(a, button) {
     margin-block: -12px;
     padding-block: 12px;
   }

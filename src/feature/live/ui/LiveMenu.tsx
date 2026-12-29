@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { useResetDive, type FollowedDive } from '../services/live.api';
+import { CloseDialog } from './CloseButton';
 import { ObserversDialog } from './ObserversDialog';
 import { StartDialog } from './StartDialog';
 import { TeamDialog } from './TeamDialog';
@@ -21,14 +22,17 @@ import Routes from '@/utils/routes';
 export const LiveMenu = ({
   live,
   isLost,
+  hasClose,
 }: {
   live: FollowedDive;
   isLost: boolean;
+  /** Closing has no button of its own beside it. */
+  hasClose: boolean;
 }) => {
   const { id } = live;
   const reset = useResetDive(id);
   const [asking, setAsking] = useState<
-    'team' | 'observers' | 'start' | 'reset' | null
+    'close' | 'team' | 'observers' | 'start' | 'reset' | null
   >(null);
   const close = (open: boolean) => {
     if (!open) {
@@ -44,6 +48,14 @@ export const LiveMenu = ({
           <UpDownIcon width={16} height={16} />
         </Menu.Trigger>
         <MenuPopup>
+          {hasClose ? (
+            <Menu.Item
+              className={menuItemClass}
+              onClick={() => setAsking('close')}
+            >
+              Clôturer la plongée
+            </Menu.Item>
+          ) : null}
           <Menu.Item
             className={menuItemClass}
             onClick={() => setAsking('team')}
@@ -79,6 +91,12 @@ export const LiveMenu = ({
           </MenuDangerItem>
         </MenuPopup>
       </Menu.Root>
+      <CloseDialog
+        id={id}
+        objective={live.objective}
+        open={asking === 'close'}
+        onOpenChange={close}
+      />
       <TeamDialog id={id} open={asking === 'team'} onOpenChange={close} />
       <ObserversDialog
         id={id}

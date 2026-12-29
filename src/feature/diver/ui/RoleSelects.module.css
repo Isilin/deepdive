@@ -30,7 +30,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) {
   .lead input {
     width: 24px;
     height: 24px;
