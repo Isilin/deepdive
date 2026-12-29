@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useRef } from 'react';
 
 import { capacityOf } from '../model/dive.team';
 import {
@@ -12,6 +13,7 @@ import styles from './LoadoutEditor.module.css';
 import { ProgramPicker } from './ProgramPicker';
 
 import { Columns, Gauge, Panel } from '@/ui';
+import { useIsPast } from '@/utils/scroll';
 
 interface LoadoutEditorProps {
   dive: DiveDetail;
@@ -25,21 +27,25 @@ export const LoadoutEditor = ({ dive, member, isOwn }: LoadoutEditorProps) => {
   const { used, storage } = capacityOf(member);
   const { dreadcastId, programs } = member;
   const usable = useQuery(usableProgramsQuery(dive.id, dreadcastId));
+  // The panel says the room left: said again only once it has scrolled away.
+  const end = useRef<HTMLSpanElement>(null);
+  const isPast = useIsPast(end);
 
   return (
     <Columns
       asideFirst
+      asideFollows
       aside={
-        <div className={styles.implant}>
-          <Panel title="Chargement">
-            <Loadout diveId={dive.id} member={member} canLoad />
-          </Panel>
-        </div>
+        <Panel title="Chargement">
+          <Loadout diveId={dive.id} member={member} canLoad />
+          <span ref={end} />
+        </Panel>
       }
     >
       <ProgramPicker
         usable={usable}
         isOwn={isOwn}
+        room={storage === null ? null : storage - used}
         loaded={new Map(programs.map(({ id, location }) => [id, location]))}
         isBusy={(programId) =>
           change.isPending &&
@@ -54,10 +60,12 @@ export const LoadoutEditor = ({ dive, member, isOwn }: LoadoutEditorProps) => {
             location,
           })
         }
+        status={
+          <div className={styles.gauge} data-shown={isPast}>
+            <Gauge label="Stockage" used={used} max={storage} />
+          </div>
+        }
       >
-        <div className={styles.gauge}>
-          <Gauge label="Stockage" used={used} max={storage} />
-        </div>
         {change.error ? (
           <p className={styles.error} role="alert">
             {change.error.message}

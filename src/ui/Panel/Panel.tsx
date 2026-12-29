@@ -15,7 +15,7 @@ export const Panel = ({ title, action, children }: PanelProps) => {
   return (
     <section className={styles.panel} aria-labelledby={id}>
       <div className={styles.header}>
-        <h2 className={styles.title} id={id}>
+        <h2 className={styles.title} id={id} data-title="" tabIndex={-1}>
           {title}
         </h2>
         {action}
@@ -27,23 +27,33 @@ export const Panel = ({ title, action, children }: PanelProps) => {
 
 /**
  * Main column, and a narrower one beside it while there is room. `asideFirst`
- * puts the narrow one before: what to read first on a phone.
+ * puts the narrow one before: what to read first on a phone. `asideFollows`
+ * keeps it in sight beside a long main column.
  */
 export const Columns = ({
   children,
   aside,
   asideFirst = false,
+  asideFollows = false,
 }: {
   children: ReactNode;
   aside: ReactNode;
   asideFirst?: boolean;
-}) => (
-  <div className={styles.columns} data-aside-first={asideFirst || undefined}>
-    {asideFirst ? <div className={styles.stack}>{aside}</div> : null}
-    <div className={styles.stack}>{children}</div>
-    {asideFirst ? null : <div className={styles.stack}>{aside}</div>}
-  </div>
-);
+  asideFollows?: boolean;
+}) => {
+  const side = (
+    <div className={styles.stack} data-follows={asideFollows || undefined}>
+      {aside}
+    </div>
+  );
+  return (
+    <div className={styles.columns} data-aside-first={asideFirst || undefined}>
+      {asideFirst ? side : null}
+      <div className={styles.stack}>{children}</div>
+      {asideFirst ? null : side}
+    </div>
+  );
+};
 
 export const Stack = ({ children }: { children: ReactNode }) => (
   <div className={styles.stack}>{children}</div>

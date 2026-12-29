@@ -1,4 +1,5 @@
 import { formatRoles, shownName } from '../model/live.format';
+import { cpuOver } from '../model/live.view';
 import { MemberAvatar } from './MemberAvatar';
 import { PvBadge } from './Pv';
 import styles from './TeamSummary.module.css';
@@ -20,6 +21,7 @@ export const TeamSummary = ({
           ({ activeCpu }) => activeCpu !== null,
         );
         const used = cpuUsed(active);
+        const over = cpuOver(member);
         return (
           <li key={member.dreadcastId} aria-label={shownName(member)}>
             <MemberAvatar member={member} />
@@ -40,6 +42,9 @@ export const TeamSummary = ({
               <span className={styles.cpu}>
                 CPU {used}
                 {member.cpu === null ? '' : ` sur ${member.cpu}`}
+                {over > 0 ? (
+                  <strong className={styles.over}>Dépassé de {over}</strong>
+                ) : null}
               </span>
             </span>
           </li>

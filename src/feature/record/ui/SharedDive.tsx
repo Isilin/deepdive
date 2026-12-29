@@ -46,7 +46,7 @@ export const SharedDive = ({ token }: { token: string }) => {
             <PageHeader
               title={record?.name ?? 'Plongée partagée'}
               subtitle={
-                record ? `Terminée, ${formatDiveDate(record.startedAt)}` : null
+                record ? `Terminée, ${formatDiveDate(record.endedAt)}` : null
               }
             />
             <PageBody>

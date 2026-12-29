@@ -170,6 +170,45 @@ describe('closing', () => {
   });
 });
 
+describe('the outcome', () => {
+  it('is said on closing, or later, and corrected', async () => {
+    const id = await started();
+    await expect(dives(alice).setOutcome(id, 'echec')).rejects.toMatchObject(
+      refused(409, 'DIVE_NOT_ENDED'),
+    );
+    expect((await dives(bob).end(id, 'repli')).outcome).toBe('repli');
+    // Closed already: the second closing says nothing more.
+    expect((await dives(alice).end(id, 'echec')).outcome).toBe('repli');
+
+    const { updatedAt } = await dives(alice).get(id);
+    await expect(dives(carl).setOutcome(id, 'echec')).rejects.toMatchObject(
+      refused(403),
+    );
+    expect(await dives(alice).setOutcome(id, 'partielle')).toMatchObject({
+      outcome: 'partielle',
+      // Whoever is writing the report is not turned away.
+      updatedAt,
+    });
+    expect((await records().ofTeam(carl, id)).outcome).toBe('partielle');
+    expect(
+      (await dives(carl).list()).find((one) => one.id === id)?.outcome,
+    ).toBe('partielle');
+    expect((await dives(alice).setOutcome(id, null)).outcome).toBeNull();
+  });
+
+  it('may stay unsaid', async () => {
+    const id = await ended();
+    expect((await records().ofTeam(carl, id)).outcome).toBeNull();
+  });
+
+  it('is forgotten when the dive goes on', async () => {
+    const id = await started();
+    await dives(bob).end(id, 'interrompue');
+    expect((await dives(bob).reopen(id)).outcome).toBeNull();
+    expect((await dives(bob).end(id)).outcome).toBeNull();
+  });
+});
+
 describe('the report', () => {
   it('is written by those who run the dive, once it is closed', async () => {
     const running = await started();

@@ -7,6 +7,8 @@ export interface OpenSheet {
   programme?: string;
   /** Dreadcast id of a diver; a number when it reads as one. */
   plongeur?: string | number;
+  /** What the words of the app mean. */
+  lexique?: true;
 }
 
 /** Without this, the address would hold quotes around the id. */
@@ -15,29 +17,33 @@ const toParam = (dreadcastId: string): string | number =>
     ? Number(dreadcastId)
     : dreadcastId;
 
-export const programSheet = (id: string): OpenSheet => ({
-  programme: id,
-  plongeur: undefined,
-});
-export const diverSheet = (dreadcastId: string): OpenSheet => ({
-  programme: undefined,
-  plongeur: toParam(dreadcastId),
-});
 export const NO_SHEET: OpenSheet = {
   programme: undefined,
   plongeur: undefined,
+  lexique: undefined,
 };
+export const programSheet = (id: string): OpenSheet => ({
+  ...NO_SHEET,
+  programme: id,
+});
+export const diverSheet = (dreadcastId: string): OpenSheet => ({
+  ...NO_SHEET,
+  plongeur: toParam(dreadcastId),
+});
+export const glossarySheet: OpenSheet = { ...NO_SHEET, lexique: true };
 
 /** One sheet at a time, whatever the address holds. */
 export const parseSheet = ({
   programme,
   plongeur,
+  lexique,
 }: Partial<Record<keyof OpenSheet, unknown>>): OpenSheet => {
   if (typeof programme === 'string' && programme !== '') {
     return { programme };
   }
   const id = typeof plongeur === 'number' ? String(plongeur) : plongeur;
-  return typeof id === 'string' && /^\d+$/.test(id)
-    ? { plongeur: toParam(id) }
-    : {};
+  if (typeof id === 'string' && /^\d+$/.test(id)) {
+    return { plongeur: toParam(id) };
+  }
+  return lexique === true ? { lexique } : {};
 };

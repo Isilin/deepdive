@@ -113,6 +113,7 @@ const getDetail = async (tx: Tx, caller: Caller, id: string) => {
         updatedAt: dive.updated_at,
         startedAt: dive.started_at,
         endedAt: dive.ended_at,
+        outcome: dive.outcome,
         report: dive.report,
         shareToken: dive.share_token,
         lateJoin: dive.late_join,
@@ -259,6 +260,16 @@ const joinCrew = async (tx: Tx, id: string, crewId: string) => {
   }
 };
 
+const joinFormerTeam = async (tx: Tx, id: string, sourceId: string) => {
+  const { rows } = await tx.execute(
+    sql`SELECT private.join_former_team(${id}::uuid, ${sourceId}::uuid) AS joined`,
+  );
+  // One they do not run: same answer as one they do not see.
+  if (!rows[0]?.joined) {
+    throw notFound(UNKNOWN_DIVE);
+  }
+};
+
 /**
  * Gives a member their places. Someone else takes the lead they give up, as
  * long as there is someone.
@@ -322,6 +333,7 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
           objective: dive.objective,
           startedAt: dive.started_at,
           endedAt: dive.ended_at,
+          outcome: dive.outcome,
           isOwn: sql<boolean>`private.is_in_dive(${dive.id}) OR private.is_observer(${dive.id})`,
           isObserved: sql<boolean>`private.is_observer(${dive.id})`,
         })
@@ -359,9 +371,13 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
         briefing: payload.briefing,
         created_by: caller.dreadcastId,
       });
-      await (payload.crewId === null
-        ? invite(tx, id, caller.dreadcastId)
-        : joinCrew(tx, id, payload.crewId));
+      if (payload.sourceId) {
+        await joinFormerTeam(tx, id, payload.sourceId);
+      } else if (payload.crewId !== null) {
+        await joinCrew(tx, id, payload.crewId);
+      } else {
+        await invite(tx, id, caller.dreadcastId);
+      }
       return getDetail(tx, caller, id);
     }),
 
@@ -567,12 +583,14 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
       return getDetail(tx, caller, id);
     }),
 
-  end: (id) =>
+  end: (id, outcome) =>
     withUser(db, caller, async (tx) => {
       if ((await requireManager(tx, caller, id)) === 'preparation') {
         throw conflict('Cette plongée n’est pas lancée.', 'DIVE_NOT_STARTED');
       }
-      await tx.execute(sql`SELECT private.end_dive(${id}::uuid)`);
+      await tx.execute(
+        sql`SELECT private.end_dive(${id}::uuid, ${outcome ?? null}::text)`,
+      );
       return getDetail(tx, caller, id);
     }),
 
@@ -580,6 +598,17 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
     withUser(db, caller, async (tx) => {
       await requireManager(tx, caller, id);
       await tx.execute(sql`SELECT private.reopen_dive(${id}::uuid)`);
+      return getDetail(tx, caller, id);
+    }),
+
+  setOutcome: (id, outcome) =>
+    withUser(db, caller, async (tx) => {
+      await requireEnded(tx, caller, id);
+      // Not a change of the texts: whoever writes the report may go on.
+      await tx
+        .update(dive)
+        .set({ outcome })
+        .where(and(eq(dive.id, id), isNotNull(dive.ended_at)));
       return getDetail(tx, caller, id);
     }),
 

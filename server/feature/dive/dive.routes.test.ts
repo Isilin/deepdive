@@ -55,6 +55,11 @@ describe('dives', () => {
       { scheduledAt: 'demain' },
       { objective: 'x'.repeat(201) },
       { crewId: 'x' },
+      { sourceId: 'x' },
+      {
+        crewId: '00000000-0000-4000-8000-000000000000',
+        sourceId: '00000000-0000-4000-8000-000000000000',
+      },
     ]) {
       const response = await call('/dives', 'POST', { ...body, ...change });
       expect(response.status, JSON.stringify(change)).toBe(400);

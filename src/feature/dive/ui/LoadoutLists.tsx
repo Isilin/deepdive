@@ -1,9 +1,13 @@
+import { useState } from 'react';
+
 import { programAlerts } from '../model/dive.team';
 import type { DiveProgram } from '../services/dive.api';
 import styles from './Loadout.module.css';
 
 import { formatClass } from '@/feature/program';
-import { Gauge, SheetLink, Tag, TextButton } from '@/ui';
+import { Announcement, Gauge, SheetLink, Tag, TextButton } from '@/ui';
+import { useLineFocus } from '@/utils/focus';
+import { withDe } from '@/utils/text';
 import {
   storageUsed,
   type ProgramLocation,
@@ -30,6 +34,9 @@ const LISTS: ReadonlyArray<{
   },
 ];
 
+/** Said of a program that has just come there. */
+const STATE = { embarque: 'embarqué', stocke: 'stocké' } as const;
+
 interface LoadoutListsProps {
   programs: ReadonlyArray<DiveProgram>;
   /** null: unknown. */
@@ -40,6 +47,8 @@ interface LoadoutListsProps {
     isBusy?: (program: DiveProgram) => boolean;
     onMove: (program: DiveProgram, location: ProgramLocation) => void;
     onRemove: (program: DiveProgram) => void;
+    /** Back where it was: a slip is undone at once. */
+    onRestore: (program: DiveProgram) => void;
   };
 }
 
@@ -49,57 +58,114 @@ export const LoadoutLists = ({
   storage,
   cpu,
   actions,
-}: LoadoutListsProps) => (
-  <div className={styles.loadout}>
-    <div className={styles.capacity}>
-      <Gauge label="Stockage" used={storageUsed(programs)} max={storage} />
-      <p className={styles.cpu}>
-        CPU <b>{cpu ?? 'inconnu'}</b>
-      </p>
+}: LoadoutListsProps) => {
+  const lists = useLineFocus<HTMLDivElement>();
+  /** The last one taken out, as it was. */
+  const [removed, setRemoved] = useState<DiveProgram | null>(null);
+  const isGone =
+    removed !== null && !programs.some((program) => program.id === removed.id);
+  /** The last one moved, and where to. */
+  const [moved, setMoved] = useState<Pick<
+    DiveProgram,
+    'id' | 'location'
+  > | null>(null);
+  const arrived = programs.find(
+    (program) =>
+      program.id === moved?.id && program.location === moved.location,
+  );
+  return (
+    <div className={styles.loadout} ref={lists} data-lines="">
+      <div className={styles.capacity}>
+        <Gauge label="Stockage" used={storageUsed(programs)} max={storage} />
+        <p className={styles.cpu}>
+          CPU <b>{cpu ?? 'inconnu'}</b>
+        </p>
+      </div>
+      <div className={styles.lists}>
+        {LISTS.map(({ location, title, empty, move }) => {
+          const shown = programs.filter(
+            (program) => program.location === location,
+          );
+          return (
+            <div key={location} className={styles.location} data-lines="">
+              <h3 data-title="" tabIndex={-1}>
+                {title}
+              </h3>
+              {shown.length === 0 ? (
+                <p className={styles.empty}>{empty}</p>
+              ) : (
+                <ul className={styles.programs}>
+                  {shown.map((program) => (
+                    <li key={program.id}>
+                      <ProgramLine program={program} cpu={cpu} />
+                      {actions ? (
+                        <span className={styles.actions}>
+                          <TextButton
+                            data-act="move"
+                            aria-label={`${move.label} ${program.name}`}
+                            disabled={actions.isBusy?.(program)}
+                            onClick={() => {
+                              setMoved({ id: program.id, location: move.to });
+                              actions.onMove(program, move.to);
+                            }}
+                          >
+                            {move.label}
+                          </TextButton>
+                          <TextButton
+                            data-act="remove"
+                            aria-label={`Retirer ${program.name}`}
+                            disabled={actions.isBusy?.(program)}
+                            onClick={() => {
+                              setMoved(null);
+                              setRemoved(program);
+                              actions.onRemove(program);
+                            }}
+                          >
+                            Retirer
+                          </TextButton>
+                        </span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {actions ? (
+        <>
+          <Announcement>
+            {arrived
+              ? `${arrived.name} est ${STATE[arrived.location]}.`
+              : isGone
+                ? `${removed.name} est retiré.`
+                : null}
+          </Announcement>
+          {isGone ? (
+            <p className={styles.removed}>
+              {/* Already announced. */}
+              <span aria-hidden="true">{removed.name} est retiré.</span>
+              {/* Personal to someone else, they could not take it back. */}
+              {removed.usable && removed.readable ? (
+                <TextButton
+                  data-act="undo"
+                  aria-label={`Annuler le retrait ${withDe(removed.name)}`}
+                  onClick={() => {
+                    setRemoved(null);
+                    actions.onRestore(removed);
+                  }}
+                >
+                  Annuler
+                </TextButton>
+              ) : null}
+            </p>
+          ) : null}
+        </>
+      ) : null}
     </div>
-    <div className={styles.lists}>
-      {LISTS.map(({ location, title, empty, move }) => {
-        const shown = programs.filter(
-          (program) => program.location === location,
-        );
-        return (
-          <div key={location} className={styles.location}>
-            <h3>{title}</h3>
-            {shown.length === 0 ? (
-              <p className={styles.empty}>{empty}</p>
-            ) : (
-              <ul className={styles.programs}>
-                {shown.map((program) => (
-                  <li key={program.id}>
-                    <ProgramLine program={program} cpu={cpu} />
-                    {actions ? (
-                      <span className={styles.actions}>
-                        <TextButton
-                          aria-label={`${move.label} ${program.name}`}
-                          disabled={actions.isBusy?.(program)}
-                          onClick={() => actions.onMove(program, move.to)}
-                        >
-                          {move.label}
-                        </TextButton>
-                        <TextButton
-                          aria-label={`Retirer ${program.name}`}
-                          disabled={actions.isBusy?.(program)}
-                          onClick={() => actions.onRemove(program)}
-                        >
-                          Retirer
-                        </TextButton>
-                      </span>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  </div>
-);
+  );
+};
 
 const ProgramLine = ({
   program,

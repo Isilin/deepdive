@@ -503,6 +503,8 @@ export const dive = pgTable(
     ended_at: timestamptz(),
     /** What the team keeps of it, written once it is closed. */
     report: text().default('').notNull(),
+    /** How it turned out, once closed. null: nobody said. */
+    outcome: text(),
     /** Secret of the read-only link: private.shared_dive. null: no link. */
     share_token: text().unique(),
     /** Invitations sent before the launch still hold after it. */
@@ -545,6 +547,10 @@ export const dive = pgTable(
     ),
     check('valid_dive_report', sql`char_length(report) <= 8000`),
     check('valid_dive_end', sql`ended_at IS NULL OR started_at IS NOT NULL`),
+    check(
+      'valid_dive_outcome',
+      sql`outcome IS NULL OR (ended_at IS NOT NULL AND outcome = ANY (ARRAY['reussite'::text, 'partielle'::text, 'echec'::text, 'repli'::text, 'interrompue'::text, 'sans_objectif'::text]))`,
+    ),
   ],
 );
 
@@ -937,7 +943,7 @@ export const session = privateSchema.table(
  * A player asked to join a dive, until they do: dive_member takes over. Read
  * by those who run the dive; the player sees theirs through
  * private.dive_invitations. Written by private.invite_to_dive,
- * invite_observer, join_crew and answer_dive.
+ * invite_observer, join_crew, join_former_team and answer_dive.
  */
 export const dive_invitation = pgTable(
   'dive_invitation',
@@ -960,6 +966,8 @@ export const dive_invitation = pgTable(
     observer: boolean().default(false).notNull(),
     /** Kept to tell those who run the dive, until they ask again. */
     declined: boolean().default(false).notNull(),
+    /** Prepared like that dive: they get back what they took along there. */
+    source_id: uuid().references(() => dive.id, { onDelete: 'set null' }),
     /** Asked before the launch, it may no longer hold: see dive.late_join. */
     created_at: timestamptz()
       .default(sql`now()`)
@@ -968,6 +976,7 @@ export const dive_invitation = pgTable(
   (table) => [
     primaryKey({ columns: [table.dive_id, table.player_id] }),
     index('dive_invitation_player_id_idx').on(table.player_id),
+    index('dive_invitation_source_id_idx').on(table.source_id),
     pgPolicy('Managers read the invitations', {
       as: 'permissive',
       for: 'select',

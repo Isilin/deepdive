@@ -1,11 +1,3 @@
-/* Stays in sight while the catalogue scrolls. */
-.implant {
-  position: sticky;
-  top: 20px;
-  max-height: calc(100dvh - 40px);
-  overflow-y: auto;
-}
-
 .gauge {
   display: none;
 }
@@ -16,24 +8,21 @@
 }
 
 @media (max-width: 1040px) {
-  .implant {
-    position: static;
-    max-height: none;
-  }
-
-  /* The panel scrolled away: the room left stays in sight. */
+  /* Hangs under the search, over the list: it moves nothing as it comes. */
   .gauge {
-    position: sticky;
-    top: 0;
-    z-index: 1;
+    position: absolute;
+    inset: 100% 0 auto;
     display: block;
-    padding: var(--space-2) 0;
+    padding: 0 0 var(--space-2);
+    border-bottom: 1px solid var(--border-subtle);
     background: var(--canvas);
-  }
-}
+    transition:
+      opacity 140ms var(--ease-out),
+      visibility 140ms;
 
-@media (max-width: 760px) {
-  .gauge {
-    top: 56px;
+    &[data-shown='false'] {
+      visibility: hidden;
+      opacity: 0;
+    }
   }
 }

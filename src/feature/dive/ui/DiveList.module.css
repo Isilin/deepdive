@@ -69,7 +69,15 @@
   overflow-wrap: anywhere;
 }
 
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
 .name {
+  min-width: 0;
   color: var(--text-primary);
   font-weight: 600;
 }

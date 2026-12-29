@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { useResetDive, type FollowedDive } from '../services/live.api';
+import { CloseDialog } from './CloseButton';
 import { ObserversDialog } from './ObserversDialog';
 import { StartDialog } from './StartDialog';
 import { TeamDialog } from './TeamDialog';
@@ -10,6 +11,7 @@ import { TeamDialog } from './TeamDialog';
 import {
   buttonClass,
   ConfirmDialog,
+  MenuDangerItem,
   menuItemClass,
   MenuPopup,
   UpDownIcon,
@@ -20,14 +22,17 @@ import Routes from '@/utils/routes';
 export const LiveMenu = ({
   live,
   isLost,
+  hasClose,
 }: {
   live: FollowedDive;
   isLost: boolean;
+  /** Closing has no button of its own beside it. */
+  hasClose: boolean;
 }) => {
   const { id } = live;
   const reset = useResetDive(id);
   const [asking, setAsking] = useState<
-    'team' | 'observers' | 'start' | 'reset' | null
+    'close' | 'team' | 'observers' | 'start' | 'reset' | null
   >(null);
   const close = (open: boolean) => {
     if (!open) {
@@ -43,6 +48,14 @@ export const LiveMenu = ({
           <UpDownIcon width={16} height={16} />
         </Menu.Trigger>
         <MenuPopup>
+          {hasClose ? (
+            <Menu.Item
+              className={menuItemClass}
+              onClick={() => setAsking('close')}
+            >
+              Clôturer la plongée
+            </Menu.Item>
+          ) : null}
           <Menu.Item
             className={menuItemClass}
             onClick={() => setAsking('team')}
@@ -68,17 +81,22 @@ export const LiveMenu = ({
           >
             Modifier le briefing
           </Menu.LinkItem>
-          <Menu.Item
-            className={menuItemClass}
+          <MenuDangerItem
             onClick={() => {
               reset.reset();
               setAsking('reset');
             }}
           >
-            Remettre à zéro
-          </Menu.Item>
+            Revenir à la préparation
+          </MenuDangerItem>
         </MenuPopup>
       </Menu.Root>
+      <CloseDialog
+        id={id}
+        objective={live.objective}
+        open={asking === 'close'}
+        onOpenChange={close}
+      />
       <TeamDialog id={id} open={asking === 'team'} onOpenChange={close} />
       <ObserversDialog
         id={id}
@@ -89,17 +107,18 @@ export const LiveMenu = ({
       <ConfirmDialog
         open={asking === 'reset'}
         onOpenChange={close}
-        title="Remettre la plongée à zéro ?"
-        confirmLabel="Remettre à zéro"
-        pendingLabel="Remise à zéro…"
+        title="Revenir à la préparation ?"
+        confirmLabel="Revenir à la préparation"
+        isDestructive
+        pendingLabel="Retour en préparation…"
         isPending={reset.isPending}
         error={reset.error?.message}
         onConfirm={() => reset.mutate()}
       >
         <p>
-          Elle revient en préparation pour toute l’équipe. Le timer, les PV, les
-          échanges et le journal sont perdus ; les corrections de l’équipe et
-          des chargements restent.
+          Le direct s’arrête pour toute l’équipe. Le timer, les PV, les échanges
+          et le journal sont perdus ; les corrections de l’équipe et des
+          chargements restent.
         </p>
       </ConfirmDialog>
     </>

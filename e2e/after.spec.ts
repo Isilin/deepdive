@@ -6,7 +6,7 @@ import {
   type Page,
 } from '@playwright/test';
 
-import { accept, signInAsNewPlayer } from './session';
+import { accept, keepSheet, signInAsNewPlayer } from './session';
 
 const heading = (page: Page, name: string) =>
   page.getByRole('heading', { level: 1, name, exact: true });
@@ -53,8 +53,18 @@ const launch = async (
   await expect(page.getByRole('timer')).toBeVisible();
 };
 
-const close = async (page: Page) => {
-  await button(page, 'Clôturer').click();
+const close = async (page: Page, outcome?: string) => {
+  // In the menu on a phone, in the header elsewhere.
+  if (await button(page, 'Clôturer').isVisible()) {
+    await button(page, 'Clôturer').click();
+  } else {
+    await button(page, 'Organiser').click();
+    await page.getByRole('menuitem', { name: 'Clôturer la plongée' }).click();
+  }
+  if (outcome) {
+    await page.getByRole('radio', { name: outcome, exact: true }).check();
+    await expectNoOverflow(page);
+  }
   await confirm(page, 'Clôturer');
   await expect(page.getByRole('heading', { name: 'Bilan' })).toBeVisible();
 };
@@ -79,7 +89,7 @@ test('a dive is closed, told, shared, then the link is cut', async ({
   await expect(button(diver.page, 'Clôturer')).toHaveCount(0);
 
   await expectNoOverflow(page);
-  await close(page);
+  await close(page, 'Réussite partielle');
   // Everyone leaves the live screen.
   await expect(
     diver.page.getByRole('heading', { name: 'Bilan' }),
@@ -88,6 +98,14 @@ test('a dive is closed, told, shared, then the link is cut', async ({
     diver.page.getByText('Pas de compte rendu pour l’instant.'),
   ).toBeVisible();
   await expect(button(diver.page, 'Créer un lien')).toHaveCount(0);
+  await expect(diver.page.getByText('Réussite partielle')).toBeVisible();
+  await expect(diver.page.getByLabel('Issue')).toHaveCount(0);
+  await expect(page.getByLabel('Issue')).toHaveValue('partielle');
+  await page.getByLabel('Issue').selectOption('Réussite');
+  await expect(page.getByText('L’objectif est atteint.')).toBeVisible();
+  await expect(diver.page.getByText('Réussite', { exact: true })).toBeVisible({
+    timeout: 10_000,
+  });
 
   await expect(journal(page).getByRole('listitem')).toHaveText([
     /lance la plongée$/,
@@ -118,6 +136,7 @@ test('a dive is closed, told, shared, then the link is cut', async ({
   await visitor.goto(link);
   await expect(heading(visitor, 'Retour')).toBeVisible();
   await expect(visitor.getByText('Fichier ramené.')).toBeVisible();
+  await expect(visitor.getByText('Réussite', { exact: true })).toBeVisible();
   await expect(journal(visitor).getByRole('listitem')).toHaveCount(3);
   await expect(visitor.getByRole('navigation')).toHaveCount(0);
   await expect(visitor.getByText('Entrée par le conduit')).toHaveCount(0);
@@ -218,6 +237,8 @@ test('a dive is watched by an observer, and by a link', async ({
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
 
+  // One line beside the journal, opened when it is needed.
+  await observer.page.getByText('Vous observez cette plongée').click();
   await button(observer.page, 'Ne plus observer').click();
   await expect(
     observer.page.getByRole('heading', { name: 'Aucune plongée au journal' }),
@@ -271,4 +292,58 @@ test('a report is not lost by leaving the page', async ({
   ).toBeVisible();
   await button(page, 'Rester').click();
   await expect(page.getByLabel('Ce qu’il faut retenir')).toHaveValue('À finir');
+  await button(page, 'Enregistrer').click();
+  await expect(button(page, 'Modifier')).toBeFocused();
+  await expect(page.getByText('Compte rendu enregistré.')).toHaveCount(1);
+});
+
+test('a dive is prepared like another one', async ({
+  page,
+  context,
+  request,
+  browser,
+}) => {
+  test.slow();
+  await signInAsNewPlayer(context, request);
+  const diver = await joinAsAnother(browser, request);
+  const { name } = diver.player;
+  await keepSheet(diver.page, 'Raie', 'Éclaireur');
+  await launch(page, 'Lundi', diver);
+
+  // Taken along during the dive: that comes back too.
+  await diver.page.goto(page.url());
+  await button(diver.page, 'Corriger mon chargement').click();
+  const loadout = diver.page.getByRole('dialog');
+  await loadout.getByLabel('Chercher un programme').fill('Raven');
+  await loadout.getByRole('button', { name: 'Stocker Raven' }).click();
+  await expect(
+    loadout.getByRole('button', { name: /^Retirer Raven/ }),
+  ).toBeVisible();
+
+  await close(page);
+  await button(page, 'Organiser').click();
+  await page
+    .getByRole('menuitem', { name: 'Préparer une plongée semblable' })
+    .click();
+  await expect(heading(page, 'Plongée semblable')).toBeVisible();
+  await expect(page.getByLabel(/^Briefing/)).toHaveValue(
+    'Entrée par le conduit',
+  );
+  await expect(
+    page.getByRole('region', { name: 'Équipe reprise' }),
+  ).toContainText(`${name}Éclaireur`);
+  await expectNoOverflow(page);
+  await page.getByLabel('Nom', { exact: true }).fill('Mardi');
+  await button(page, 'Créer la plongée').click();
+  await expect(heading(page, 'Mardi')).toBeVisible();
+
+  // Their agreement is still needed; then all is as before.
+  await expect(
+    page.getByRole('list', { name: 'Invitations' }).getByText(name),
+  ).toBeVisible();
+  await accept(diver.page, 'Mardi');
+  await expect(
+    diver.page.getByRole('button', { name: /Raven$/ }).first(),
+  ).toBeVisible();
+  await diver.page.context().close();
 });

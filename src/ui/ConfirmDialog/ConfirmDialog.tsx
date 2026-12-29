@@ -16,6 +16,8 @@ interface ConfirmDialogProps {
   /** false: the fields still lack an answer. */
   isReady?: boolean;
   confirmLabel: string;
+  /** Something is lost for good: the button says so by its colour too. */
+  isDestructive?: boolean;
   /** The confirm button while it works. */
   pendingLabel: string;
   cancelLabel?: string;
@@ -33,6 +35,7 @@ export const ConfirmDialog = ({
   fields,
   isReady = true,
   confirmLabel,
+  isDestructive = false,
   pendingLabel,
   cancelLabel,
   onConfirm,
@@ -58,7 +61,7 @@ export const ConfirmDialog = ({
       <Modal.Footer>
         <Modal.Close label={cancelLabel} disabled={isPending} />
         <Button
-          variant="primary"
+          variant={isDestructive ? 'danger' : 'primary'}
           disabled={isPending || !isReady}
           onClick={onConfirm}
         >

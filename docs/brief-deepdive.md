@@ -40,25 +40,25 @@ visibles en haut.
 
 ## Modèle de données
 
-| Table                               | Rôle                                                                                   |
-| ----------------------------------- | -------------------------------------------------------------------------------------- |
-| `player`                            | Compte dc-auth (id de personnage, nom, rôle)                                           |
-| `diver`                             | Fiche : persona, avatar, UBA naturels                                                  |
-| `diver_profile`                     | Profil : nom, poste, bonus d'équipement, favori ou non                                 |
-| `diver_profile_program`             | Programme embarqué ou stocké par un profil                                             |
-| `diver_change`                      | Trace : qui a modifié une fiche, et quand                                              |
-| `program`                           | Fiche de programme, diffusion perso ou libre, CPU variable ou non                      |
-| `program_version`                   | Historique des versions                                                                |
-| `program_author`                    | Auteurs : un compte, ou un simple nom pour les programmes importés                     |
-| `program_grant`                     | Plongeurs à qui un programme perso est donné                                           |
-| `crew_preset`, `crew_preset_member` | Équipes : membres, postes et réponse de chacun                                         |
-| `dive_invitation`                   | Joueur invité à une plongée, poste prévu, refus éventuel                               |
-| `dive_observer`                     | Joueur qui regarde une plongée sans en être                                            |
-| `trusted_player`                    | Liste de confiance de chaque joueur                                                    |
-| `dive`                              | Plongée : date, briefing, statut, début, fin, compte rendu, jeton de partage, révision |
-| `dive_member`                       | Participant : postes, PV, stockage et CPU figés au démarrage                           |
-| `dive_program`                      | Programme embarqué ou stocké, actif ou non, CPU engagé                                 |
-| `dive_event`                        | Journal horodaté                                                                       |
+| Table                               | Rôle                                                                                          |
+| ----------------------------------- | --------------------------------------------------------------------------------------------- |
+| `player`                            | Compte dc-auth (id de personnage, nom, rôle)                                                  |
+| `diver`                             | Fiche : persona, avatar, UBA naturels                                                         |
+| `diver_profile`                     | Profil : nom, poste, bonus d'équipement, favori ou non                                        |
+| `diver_profile_program`             | Programme embarqué ou stocké par un profil                                                    |
+| `diver_change`                      | Trace : qui a modifié une fiche, et quand                                                     |
+| `program`                           | Fiche de programme, diffusion perso ou libre, CPU variable ou non                             |
+| `program_version`                   | Historique des versions                                                                       |
+| `program_author`                    | Auteurs : un compte, ou un simple nom pour les programmes importés                            |
+| `program_grant`                     | Plongeurs à qui un programme perso est donné                                                  |
+| `crew_preset`, `crew_preset_member` | Équipes : membres, postes et réponse de chacun                                                |
+| `dive_invitation`                   | Joueur invité à une plongée, poste prévu, refus éventuel                                      |
+| `dive_observer`                     | Joueur qui regarde une plongée sans en être                                                   |
+| `trusted_player`                    | Liste de confiance de chaque joueur                                                           |
+| `dive`                              | Plongée : date, briefing, statut, début, fin, issue, compte rendu, jeton de partage, révision |
+| `dive_member`                       | Participant : postes, PV, stockage et CPU figés au démarrage                                  |
+| `dive_program`                      | Programme embarqué ou stocké, actif ou non, CPU engagé                                        |
+| `dive_event`                        | Journal horodaté                                                                              |
 
 Un administrateur corrige les programmes du catalogue libre et rattache leurs auteurs ; seul un auteur
 retire un programme du catalogue. L'import garde les textes
@@ -117,7 +117,7 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 
 - Le créateur, le chef et l'opérateur lancent la plongée. Le timer compte le temps écoulé, sur l'horloge du serveur.
 - Au lancement, la version des programmes est figée : un programme corrigé ou supprimé ensuite ne change rien à la plongée en cours. Une fiche corrigée compte tout de suite (règles plus bas) ; après la clôture, plus rien ne bouge. Les postes et le briefing restent modifiables ; l'équipe et les chargements se corrigent depuis l'écran de plongée (règles plus bas).
-- « Remettre à zéro » (le [CLEAR] du tableur) ramène la plongée en préparation, avec les chargements d'avant les échanges ; timer, PV et journal sont perdus, les corrections de l'équipe et des chargements restent.
+- « Revenir à la préparation » (le [CLEAR] du tableur, d'abord nommé « Remettre à zéro ») ramène la plongée en préparation, avec les chargements d'avant les échanges ; timer, PV et journal sont perdus, les corrections de l'équipe et des chargements restent.
 - Un chef qui n'est pas opérateur n'agit que sur son propre panneau. L'opérateur n'a ni PV ni programmes.
 - Qui devient opérateur en pleine plongée voit ses programmes coupés.
 - Un ordre dit l'état voulu (« 2 PV »), pas un écart : donné deux fois, par le plongeur et par l'opérateur, il ne compte qu'une fois.
@@ -136,10 +136,10 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 ## Règles fixées à l'étape 5
 
 - Le créateur, le chef et l'opérateur clôturent la plongée. Le timer s'arrête ; équipe, postes, PV, programmes et journal sont figés. Le nom, la date, l'objectif et le briefing restent corrigeables.
-- Une plongée clôturée ne se remet pas à zéro. Clôturée trop tôt, elle se rouvre : le direct reprend, le timer compte depuis le lancement comme s'il ne s'était pas arrêté, le compte rendu et le lien de partage sont gardés. Le journal garde la clôture et la réouverture.
+- Une plongée clôturée ne se remet pas à zéro. Clôturée trop tôt, elle se rouvre : le direct reprend, le timer compte depuis le lancement comme s'il ne s'était pas arrêté, le compte rendu et le lien de partage sont gardés, l'issue est effacée (règles plus bas). Le journal garde la clôture et la réouverture.
 - Le compte rendu s'écrit après la clôture, par les mêmes trois rôles ; toute l'équipe le lit. Un enregistrement est refusé si la plongée a changé entre-temps.
 - Le journal se relit en entier, dans l'ordre, au temps de la plongée (« 06:00 »), pour toute l'équipe ou pour un seul plongeur.
-- Le lien de partage montre d'abord le direct (règles plus bas). Une fois la plongée clôturée, il montre le nom, l'objectif, le bilan, le compte rendu et le journal, donc les noms des plongeurs et de leurs programmes, même personnels ; jamais le briefing ni les identifiants des joueurs.
+- Le lien de partage montre d'abord le direct (règles plus bas). Une fois la plongée clôturée, il montre le nom, l'objectif, l'issue, le bilan, le compte rendu et le journal, donc les noms des plongeurs et de leurs programmes, même personnels ; jamais le briefing ni les identifiants des joueurs.
 - Le lien tient lieu de clé : il est impossible à deviner, ne s'affiche qu'à ceux qui organisent, et toute l'équipe sait qu'il existe. Coupé, il ne revient pas : le suivant a une autre adresse. Les moteurs de recherche sont priés de l'ignorer.
 - Dans la liste, « Terminées » réunit les plongées clôturées et « Jamais lancées » celles dont la date est passée sans lancement.
 
@@ -167,7 +167,7 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 - Charger une équipe fait entrer ceux qui l'ont acceptée. Ceux qui n'ont pas encore répondu à l'équipe reçoivent une invitation à la plongée, avec leur poste ; ceux qui ont refusé l'équipe sont laissés tranquilles.
 - Une invitation à une plongée montre le nom, la date, l'objectif et les participants, jamais le briefing ni les chargements. L'invité trouve son poste en acceptant ; si quelqu'un d'autre est devenu chef entre-temps, il garde son poste sans le rôle de chef.
 - Qui est dans la liste de confiance de l'invité l'ajoute sans attendre. L'app ne dit à personne qu'il est dans une liste, mais un ajout immédiat le laisse deviner.
-- « Rejoindre en cours » est un réglage de la plongée, éteint au départ, que le créateur, le chef et l'opérateur changent quand ils veulent. Éteint, une invitation envoyée avant le lancement ne vaut plus après ; la rallumer la rend valable. Une invitation envoyée pendant la plongée vaut jusqu'à la clôture.
+- « Rejoindre en cours » est un réglage de la plongée, éteint au départ, que le créateur, le chef et l'opérateur changent quand ils veulent. Éteint, une invitation envoyée avant le lancement ne vaut plus après ; la rallumer la rend valable. Une fois la plongée lancée, le réglage le dit ainsi, et ne parle plus d'un lancement à venir. Une invitation envoyée pendant la plongée vaut jusqu'à la clôture.
 - Un refus se voit de ceux qui organisent, qui peuvent inviter de nouveau ou retirer l'invitation. Les autres membres ne voient pas les invitations.
 - Un administrateur lit toutes les équipes, sans les modifier.
 
@@ -192,3 +192,44 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 - Pendant la plongée, le lien montre l'équipe, les PV, les programmes, le timer et le journal. L'objectif n'y apparaît qu'avec le compte rendu, comme avant ; le briefing jamais.
 - Rouvrir une plongée ne coupe plus le lien : il montre de nouveau le direct. Avant, il ne valait qu'après la clôture.
 - Une page ouverte par le lien se met à jour toutes les deux secondes, et passe d'elle-même au compte rendu.
+
+## Issue d'une plongée (décidée le 2026-12-28)
+
+- Une plongée clôturée porte une issue : réussite (l'objectif est atteint), réussite partielle (une partie seulement), échec (tenté, mais manqué), repli (l'équipe est sortie d'elle-même avant d'aboutir), interrompue (cause extérieure : panne, absence) ou sans objectif (exploration, entraînement).
+- Elle se choisit dans la fenêtre de clôture, sans y être obligé. Sinon, le bilan affiche « Issue à préciser ».
+- Le créateur, le chef et l'opérateur la donnent ou la corrigent ensuite dans le bilan, quand ils veulent. Toute l'équipe et les lecteurs du lien la voient ; la liste des plongées aussi, quand elle est connue.
+- Rouvrir la plongée efface l'issue : elle est à redonner à la clôture suivante.
+
+## Alertes et premiers pas (décidés le 2026-12-28)
+
+- Un plongeur à 0 PV marque tout son panneau, pas seulement la pastille. À côté du timer, l'écran nomme qui est à 0 PV et qui dépasse son CPU, jusqu'à deux noms, puis « +1 » ; un nom mène au panneau. Pour l'opérateur, le vrai nom suit la persona, puisque le journal ne connaît que lui. La barre du téléphone montre « CPU +1 » sous le nom. Une alerte qui apparaît ne déplace rien.
+- Les mêmes alertes passent devant le nom de la plongée dans le titre de l'onglet : elles se lisent quand DeepDive est derrière le jeu. Aucun son.
+- Le direct signale les programmes non validés et donne accès aux fiches que le lecteur a le droit d'ouvrir, par un bouton à côté du nom : le nom reste l'interrupteur. Un lien de partage n'ouvre aucune fiche.
+- Retirer un programme actif se dit « Couper et retirer ». Le dernier retrait s'annule tant que la fenêtre est ouverte : le programme revient à sa place, et reprend s'il était actif. Un programme personnel que l'opérateur ne peut pas lire est signalé avant : il ne pourrait pas le remettre.
+- Avant de lancer, l'app nomme les plongeurs invités qui n'ont pas répondu et propose « Rejoindre en cours » sur place. Elle nomme aussi qui n'a pas de poste, pas de fiche, rien d'embarqué ou pas assez de CPU pour un programme embarqué. Rien de cela n'empêche de lancer.
+- En préparation et dans un profil, le dernier retrait d'un programme s'annule aussi, sauf s'il est personnel à quelqu'un d'autre.
+- Ce qui se perd pour de bon se confirme par un bouton rouge ; « Revenir à la préparation » et « Supprimer la plongée » viennent en dernier dans leur menu, après un trait.
+- Le choix des programmes montre une ligne de leur effet, ou de leur description si l'auteur n'a pas écrit d'effet. La recherche lit les deux.
+- Un invité qui ouvre l'adresse de la plongée y trouve l'invitation et y répond. Tant qu'il n'a ni fiche ni programme embarqué, « Pour être prêt » lui montre ses trois étapes (fiche, programmes, poste), la première à faire en bouton. « À vérifier » ne les lui répète pas.
+- Un lexique explique les mots de l'app (UBA, stockage, CPU, classe, persona…). Il s'ouvre à côté de la page, depuis ces étapes, la fiche et le menu du compte.
+
+## Plongée semblable et clavier (décidés le 2026-12-29)
+
+- Depuis une plongée terminée, qui l'organise peut « Préparer une plongée semblable » : nom, objectif et briefing repris, date vide. L'équipe revient à ses postes, chacun avec les programmes de cette plongée, corrections comprises mais échanges exclus. Un programme que le plongeur n'a plus le droit d'utiliser n'est pas repris. Les observateurs non plus.
+- Les invitations restent la règle : qui n'a pas l'organisateur dans sa liste de confiance est invité, et retrouve son chargement en acceptant.
+- Pendant le direct, sur ordinateur, les touches 1 à 9 allument ou coupent un programme, B (blessure) ou − retire un PV, S (soin) ou + en rend un. Sur un clavier français, le − du haut est la touche 6 : c'est pour cela que B et S existent. Les touches agissent sur le dernier panneau utilisé, sinon sur le sien. Un rappel reste sous les panneaux, avec « Désactiver », retenu par le navigateur.
+- Le choix des programmes se filtre aussi par classe et par « Tient dans ce qui reste ». Ce second filtre n'interdit rien : on peut toujours dépasser.
+- Une équipe et un profil s'enregistrent d'un bloc, contrairement à une plongée : « Modifications non enregistrées » le rappelle au-dessus du bouton.
+
+## Sur téléphone (décidé le 2026-12-28)
+
+- Pendant le direct, la bascule « Mon panneau / Équipe » et « Organiser » restent en bas, sous le pouce. « Clôturer la plongée » est la première entrée d'« Organiser », la plus loin du pouce, et se confirme : il ne se touche pas par mégarde. Sur ordinateur, le bouton reste dans l'en-tête.
+- Dans « Mon panneau », les PV se notent aussi en bas, sous le pouce ; le panneau n'en montre que le chiffre.
+- La barre du haut nomme toute l'équipe jusqu'à quatre plongeurs. Au-delà, elle nomme les trois plus en difficulté et compte les autres, avec ceux qui sont en alerte ; « 5 autres » déplie la liste.
+- Toucher un plongeur dans la barre du haut mène à son panneau, juste sous la barre, quelle que soit la taille de l'équipe.
+- Couché, le téléphone garde la place pour la plongée : le menu devient une colonne étroite, l'en-tête du direct tient sur une ligne. Une fenêtre basse sur ordinateur prend la même forme.
+- Dans « Corriger le chargement », toucher le nom d'un programme déplie son effet en entier.
+- Un téléphone reste allumé tant que le direct est affiché, aussi par le lien de partage. Si le navigateur refuse (batterie faible), il se met en veille comme d'habitude, sans message.
+- Les dialogues s'ancrent en bas de l'écran et remontent au-dessus du clavier.
+- Pour qui organise, seule l'invitation d'un plongeur vient avant les cartes de l'équipe ; les équipes enregistrées et les observateurs viennent après.
+- La recherche reste visible en parcourant les programmes à emporter ; le stockage la rejoint quand le chargement a défilé. Sur ordinateur, le chargement entier reste à côté de la liste. Un profil se compose de la même façon. Dans le catalogue, les filtres se replient sous « Filtres », qui dit combien sont réglés.

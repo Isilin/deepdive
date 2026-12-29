@@ -51,6 +51,8 @@ export const RemovalDialog = ({
   return (
     <ConfirmDialog
       {...dialog}
+      // Their loadout goes with them.
+      isDestructive
       open={open}
       onOpenChange={change}
       fields={

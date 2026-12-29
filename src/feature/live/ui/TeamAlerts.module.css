@@ -1,0 +1,87 @@
+/* Always as wide: an alert that comes or goes moves nothing. */
+.alerts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: end;
+  gap: var(--space-1);
+  width: 320px;
+}
+
+.alert {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 0 var(--space-2);
+  border-radius: 12px;
+  font-size: var(--type-caption);
+  font-weight: 600;
+  white-space: nowrap;
+
+  &[data-tone='danger'] {
+    color: var(--danger);
+    background: var(--danger-surface);
+  }
+
+  &[data-tone='warning'] {
+    color: var(--warning);
+    background: var(--warning-surface);
+  }
+
+  /* Long names share the room; the label and the count stay whole. */
+  & button,
+  & .name,
+  & button span,
+  & .name span {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+
+  & button,
+  & .name {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  /* The panel gives it too: the first to be cut. */
+  & .player {
+    flex-shrink: 1000;
+    font-weight: 400;
+  }
+
+  & button {
+    align-items: center;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--small-radius);
+    color: inherit;
+    background: none;
+    font-weight: inherit;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentcolor 45%, transparent);
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration-color: currentcolor;
+    }
+  }
+}
+
+.label {
+  flex: none;
+}
+
+/* The header has a single line there. */
+@media (min-width: 600px) and (max-height: 500px) {
+  .alerts {
+    width: 168px;
+
+    & .player {
+      display: none;
+    }
+  }
+}

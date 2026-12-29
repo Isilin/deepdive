@@ -53,7 +53,17 @@ it('goes from the closing to a link read without an account', async () => {
     (await request(`/api/shared/${shareToken}?since=99999999999`)).status,
   ).toBe(400);
 
-  const { updatedAt } = await diveOf(await call(`${path}/end`, 'POST'));
+  expect((await call(`${path}/end?outcome=gagne`, 'POST')).status).toBe(400);
+  expect(
+    (await call(`${path}/outcome`, 'PUT', { outcome: 'echec' })).status,
+  ).toBe(409);
+  const { updatedAt, outcome } = await diveOf(
+    await call(`${path}/end?outcome=echec`, 'POST'),
+  );
+  expect(outcome).toBe('echec');
+  await diveOf(
+    await call(`${path}/outcome`, 'PUT', { outcome: 'sans_objectif' }),
+  );
   expect((await request(`/api${path}/record`)).status).toBe(401);
   expect(
     (
@@ -76,6 +86,7 @@ it('goes from the closing to a link read without an account', async () => {
   const { record } = (await shared.json()) as { record: DiveRecord };
   expect(record).toMatchObject({
     name: 'Sous-réseau',
+    outcome: 'sans_objectif',
     report: 'Rien à dire.',
     events: [{ kind: 'debut' }, { kind: 'fin' }],
   });
@@ -86,6 +97,7 @@ it('goes from the closing to a link read without an account', async () => {
 
   expect(await diveOf(await call(`${path}/end`, 'DELETE'))).toMatchObject({
     endedAt: null,
+    outcome: null,
     report: 'Rien à dire.',
   });
 });

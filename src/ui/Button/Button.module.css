@@ -30,6 +30,15 @@
   }
 }
 
+.danger {
+  color: var(--text-strong);
+  background: var(--action-danger);
+
+  &:hover:not(:disabled) {
+    background: var(--action-danger-hover);
+  }
+}
+
 .secondary {
   color: var(--text-primary);
   background: transparent;
@@ -58,7 +67,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) {
   .text {
     min-height: 44px;
   }

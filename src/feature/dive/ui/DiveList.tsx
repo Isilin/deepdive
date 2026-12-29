@@ -11,6 +11,7 @@ import {
 } from '../model/dive.format';
 import { divesQuery, type DiveSummary } from '../services/dive.api';
 import styles from './DiveList.module.css';
+import { OutcomeTag } from './Outcome';
 
 import { useAuthUser } from '@/feature/auth';
 import { buttonClass, QueryState, SortHead, SortMenu, StatePanel } from '@/ui';
@@ -108,7 +109,10 @@ const DiveRow = ({ dive }: { dive: DiveSummary }) => {
     <li>
       <Link to={Routes.dive} params={{ id: dive.id }} className={styles.row}>
         <span className={styles.identity}>
-          <span className={styles.name}>{dive.name}</span>
+          <span className={styles.title}>
+            <span className={styles.name}>{dive.name}</span>
+            {dive.outcome ? <OutcomeTag outcome={dive.outcome} /> : null}
+          </span>
           <span className={styles.objective}>{dive.objective}</span>
         </span>
         <span className={styles.date}>{whenOf(dive)}</span>

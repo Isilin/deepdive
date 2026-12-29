@@ -90,3 +90,11 @@
     }
   }
 }
+
+@media (max-width: 760px), (pointer: coarse) {
+  /* A name takes the thumb around it, and no more room. */
+  .identity a {
+    margin-block: -12px;
+    padding-block: 12px;
+  }
+}

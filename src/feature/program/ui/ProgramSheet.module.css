@@ -166,7 +166,7 @@ summary.version {
   color: var(--danger);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) {
   .remove {
     min-height: 44px;
   }

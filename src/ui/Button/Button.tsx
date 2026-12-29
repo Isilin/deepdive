@@ -2,10 +2,13 @@ import type { ComponentProps } from 'react';
 
 import styles from './Button.module.css';
 
-type ButtonVariant = 'primary' | 'secondary';
+type ButtonVariant = 'primary' | 'secondary' | 'danger';
 
 interface ButtonProps extends ComponentProps<'button'> {
-  /** One primary action per screen, secondary for the others. */
+  /**
+   * One primary action per screen, secondary for the others. Danger only
+   * confirms what cannot be brought back.
+   */
   variant?: ButtonVariant;
 }
 

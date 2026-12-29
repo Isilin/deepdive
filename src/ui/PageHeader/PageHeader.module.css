@@ -37,7 +37,7 @@
   padding: 20px var(--space-5) var(--space-6);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 599px), (max-width: 760px) and (min-height: 501px) {
   .header {
     justify-content: space-between;
     gap: var(--space-3);

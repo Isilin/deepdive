@@ -17,6 +17,7 @@ import {
   FormActions,
   LeaveGuard,
   Panel,
+  SheetLink,
   TextInput,
 } from '@/ui';
 import { focusFirstError } from '@/utils/form';
@@ -124,7 +125,13 @@ export const DiverForm = ({ sheet, isOwn }: DiverFormProps) => {
         )}
         <Field
           label="UBA naturels"
-          hint={`Race et implants, sans l’équipement. CPU : ${diverCpu({ naturalUba: naturalUba ?? 0 })}.`}
+          hint={
+            <>
+              Race et implants, sans l’équipement. CPU :{' '}
+              {diverCpu({ naturalUba: naturalUba ?? 0 })}.{' '}
+              <SheetLink glossary>Voir le lexique</SheetLink>
+            </>
+          }
           error={errors.naturalUba}
         >
           {(control) => (

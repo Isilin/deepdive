@@ -6,6 +6,7 @@ import { useDeleteDive, useDiveStep, type DiveDetail } from '@/feature/dive';
 import {
   buttonClass,
   ConfirmDialog,
+  MenuDangerItem,
   menuItemClass,
   MenuPopup,
   UpDownIcon,
@@ -36,6 +37,13 @@ export const RecordMenu = ({ dive }: { dive: DiveDetail }) => {
           <Menu.LinkItem
             className={menuItemClass}
             closeOnClick
+            render={<Link to={Routes.newDive} search={{ plongee: id }} />}
+          >
+            Préparer une plongée semblable
+          </Menu.LinkItem>
+          <Menu.LinkItem
+            className={menuItemClass}
+            closeOnClick
             render={<Link to={Routes.editDive} params={{ id }} />}
           >
             Modifier la plongée
@@ -50,15 +58,14 @@ export const RecordMenu = ({ dive }: { dive: DiveDetail }) => {
             Rouvrir la plongée
           </Menu.Item>
           {dive.access.remove ? (
-            <Menu.Item
-              className={menuItemClass}
+            <MenuDangerItem
               onClick={() => {
                 remove.reset();
                 setAsking('delete');
               }}
             >
               Supprimer la plongée
-            </Menu.Item>
+            </MenuDangerItem>
           ) : null}
         </MenuPopup>
       </Menu.Root>
@@ -74,8 +81,8 @@ export const RecordMenu = ({ dive }: { dive: DiveDetail }) => {
       >
         <p>
           Le direct reprend pour toute l’équipe et le timer compte depuis le
-          lancement, comme s’il ne s’était pas arrêté. Le compte rendu est
-          gardé.
+          lancement, comme s’il ne s’était pas arrêté. Le compte rendu est gardé
+          ; l’issue sera à redonner à la clôture.
           {dive.isShared
             ? ' Le lien de partage montre de nouveau le direct.'
             : null}
@@ -86,6 +93,7 @@ export const RecordMenu = ({ dive }: { dive: DiveDetail }) => {
         onOpenChange={close}
         title={`Supprimer ${dive.name} ?`}
         confirmLabel="Supprimer"
+        isDestructive
         pendingLabel="Suppression…"
         isPending={remove.isPending}
         error={remove.error?.message}

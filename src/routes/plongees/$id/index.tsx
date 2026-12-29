@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { DivePage, DiveSheet, formatDiveDate } from '@/feature/dive';
+import { InvitedDive } from '@/feature/invitation';
 import {
   LaunchButton,
   LiveScreen,
@@ -17,7 +18,10 @@ const DiveSheetPage = () => {
   const { vue } = Route.useSearch();
   const navigate = Route.useNavigate();
   return (
-    <DivePage id={id}>
+    <DivePage
+      id={id}
+      otherwise={(notFound) => <InvitedDive id={id}>{notFound}</InvitedDive>}
+    >
       {(dive) =>
         dive.endedAt ? (
           <EndedDive dive={dive} endedAt={dive.endedAt} />

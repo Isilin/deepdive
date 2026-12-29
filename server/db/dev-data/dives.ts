@@ -103,10 +103,10 @@ const seedEndedDive = async (connection: MigrationConnection) => {
      )
      INSERT INTO public.dive
        (id, name, scheduled_at, objective, briefing, created_by,
-        started_at, ended_at, report)
+        started_at, ended_at, outcome, report)
      SELECT $1, 'Plongée d’essai terminée', at,
        'Donnée de test : ouvrir un nœud.', 'Donnée de test.', '00003',
-       at, at + interval '27 minutes',
+       at, at + interval '27 minutes', 'reussite',
        'Donnée de test. Nœud ouvert, repli sans perte.'
      FROM start`,
     [ENDED_DIVE_ID],

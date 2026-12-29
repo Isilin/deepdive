@@ -7,7 +7,16 @@ import {
   journalLine,
   startFrom,
 } from './live.format';
-import { defaultView, parseLiveView, teamLine } from './live.view';
+import { readKey } from './live.keys';
+import {
+  barMembers,
+  cpuOver,
+  defaultView,
+  isDown,
+  liveTitle,
+  parseLiveView,
+  teamLine,
+} from './live.view';
 
 import type {
   LiveEvent,
@@ -32,6 +41,7 @@ const program = (
   variableCpu: false,
   scope: null,
   validated: true,
+  readable: true,
 });
 
 const member = (
@@ -50,6 +60,33 @@ const member = (
   programs,
 });
 
+describe('barMembers', () => {
+  const team = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) =>
+    member(id, ['offensif']),
+  );
+  const ids = (members: ReadonlyArray<LiveMember>) =>
+    members.map(({ dreadcastId }) => dreadcastId);
+
+  it('names a small team whole', () => {
+    expect(barMembers(team.slice(0, 4))).toEqual({
+      shown: team.slice(0, 4),
+      others: [],
+    });
+  });
+
+  it('names those who need attention, in the order of the team', () => {
+    const { shown, others } = barMembers(
+      team.map((diver, index) => ({
+        ...diver,
+        pv: [3, 1, 2, 3, 3, 0][index] ?? 3,
+        programs: index === 3 ? [program('lame', 'embarque', 4)] : [],
+      })),
+    );
+    expect(ids(shown)).toEqual(['b', 'd', 'f']);
+    expect(ids(others)).toEqual(['a', 'c', 'e']);
+  });
+});
+
 it('counts minutes, then hours', () => {
   expect(formatElapsed(-500)).toBe('00:00');
   expect(formatElapsed(948_900)).toBe('15:48');
@@ -63,6 +100,20 @@ it('takes an hour as the last time it was', () => {
   expect(startFrom('23:50', at(25, 0, 10))).toBe(at(24, 23, 50));
   expect(startFrom('', at(24, 21, 42))).toBeNull();
   expect(startFrom('21', at(24, 21, 42))).toBeNull();
+});
+
+it('sees who has no PV left, and who takes too much CPU', () => {
+  const kern = member(
+    'kern',
+    [],
+    [program('lame', 'embarque', 2), program('ecran', 'embarque', 2)],
+  );
+  expect(cpuOver(kern)).toBe(1);
+  expect(cpuOver({ ...kern, cpu: 4 })).toBe(0);
+  // No sheet: nothing to go over.
+  expect(cpuOver({ ...kern, cpu: null })).toBe(0);
+  expect(isDown(kern)).toBe(false);
+  expect(isDown({ pv: 0 })).toBe(true);
 });
 
 describe('applyActions', () => {
@@ -137,6 +188,28 @@ describe('applyActions', () => {
       { id: 'lame', location: 'stocke', activeCpu: null },
       { id: 'ecran', location: 'embarque' },
     ]);
+  });
+});
+
+describe('liveTitle', () => {
+  it('puts what cannot wait before the name of the dive', () => {
+    const well = member('kern', []);
+    const down = (id: string) => ({ ...member(id, []), pv: 0 });
+    expect(liveTitle('Assaut', [well])).toBe('Assaut');
+    expect(liveTitle('Assaut', [well, down('aria')])).toBe(
+      '0 PV\u00A0: aria · Assaut',
+    );
+    expect(liveTitle('Assaut', ['a', 'b', 'c'].map(down))).toBe(
+      '0 PV\u00A0: a, b +1 · Assaut',
+    );
+    const over = {
+      ...down('v4r'),
+      cpu: 1,
+      programs: [program('lame', 'embarque', 3)],
+    };
+    expect(liveTitle('Assaut', [over])).toBe(
+      '0 PV\u00A0: v4r · CPU +2\u00A0: v4r · Assaut',
+    );
   });
 });
 
@@ -236,5 +309,32 @@ describe('journalLine', () => {
       text: 'Kern tombe à 2 PV, noté par v4r',
       tone: 'warning',
     });
+  });
+});
+
+describe('the keys of the live', () => {
+  const press = (code: string, key: string) => readKey({ code, key });
+
+  it('reads a program by its place, whatever the keyboard types there', () => {
+    expect(press('Digit1', '1')).toEqual({ program: 0 });
+    // French keyboard, without Shift.
+    expect(press('Digit1', '&')).toEqual({ program: 0 });
+    expect(press('Digit6', '-')).toEqual({ program: 5 });
+    expect(press('Numpad9', '9')).toEqual({ program: 8 });
+  });
+
+  it('reads wounds by letter or by sign', () => {
+    expect(press('KeyB', 'b')).toEqual({ pv: -1 });
+    expect(press('KeyS', 'S')).toEqual({ pv: 1 });
+    expect(press('NumpadSubtract', '-')).toEqual({ pv: -1 });
+    expect(press('Equal', '+')).toEqual({ pv: 1 });
+  });
+
+  it('leaves the others alone', () => {
+    expect(press('Digit0', 'à')).toBeNull();
+    // The pad without its lock.
+    expect(press('Numpad1', 'End')).toBeNull();
+    expect(press('KeyA', 'a')).toBeNull();
+    expect(press('Space', ' ')).toBeNull();
   });
 });

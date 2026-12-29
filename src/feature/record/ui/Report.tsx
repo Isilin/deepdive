@@ -1,9 +1,10 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import styles from './Report.module.css';
 
 import { useDiveStep, type DiveDetail } from '@/feature/dive';
 import {
+  Announcement,
   Button,
   ConfirmDialog,
   Field,
@@ -32,31 +33,66 @@ export const ReportPanel = ({ report }: { report: string }) => (
 /** The report, which those who run the dive write in place. */
 export const ReportEditor = ({ dive }: { dive: DiveDetail }) => {
   const [isWriting, setIsWriting] = useState(false);
-  if (isWriting) {
-    return <ReportForm dive={dive} onDone={() => setIsWriting(false)} />;
-  }
-  const write = () => setIsWriting(true);
+  const [isSaved, setIsSaved] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const hasWritten = useRef(false);
+
+  // The form gone, back to the button that opened it.
+  useEffect(() => {
+    if (isWriting) {
+      hasWritten.current = true;
+    } else if (hasWritten.current) {
+      opener.current?.focus();
+    }
+  }, [isWriting]);
+
+  const write = () => {
+    setIsSaved(false);
+    setIsWriting(true);
+  };
   return (
-    <Panel
-      title={TITLE}
-      action={
-        dive.report ? <TextButton onClick={write}>Modifier</TextButton> : null
-      }
-    >
-      {dive.report ? (
-        <p className={styles.text}>{dive.report}</p>
+    <>
+      <Announcement>{isSaved ? 'Compte rendu enregistré.' : null}</Announcement>
+      {isWriting ? (
+        <ReportForm
+          dive={dive}
+          onDone={(saved) => {
+            setIsSaved(saved);
+            setIsWriting(false);
+          }}
+        />
       ) : (
-        <>
-          <p className={styles.empty}>
-            Notez à chaud ce que l’équipe a ramené, ce qu’elle a perdu et ce
-            qu’elle fera autrement.
-          </p>
-          <Button variant="primary" className={styles.write} onClick={write}>
-            Rédiger le compte rendu
-          </Button>
-        </>
+        <Panel
+          title={TITLE}
+          action={
+            dive.report ? (
+              <TextButton ref={opener} onClick={write}>
+                Modifier
+              </TextButton>
+            ) : null
+          }
+        >
+          {dive.report ? (
+            <p className={styles.text}>{dive.report}</p>
+          ) : (
+            <>
+              <p className={styles.empty}>
+                Notez à chaud ce que l’équipe a ramené, ce qu’elle a perdu et ce
+                qu’elle fera autrement.
+              </p>
+              <Button
+                ref={opener}
+                variant="primary"
+                className={styles.write}
+                onClick={write}
+              >
+                Rédiger le compte rendu
+              </Button>
+            </>
+          )}
+        </Panel>
       )}
-    </Panel>
+    </>
   );
 };
 
@@ -65,7 +101,7 @@ const ReportForm = ({
   onDone,
 }: {
   dive: DiveDetail;
-  onDone: () => void;
+  onDone: (isSaved: boolean) => void;
 }) => {
   const save = useDiveStep(dive.id);
   // Read once: see DiveForm.
@@ -89,7 +125,7 @@ const ReportForm = ({
       {
         onSuccess: () => {
           isSaved.current = true;
-          onDone();
+          onDone(true);
         },
       },
     );
@@ -124,7 +160,7 @@ const ReportForm = ({
           </Button>
           <Button
             disabled={save.isPending}
-            onClick={() => (isDirty ? setIsLeaving(true) : onDone())}
+            onClick={() => (isDirty ? setIsLeaving(true) : onDone(false))}
           >
             Annuler
           </Button>
@@ -135,9 +171,10 @@ const ReportForm = ({
         onOpenChange={setIsLeaving}
         title="Abandonner vos modifications ?"
         confirmLabel="Abandonner"
+        isDestructive
         pendingLabel="Abandonner"
         cancelLabel="Continuer à écrire"
-        onConfirm={onDone}
+        onConfirm={() => onDone(false)}
       >
         <p>Le compte rendu redevient celui d’avant.</p>
       </ConfirmDialog>

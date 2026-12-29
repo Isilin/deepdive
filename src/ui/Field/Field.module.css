@@ -152,6 +152,14 @@
   gap: var(--space-3);
 }
 
+.unsaved {
+  color: var(--warning);
+
+  &:empty {
+    display: none;
+  }
+}
+
 .failure {
   max-width: 65ch;
   margin: 0;
@@ -162,8 +170,27 @@
 }
 
 /* iOS zooms into a field under 16px. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) {
   .control {
     font-size: 1rem;
+  }
+
+  .check {
+    & input {
+      width: 24px;
+      height: 24px;
+      margin-top: 10px;
+    }
+
+    & label {
+      display: inline-block;
+      min-height: 44px;
+      padding: 11px 0;
+    }
+  }
+
+  .choice input {
+    width: 20px;
+    height: 20px;
   }
 }

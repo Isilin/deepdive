@@ -26,13 +26,37 @@ ayant un compte dc-auth, sans groupe ni espace au-dessus des plongées.
 - **Opérateur** : reste hors de la Matrice. Il prépare les chargements avec les plongeurs, échange
   les programmes embarqués et stockés, et peut agir pour tout le monde en direct.
 - **Chef de plongée** : plongeur qui administre la plongée avec le créateur et l'opérateur.
-- **Administrateur** : rattache les programmes importés au compte de leur auteur.
+- **Observateur** : joueur invité à regarder une plongée, sans en être ni rien y changer.
+- **Visiteur** : ouvre le lien d'une plongée partagée, sans compte.
+- **Administrateur** : rattache les programmes importés au compte de leur auteur, corrige ceux du
+  catalogue libre et lit toutes les équipes, sans les modifier.
 
 ## Product Purpose
 
 DC DeepDive remplace le tableur « Tableau de bord plongées » : composer une équipe, répartir les
 postes et les programmes dans les limites de chacun, puis conduire la plongée en direct sur un écran
 partagé.
+
+C'est une réussite (2026-12-28) quand :
+
+- l'équipe d'origine conduit toutes ses plongées dans l'app et a abandonné le tableur ;
+- des équipes hors de ce cercle s'en servent sans qu'on leur explique ;
+- il y a moins d'oublis de programme, de dépassements et de PV mal suivis en plongée ;
+- les auteurs publient et tiennent à jour leurs programmes dans le catalogue.
+
+## Positioning
+
+**Un état partagé en direct** (2026-12-28) : toute l'équipe voit la même plongée au même moment, et
+l'opérateur peut agir pour tous. Les limites calculées et le suivi de bout en bout servent cette
+promesse.
+
+## Operating Context
+
+- DeepDive est un support en plus du jeu : il facilite et fluidifie la plongée, il ne remplace rien de
+  Dreadcast (2026-12-28).
+- La plongée se joue dans Dreadcast, et l'équipe n'y communique que par le jeu. L'app est ouverte à
+  côté, le plus souvent sur un second écran ou un téléphone, qui reste allumé pendant le direct.
+- En ligne sur `deepdive.isilinbn.fr` depuis le 2026-12-25.
 
 ## Capabilities and Constraints
 
@@ -43,7 +67,7 @@ partagé.
 - Chaque modification est nommée et datée, pour ceux qui peuvent modifier la fiche.
 - Nom du personnage et son portrait dans le jeu, UBA naturels, catalogue de programmes.
 - Un ou plusieurs **profils** : un nom, un poste, un bonus d'équipement et un chargement (embarqués et
-  stockés). Un seul est le **favori**.
+  stockés). Un seul est le **favori**. Au plus 12 profils par plongeur et 60 programmes par profil.
 - Poste favori et UBA sont publics. Les profils et leur chargement se lisent par le plongeur et par
   l'opérateur de sa plongée.
 - Persona (pseudo dans la Matrice) et son avatar : un secret. Le plongeur voit la sienne ; l'opérateur
@@ -73,7 +97,7 @@ partagé.
 - Libre : tout plongeur peut l'embarquer. Perso : seulement l'auteur et les plongeurs à qui il le
   donne ; il apparaît alors dans leur catalogue.
 - Fiche : nom, type, classe, auteurs, description, effet, mode d'emploi, portée (soi, cible, groupe,
-  zone), image, versions, lien source, validation par le compilateur.
+  zone), image, versions, lien source, validation par le Compilateur.
 - La validation est déclarée par l'auteur. Un programme non validé est signalé, pas interdit.
 - Le coût d'un programme est fixe, pour le stockage comme pour le CPU. Une plage de classes (I-III)
   n'est qu'indicative. Exception : la fiche peut déclarer un **CPU variable**, choisi à l'activation
@@ -88,9 +112,12 @@ partagé.
   son créateur, seul à inviter, retirer et donner les postes. Chacun accepte l'équipe une fois, puis
   entre dans ses plongées sans autre demande ; il la voit et peut la quitter.
 - Hors équipe, on **invite** quelqu'un à une plongée. Il voit le nom, la date, l'objectif et les
-  participants, puis accepte ou refuse. La plongée peut partir sans lui.
+  participants, puis accepte ou refuse, depuis l'accueil ou à l'adresse de la plongée. La plongée peut
+  partir sans lui ; l'app nomme alors, avant le lancement, ceux dont l'invitation va expirer.
 - Chacun tient une **liste de confiance** : ces joueurs l'ajoutent à leurs plongées sans attendre son
   accord. Personne d'autre ne sait qui y est.
+- **Rejoindre en cours** est un réglage de la plongée, éteint au départ : éteint, une invitation de
+  plongeur envoyée avant le lancement ne vaut plus après.
 - Un plongeur peut se retirer d'une plongée.
 - Un seul poste par plongeur, choisi à chaque plongée : Éclaireur, Offensif, Défensif, Soutien ou
   Mobilité. Celui du profil favori est proposé par défaut.
@@ -101,11 +128,20 @@ partagé.
 - L'opérateur n'est pas un plongeur : ni autre poste, ni rôle de chef, ni programmes embarqués.
 - Chaque plongeur a des programmes **embarqués** (chargés dans l'implant, comptés dans le stockage)
   et des programmes **stockés** (hors implant, non comptés).
-- Le plongeur et l'opérateur choisissent le chargement.
-- Fiche de plongée : date et heure prévues, objectif et briefing, équipe, compte rendu, journal.
-- Créateur, chef et opérateur administrent la plongée : équipe, postes, timer, clôture.
+- Le plongeur et l'opérateur choisissent le chargement. Toute l'équipe voit le nom, le type et la
+  classe des programmes chargés, même personnels.
+- Fiche de plongée : date et heure prévues, objectif et briefing, équipe, issue, compte rendu, journal.
+- Créateur, chef et opérateur administrent la plongée : équipe, postes, timer, clôture, compte rendu.
+- Une plongée lancée peut revenir en préparation ; son timer, ses PV et son journal sont alors perdus.
+  Une plongée clôturée peut se rouvrir ; seule son issue est à redonner.
+- Une plongée terminée sert de modèle à la suivante : même équipe, mêmes postes, mêmes chargements. Les
+  règles d'invitation restent les mêmes.
+- Issue d'une plongée, donnée à la clôture ou plus tard, jamais obligatoire : réussite, réussite
+  partielle, échec, repli, interrompue, sans objectif.
 - Aucun maximum fixe de plongeurs, de programmes embarqués ou de programmes stockés.
-- Un dépassement de stockage ou de CPU est signalé, jamais bloqué.
+- Un dépassement de stockage ou de CPU est signalé, jamais bloqué. Pendant la plongée, un plongeur à
+  0 PV ou un CPU dépassé se voit aussi en haut de l'écran et dans le titre de l'onglet. Avant le
+  lancement, un poste, une fiche ou un chargement qui manque est signalé de même.
 - Visible des participants seulement. Un responsable peut l'ouvrir à d'autres, en lecture seule :
   - des **observateurs**, invités avec leur compte. Ils lisent le briefing, le direct et le journal sans
     rien changer, sans PV ni programmes, et ne comptent pas dans l'équipe ;
@@ -144,6 +180,7 @@ partagé.
 - Chaque écran demande une fois par seconde ce qui a changé depuis la dernière révision reçue ; la
   réponse est vide s'il n'y a rien. Ce choix marche sur les fonctions Vercel (dev) comme dans le
   conteneur Node (prod).
+- La page ouverte par un lien se met à jour toutes les deux secondes.
 
 ## Brand Commitments
 
@@ -158,13 +195,17 @@ partagé.
 ## Evidence on Hand
 
 - Tableur source : le tableau de bord des plongées, tenu par Isilin (lien non publié ici).
-- 59 programmes à importer au catalogue libre avec le nom de leur auteur (`Data_prog`), plus une ligne
-  incomplète, « Perce-Defense ». Plusieurs descriptions sont vides ; ne pas les inventer.
+- 59 programmes du tableur (`Data_prog`), au catalogue libre de production depuis le 2026-12-25 avec
+  le nom de leur auteur ; ils s'y modifient dans l'app. La ligne incomplète « Perce-Defense » n'a pas
+  été importée. Plusieurs descriptions sont vides ; ne pas les inventer.
 - Les 17 fiches de plongeur du tableur ne sont pas importées.
+- Règles détaillées et datées : `docs/brief-deepdive.md`.
+- Ni témoignage, ni mesure d'usage à ce jour ; ne pas en inventer.
 
 ## Accessibility & Inclusion
 
-Mobile et ordinateur ont la même priorité. Interface en français uniquement.
+Mobile et ordinateur ont la même priorité. Interface en français uniquement. Aucune norme
+d'accessibilité n'est fixée à ce jour.
 
 ## Product Principles
 

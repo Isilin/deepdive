@@ -42,3 +42,21 @@
     opacity: 0.6;
   }
 }
+
+@media (max-width: 760px), (pointer: coarse) {
+  .switch {
+    width: 44px;
+    height: 26px;
+    border-radius: 13px;
+
+    &::after {
+      width: 18px;
+      height: 18px;
+      border-radius: 9px;
+    }
+
+    &:checked::after {
+      transform: translateX(18px);
+    }
+  }
+}

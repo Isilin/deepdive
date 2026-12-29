@@ -169,10 +169,16 @@ export const FieldRow = ({ children }: { children: ReactNode }) => (
 /** A form in one column, its actions at the end. */
 export const FormActions = ({
   error,
+  isUnsaved,
   children,
 }: {
   /** What went wrong when sending. */
   error?: string | null;
+  /**
+   * Whether changes wait to be saved. For a form that looks like those that
+   * save at once.
+   */
+  isUnsaved?: boolean;
   children: ReactNode;
 }) => (
   <div className={styles.footer}>
@@ -181,6 +187,11 @@ export const FormActions = ({
         {error}
       </p>
     ) : null}
+    {isUnsaved === undefined ? null : (
+      <output className={styles.unsaved}>
+        {isUnsaved ? 'Modifications non enregistrées' : null}
+      </output>
+    )}
     <div className={styles.actions}>{children}</div>
   </div>
 );

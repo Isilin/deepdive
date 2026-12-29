@@ -5,7 +5,7 @@ import type { DiveRecord } from '../services/record.api';
 import { RecordJournal } from './RecordJournal';
 import styles from './RecordSheet.module.css';
 
-import { formatHour, isOperator } from '@/feature/dive';
+import { formatHour, isOperator, OutcomeTag } from '@/feature/dive';
 import { formatRoles, PvBadge } from '@/feature/live';
 import { Facts, Panel } from '@/ui';
 
@@ -13,16 +13,27 @@ interface RecordSheetProps {
   record: DiveRecord;
   /** The panel of the report: read, or written. */
   report: ReactNode;
+  /** Where those who run the dive say how it turned out. */
+  outcome?: ReactNode;
   /** What those who run the dive can still do. */
   tools?: ReactNode;
 }
 
 /** A closed dive, for its team as for whoever holds the link. */
-export const RecordSheet = ({ record, report, tools }: RecordSheetProps) => (
+export const RecordSheet = ({
+  record,
+  report,
+  outcome,
+  tools,
+}: RecordSheetProps) => (
   <div className={styles.sheet}>
     <div className={styles.aside}>
       <div className={styles.summary}>
-        <Panel title="Bilan">
+        <Panel title="Bilan" action={<OutcomeTag outcome={record.outcome} />}>
+          {record.objective ? (
+            <p className={styles.objective}>{record.objective}</p>
+          ) : null}
+          {outcome}
           <Facts
             items={[
               {
@@ -35,9 +46,6 @@ export const RecordSheet = ({ record, report, tools }: RecordSheetProps) => (
               { label: 'Clôturée à', value: formatHour(record.endedAt) },
             ]}
           />
-          {record.objective ? (
-            <p className={styles.objective}>{record.objective}</p>
-          ) : null}
           <h3 className={styles.heading}>Équipe à la clôture</h3>
           <ul className={styles.team}>
             {record.members.map((member) => (

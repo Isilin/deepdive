@@ -3,6 +3,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 
 import { useAuthUser } from '@/feature/auth';
 import { DiverSheet } from '@/feature/diver';
+import { GlossarySheet } from '@/feature/glossary';
 import { ProgramList, programsQuery, ProgramSheet } from '@/feature/program';
 import { Panel, QueryState, SidePanel } from '@/ui';
 import { NO_SHEET } from '@/utils/sheets';
@@ -39,12 +40,14 @@ const DiverPrograms = ({ dreadcastId }: { dreadcastId: string }) => {
 
 /** The sheet the address asks for, beside whatever page is open. */
 export const Sheets = () => {
-  const { programme, plongeur } = useSearch({ from: '__root__' });
+  const { programme, plongeur, lexique } = useSearch({ from: '__root__' });
   const navigate = useNavigate();
   const dreadcastId = plongeur === undefined ? undefined : String(plongeur);
   return (
     <SidePanel
-      open={programme !== undefined || dreadcastId !== undefined}
+      open={
+        programme !== undefined || dreadcastId !== undefined || Boolean(lexique)
+      }
       onClose={() =>
         void navigate({
           to: '.',
@@ -62,6 +65,8 @@ export const Sheets = () => {
           dreadcastId={dreadcastId}
           programs={<DiverPrograms dreadcastId={dreadcastId} />}
         />
+      ) : lexique ? (
+        <GlossarySheet />
       ) : null}
     </SidePanel>
   );
