@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/Isilin/deepdive/compare/v0.2.0...v0.3.0) (2026-12-29)
+
+
+### Features
+
+* **dive:** an outcome for each dive, and screens that say what matters ([#29](https://github.com/Isilin/deepdive/issues/29)) ([c77589e](https://github.com/Isilin/deepdive/commit/c77589e1b23be155d19245a846313b8426e39f7f))
+
 ## [0.2.0](https://github.com/Isilin/deepdive/compare/v0.1.1...v0.2.0) (2026-12-27)
 
 
