@@ -85,6 +85,7 @@ const Places = ({ dive, member, isOwn }: MemberCardProps) => {
       {/* One leaves from the team panel. */}
       {isOwn ? null : (
         <TextButton
+          data-act="remove-member"
           aria-label={`Retirer ${name} de l’équipe`}
           onClick={() => setIsRemoving(true)}
         >

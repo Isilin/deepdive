@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import styles from './PageHeader.module.css';
 
 import { useDocumentTitle } from '@/utils/document-title';
+import { useTitleFocus } from '@/utils/focus';
 
 interface PageHeaderProps {
   /** Name of the page, also in the browser tab. */
@@ -22,10 +23,13 @@ export const PageHeader = ({
   actions,
 }: PageHeaderProps) => {
   useDocumentTitle(tabTitle);
+  const heading = useTitleFocus();
   return (
     <header className={styles.header}>
       <div className={styles.heading}>
-        <h1 className={styles.title}>{title}</h1>
+        <h1 className={styles.title} ref={heading} data-title="" tabIndex={-1}>
+          {title}
+        </h1>
         {subtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
       </div>
       {actions ? <div className={styles.actions}>{actions}</div> : null}

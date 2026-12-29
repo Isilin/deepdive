@@ -253,7 +253,7 @@ export const useResetDive = (id: string) => {
         (client) => client.api.dives[':id'].live.$delete({ param: { id } }),
         {
           ...options(
-            'La remise à zéro a échoué. Vérifiez votre connexion, puis réessayez.',
+            'Le retour en préparation a échoué. Vérifiez votre connexion, puis réessayez.',
           ),
           apiMessage: true,
         },

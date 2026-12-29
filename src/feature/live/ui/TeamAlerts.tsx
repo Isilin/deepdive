@@ -19,19 +19,36 @@ export const TeamAlerts = ({ members, onOpen }: TeamAlertsProps) => (
         <span key={tone} className={styles.alert} data-tone={tone}>
           <span className={styles.label}>{label} :</span>
           {concerned.slice(0, NAMED).map((member) => {
-            const name = shownName(member);
+            const persona = shownName(member);
+            // The journal and the voice channel know the player by name.
+            const name = member.persona
+              ? `${persona} (${member.name})`
+              : persona;
+            const parts = (
+              <>
+                <span>{persona}</span>
+                {member.persona ? (
+                  <span className={styles.player}>({member.name})</span>
+                ) : null}
+              </>
+            );
             return onOpen ? (
               <button
                 key={member.dreadcastId}
                 type="button"
+                title={name}
                 aria-label={`${label}, voir ${name}`}
                 onClick={() => onOpen(member.dreadcastId)}
               >
-                <span>{name}</span>
+                {parts}
               </button>
             ) : (
-              <span key={member.dreadcastId} className={styles.name}>
-                {name}
+              <span
+                key={member.dreadcastId}
+                className={styles.name}
+                title={name}
+              >
+                {parts}
               </span>
             );
           })}

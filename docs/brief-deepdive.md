@@ -117,7 +117,7 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 
 - Le créateur, le chef et l'opérateur lancent la plongée. Le timer compte le temps écoulé, sur l'horloge du serveur.
 - Au lancement, la version des programmes est figée : un programme corrigé ou supprimé ensuite ne change rien à la plongée en cours. Une fiche corrigée compte tout de suite (règles plus bas) ; après la clôture, plus rien ne bouge. Les postes et le briefing restent modifiables ; l'équipe et les chargements se corrigent depuis l'écran de plongée (règles plus bas).
-- « Remettre à zéro » (le [CLEAR] du tableur) ramène la plongée en préparation, avec les chargements d'avant les échanges ; timer, PV et journal sont perdus, les corrections de l'équipe et des chargements restent.
+- « Revenir à la préparation » (le [CLEAR] du tableur, d'abord nommé « Remettre à zéro ») ramène la plongée en préparation, avec les chargements d'avant les échanges ; timer, PV et journal sont perdus, les corrections de l'équipe et des chargements restent.
 - Un chef qui n'est pas opérateur n'agit que sur son propre panneau. L'opérateur n'a ni PV ni programmes.
 - Qui devient opérateur en pleine plongée voit ses programmes coupés.
 - Un ordre dit l'état voulu (« 2 PV »), pas un écart : donné deux fois, par le plongeur et par l'opérateur, il ne compte qu'une fois.
@@ -202,16 +202,24 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 
 ## Alertes et premiers pas (décidés le 2026-12-28)
 
-- Un plongeur à 0 PV marque tout son panneau, pas seulement la pastille. À côté du timer, l'écran nomme qui est à 0 PV et qui dépasse son CPU, jusqu'à deux noms, puis « +1 » ; un nom mène au panneau. La barre du téléphone montre « CPU +1 » sous le nom. Une alerte qui apparaît ne déplace rien.
+- Un plongeur à 0 PV marque tout son panneau, pas seulement la pastille. À côté du timer, l'écran nomme qui est à 0 PV et qui dépasse son CPU, jusqu'à deux noms, puis « +1 » ; un nom mène au panneau. Pour l'opérateur, le vrai nom suit la persona, puisque le journal ne connaît que lui. La barre du téléphone montre « CPU +1 » sous le nom. Une alerte qui apparaît ne déplace rien.
 - Les mêmes alertes passent devant le nom de la plongée dans le titre de l'onglet : elles se lisent quand DeepDive est derrière le jeu. Aucun son.
 - Le direct signale les programmes non validés et donne accès aux fiches que le lecteur a le droit d'ouvrir, par un bouton à côté du nom : le nom reste l'interrupteur. Un lien de partage n'ouvre aucune fiche.
 - Retirer un programme actif se dit « Couper et retirer ». Le dernier retrait s'annule tant que la fenêtre est ouverte : le programme revient à sa place, et reprend s'il était actif. Un programme personnel que l'opérateur ne peut pas lire est signalé avant : il ne pourrait pas le remettre.
 - Avant de lancer, l'app nomme les plongeurs invités qui n'ont pas répondu et propose « Rejoindre en cours » sur place. Elle nomme aussi qui n'a pas de poste, pas de fiche, rien d'embarqué ou pas assez de CPU pour un programme embarqué. Rien de cela n'empêche de lancer.
 - En préparation et dans un profil, le dernier retrait d'un programme s'annule aussi, sauf s'il est personnel à quelqu'un d'autre.
-- Ce qui se perd pour de bon se confirme par un bouton rouge ; « Remettre à zéro » et « Supprimer la plongée » viennent en dernier dans leur menu, après un trait.
+- Ce qui se perd pour de bon se confirme par un bouton rouge ; « Revenir à la préparation » et « Supprimer la plongée » viennent en dernier dans leur menu, après un trait.
 - Le choix des programmes montre une ligne de leur effet, ou de leur description si l'auteur n'a pas écrit d'effet. La recherche lit les deux.
 - Un invité qui ouvre l'adresse de la plongée y trouve l'invitation et y répond. Tant qu'il n'a ni fiche ni programme embarqué, « Pour être prêt » lui montre ses trois étapes (fiche, programmes, poste), la première à faire en bouton. « À vérifier » ne les lui répète pas.
 - Un lexique explique les mots de l'app (UBA, stockage, CPU, classe, persona…). Il s'ouvre à côté de la page, depuis ces étapes, la fiche et le menu du compte.
+
+## Plongée semblable et clavier (décidés le 2026-12-29)
+
+- Depuis une plongée terminée, qui l'organise peut « Préparer une plongée semblable » : nom, objectif et briefing repris, date vide. L'équipe revient à ses postes, chacun avec les programmes de cette plongée, corrections comprises mais échanges exclus. Un programme que le plongeur n'a plus le droit d'utiliser n'est pas repris. Les observateurs non plus.
+- Les invitations restent la règle : qui n'a pas l'organisateur dans sa liste de confiance est invité, et retrouve son chargement en acceptant.
+- Pendant le direct, sur ordinateur, les touches 1 à 9 allument ou coupent un programme, B (blessure) ou − retire un PV, S (soin) ou + en rend un. Sur un clavier français, le − du haut est la touche 6 : c'est pour cela que B et S existent. Les touches agissent sur le dernier panneau utilisé, sinon sur le sien. Un rappel reste sous les panneaux, avec « Désactiver », retenu par le navigateur.
+- Le choix des programmes se filtre aussi par classe et par « Tient dans ce qui reste ». Ce second filtre n'interdit rien : on peut toujours dépasser.
+- Une équipe et un profil s'enregistrent d'un bloc, contrairement à une plongée : « Modifications non enregistrées » le rappelle au-dessus du bouton.
 
 ## Sur téléphone (décidé le 2026-12-28)
 

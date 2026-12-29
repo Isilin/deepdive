@@ -7,6 +7,7 @@ import {
   journalLine,
   startFrom,
 } from './live.format';
+import { readKey } from './live.keys';
 import {
   barMembers,
   cpuOver,
@@ -308,5 +309,32 @@ describe('journalLine', () => {
       text: 'Kern tombe à 2 PV, noté par v4r',
       tone: 'warning',
     });
+  });
+});
+
+describe('the keys of the live', () => {
+  const press = (code: string, key: string) => readKey({ code, key });
+
+  it('reads a program by its place, whatever the keyboard types there', () => {
+    expect(press('Digit1', '1')).toEqual({ program: 0 });
+    // French keyboard, without Shift.
+    expect(press('Digit1', '&')).toEqual({ program: 0 });
+    expect(press('Digit6', '-')).toEqual({ program: 5 });
+    expect(press('Numpad9', '9')).toEqual({ program: 8 });
+  });
+
+  it('reads wounds by letter or by sign', () => {
+    expect(press('KeyB', 'b')).toEqual({ pv: -1 });
+    expect(press('KeyS', 'S')).toEqual({ pv: 1 });
+    expect(press('NumpadSubtract', '-')).toEqual({ pv: -1 });
+    expect(press('Equal', '+')).toEqual({ pv: 1 });
+  });
+
+  it('leaves the others alone', () => {
+    expect(press('Digit0', 'à')).toBeNull();
+    // The pad without its lock.
+    expect(press('Numpad1', 'End')).toBeNull();
+    expect(press('KeyA', 'a')).toBeNull();
+    expect(press('Space', ' ')).toBeNull();
   });
 });

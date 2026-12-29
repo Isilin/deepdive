@@ -943,7 +943,7 @@ export const session = privateSchema.table(
  * A player asked to join a dive, until they do: dive_member takes over. Read
  * by those who run the dive; the player sees theirs through
  * private.dive_invitations. Written by private.invite_to_dive,
- * invite_observer, join_crew and answer_dive.
+ * invite_observer, join_crew, join_former_team and answer_dive.
  */
 export const dive_invitation = pgTable(
   'dive_invitation',
@@ -966,6 +966,8 @@ export const dive_invitation = pgTable(
     observer: boolean().default(false).notNull(),
     /** Kept to tell those who run the dive, until they ask again. */
     declined: boolean().default(false).notNull(),
+    /** Prepared like that dive: they get back what they took along there. */
+    source_id: uuid().references(() => dive.id, { onDelete: 'set null' }),
     /** Asked before the launch, it may no longer hold: see dive.late_join. */
     created_at: timestamptz()
       .default(sql`now()`)
@@ -974,6 +976,7 @@ export const dive_invitation = pgTable(
   (table) => [
     primaryKey({ columns: [table.dive_id, table.player_id] }),
     index('dive_invitation_player_id_idx').on(table.player_id),
+    index('dive_invitation_source_id_idx').on(table.source_id),
     pgPolicy('Managers read the invitations', {
       as: 'permissive',
       for: 'select',

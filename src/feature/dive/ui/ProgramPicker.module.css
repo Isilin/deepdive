@@ -4,6 +4,11 @@
   gap: var(--space-3);
 }
 
+/* Its two rows are laid out with the list, or the first could not follow. */
+.search {
+  display: contents;
+}
+
 /* The list is long: searching stays at hand, level with the side column. */
 .filters {
   --gap: var(--picker-gap, 20px);
@@ -17,6 +22,26 @@
   margin: calc(-1 * var(--gap)) 0 calc(-1 * var(--space-2));
   padding: var(--gap) 0 var(--space-2);
   background: var(--picker-ground, var(--canvas));
+}
+
+/* What is set once does not follow: the list keeps the room. */
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+
+  & select {
+    width: 200px;
+  }
+}
+
+.fitting {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  cursor: pointer;
 }
 
 .note {

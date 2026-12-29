@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 
 import {
   checkCrewDraft,
@@ -38,8 +38,10 @@ import {
   TextButton,
   TextInput,
 } from '@/ui';
+import { useLineFocus } from '@/utils/focus';
 import { focusFirstError } from '@/utils/form';
 import Routes from '@/utils/routes';
+import { useUnsaved } from '@/utils/unsaved';
 import { defaultRoles } from '@server/feature/dive/dive.rules';
 
 /** A team the player leads: its name, its members and their places. */
@@ -49,12 +51,13 @@ export const CrewForm = ({ crew }: { crew?: Crew }) => {
   const inviteAgain = useInviteAgain();
   const own = useAuthUser()?.dreadcastId;
   const { data: divers = [] } = useQuery(diversQuery);
+  const lists = useLineFocus<HTMLDivElement>();
   const [draft, setDraft] = useState(() => toCrewDraft(crew));
   const [errors, setErrors] = useState<CrewErrors>({});
-  const isDirty = useRef(false);
+  const { isUnsaved, isDirty, touch, settle } = useUnsaved();
 
   const change = (part: Partial<CrewDraft>) => {
-    isDirty.current = true;
+    touch();
     setDraft((current) => ({ ...current, ...part }));
     setErrors({});
   };
@@ -81,7 +84,7 @@ export const CrewForm = ({ crew }: { crew?: Crew }) => {
       { id: crew?.id, payload: toCrewPayload(draft) },
       {
         onSuccess: () => {
-          isDirty.current = false;
+          settle();
           void navigate({ to: Routes.crews });
         },
       },
@@ -90,9 +93,9 @@ export const CrewForm = ({ crew }: { crew?: Crew }) => {
 
   return (
     <form className={styles.form} noValidate onSubmit={submit}>
-      <LeaveGuard isDirty={() => isDirty.current} />
+      <LeaveGuard isDirty={isDirty} />
       <Panel title="Équipe">
-        <div className={styles.fields}>
+        <div className={styles.fields} ref={lists}>
           <Field label="Nom" error={errors.name}>
             {(control) => (
               <TextInput
@@ -103,7 +106,12 @@ export const CrewForm = ({ crew }: { crew?: Crew }) => {
             )}
           </Field>
           {members.length > 0 ? (
-            <ul className={styles.people} aria-label="Membres">
+            <ul
+              className={styles.people}
+              aria-label="Membres"
+              data-lines=""
+              tabIndex={-1}
+            >
               {members.map((member) => (
                 <li key={member.dreadcastId}>
                   <span className={styles.person}>
@@ -141,6 +149,7 @@ export const CrewForm = ({ crew }: { crew?: Crew }) => {
                     }
                   />
                   <TextButton
+                    data-act="remove"
                     aria-label={`Retirer ${member.name} de l’équipe`}
                     onClick={() =>
                       change({
@@ -169,7 +178,10 @@ export const CrewForm = ({ crew }: { crew?: Crew }) => {
           </div>
         </div>
       </Panel>
-      <FormActions error={(save.error ?? inviteAgain.error)?.message}>
+      <FormActions
+        isUnsaved={isUnsaved}
+        error={(save.error ?? inviteAgain.error)?.message}
+      >
         <Button type="submit" variant="primary" disabled={save.isPending}>
           {save.isPending ? 'Enregistrement…' : 'Enregistrer l’équipe'}
         </Button>
@@ -180,7 +192,7 @@ export const CrewForm = ({ crew }: { crew?: Crew }) => {
           <Removal
             crew={crew}
             onRemoved={() => {
-              isDirty.current = false;
+              settle();
               void navigate({ to: Routes.crews, replace: true });
             }}
           />

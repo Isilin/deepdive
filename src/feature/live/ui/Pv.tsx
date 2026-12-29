@@ -29,6 +29,8 @@ interface PvControlProps {
   member: LiveMember;
   disabled: boolean;
   compact?: boolean;
+  /** B and S do the same: see live.keys. */
+  hasKeys?: boolean;
   onAct: (order: LiveAction) => void;
 }
 
@@ -36,6 +38,7 @@ export const PvControl = ({
   member,
   disabled,
   compact,
+  hasKeys = false,
   onAct,
 }: PvControlProps) => {
   const { dreadcastId, pv } = member;
@@ -46,6 +49,8 @@ export const PvControl = ({
       <button
         type="button"
         aria-label={`Retirer 1 PV à ${name}`}
+        aria-keyshortcuts={hasKeys ? 'B' : undefined}
+        title={hasKeys ? 'Touche B' : undefined}
         disabled={disabled || pv === 0}
         onClick={() => set(pv - 1)}
       >
@@ -55,6 +60,8 @@ export const PvControl = ({
       <button
         type="button"
         aria-label={`Rendre 1 PV à ${name}`}
+        aria-keyshortcuts={hasKeys ? 'S' : undefined}
+        title={hasKeys ? 'Touche S' : undefined}
         disabled={disabled || pv === PV_MAX}
         onClick={() => set(pv + 1)}
       >

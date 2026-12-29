@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 
 import {
   checkProfileDraft,
@@ -29,6 +29,7 @@ import {
 } from '@/ui';
 import { focusFirstError } from '@/utils/form';
 import Routes from '@/utils/routes';
+import { useUnsaved } from '@/utils/unsaved';
 import { storageUsed } from '@server/feature/dive/dive.rules';
 import {
   DIVE_ROLE_LABELS,
@@ -63,11 +64,11 @@ export const ProfileForm = ({
   const usable = useQuery(usableByDiverQuery(dreadcastId));
   const [draft, setDraft] = useState(() => toProfileDraft(profile));
   const [errors, setErrors] = useState<ProfileErrors>({});
-  const isDirty = useRef(false);
+  const { isUnsaved, isDirty, touch, settle } = useUnsaved();
   const isAlwaysFavorite = isFirst || (profile?.isFavorite ?? false);
 
   const change = (part: Partial<ProfileDraft>) => {
-    isDirty.current = true;
+    touch();
     setDraft((current) => ({ ...current, ...part }));
     setErrors({});
   };
@@ -84,7 +85,7 @@ export const ProfileForm = ({
       { id: profile?.id, payload: result.payload },
       {
         onSuccess: () => {
-          isDirty.current = false;
+          settle();
           void (isOwn
             ? navigate({ to: Routes.ownDiver })
             : navigate({ to: Routes.editDiver, params: { dreadcastId } }));
@@ -107,7 +108,7 @@ export const ProfileForm = ({
       asideFollows
       aside={
         <Panel title="Profil">
-          <LeaveGuard isDirty={() => isDirty.current} />
+          <LeaveGuard isDirty={isDirty} />
           <form
             id={formId}
             className={styles.form}
@@ -205,7 +206,7 @@ export const ProfileForm = ({
                 }}
               />
             )}
-            <FormActions error={save.error?.message}>
+            <FormActions isUnsaved={isUnsaved} error={save.error?.message}>
               <Button type="submit" variant="primary" disabled={save.isPending}>
                 {save.isPending ? 'Enregistrement…' : 'Enregistrer le profil'}
               </Button>
@@ -222,6 +223,7 @@ export const ProfileForm = ({
         <ProgramPicker
           usable={usable}
           isOwn={isOwn}
+          room={storage - storageUsed(programs)}
           loaded={new Map(programs.map(({ id, location }) => [id, location]))}
           isBusy={() => false}
           onLoad={(program, location) =>

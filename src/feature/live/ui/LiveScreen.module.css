@@ -111,8 +111,16 @@
   min-width: 0;
 }
 
-.own {
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
   min-width: 0;
+}
+
+.keys {
+  margin: 0;
+  color: var(--text-secondary);
 }
 
 .aside {
@@ -129,7 +137,8 @@
   }
 }
 
-.briefing {
+/* Opened when it is needed: the journal keeps the room. */
+.fold {
   flex: none;
   max-height: 40dvh;
   padding: var(--space-3) var(--space-4);
@@ -148,6 +157,17 @@
   & p {
     margin: var(--space-2) 0 0;
     white-space: pre-line;
+  }
+
+  /* Who watches changes nothing to the dive: less than the briefing. */
+  &[data-kind='watchers'] {
+    padding: var(--space-2) var(--space-4);
+
+    & summary {
+      color: var(--text-secondary);
+      font-size: var(--type-body);
+      font-weight: 400;
+    }
   }
 }
 
@@ -231,7 +251,7 @@
     }
   }
 
-  .briefing {
+  .fold {
     padding: var(--space-1) var(--space-4);
 
     & summary {

@@ -2,12 +2,14 @@ import { Menu } from '@base-ui/react/menu';
 import { useId } from 'react';
 
 import { formatRoles, shownName } from '../model/live.format';
+import { KEYED } from '../model/live.keys';
 import { isDown } from '../model/live.view';
 import { useLiveAction } from '../services/live.api';
 import styles from './DiverPanel.module.css';
 import { LoadoutDialog } from './LoadoutDialog';
 import { MemberAvatar } from './MemberAvatar';
 import { PvBadge, PvControl } from './Pv';
+import { useLiveKeys } from './useLiveKeys';
 
 import { formatClass } from '@/feature/program';
 import {
@@ -23,6 +25,7 @@ import { withDe } from '@/utils/text';
 import {
   cpuChoices,
   cpuUsed,
+  PV_MAX,
   storageUsed,
 } from '@server/feature/dive/dive.rules';
 import type { LiveMember, LiveProgram } from '@server/feature/live/live.schema';
@@ -40,6 +43,8 @@ interface DiverPanelProps {
   large?: boolean;
   /** The commands of the wounds are at the bottom of the screen instead. */
   hasPvBelow?: boolean;
+  /** The keys act on this panel. */
+  hasKeys?: boolean;
 }
 
 /** A diver in the Matrix: wounds, storage and CPU, programs. */
@@ -52,18 +57,36 @@ export const DiverPanel = ({
   isLost,
   large = false,
   hasPvBelow = false,
+  hasKeys = false,
 }: DiverPanelProps) => {
   const { act, error } = useLiveAction(diveId);
   const { dreadcastId, programs } = member;
   const name = shownName(member);
   const loaded = programs.filter(({ location }) => location === 'embarque');
   const stored = programs.filter(({ location }) => location === 'stocke');
+  const activate = (program: LiveProgram, cpu: number | null) =>
+    act({ action: 'activation', dreadcastId, programId: program.id, cpu });
+
+  useLiveKeys(hasKeys && canAct && !isLost, (key) => {
+    if ('pv' in key) {
+      const pv = member.pv + key.pv;
+      if (pv >= 0 && pv <= PV_MAX) {
+        act({ action: 'pv', dreadcastId, pv });
+      }
+      return;
+    }
+    const program = loaded[key.program];
+    if (program) {
+      activate(program, program.activeCpu === null ? firstCpu(program) : null);
+    }
+  });
 
   return (
     <section
       id={panelId(dreadcastId)}
       // The bar of a phone leads here.
       tabIndex={-1}
+      data-diver={canAct ? dreadcastId : undefined}
       className={styles.panel}
       data-size={large ? 'large' : undefined}
       data-down={isDown(member) || undefined}
@@ -84,7 +107,12 @@ export const DiverPanel = ({
           </div>
         </div>
         {canAct && !hasPvBelow ? (
-          <PvControl member={member} disabled={isLost} onAct={act} />
+          <PvControl
+            member={member}
+            disabled={isLost}
+            hasKeys={hasKeys}
+            onAct={act}
+          />
         ) : (
           <PvBadge pv={member.pv} />
         )}
@@ -109,20 +137,16 @@ export const DiverPanel = ({
       ) : null}
       {loaded.length > 0 ? (
         <ul className={styles.programs} aria-label="Embarqués">
-          {loaded.map((program) => (
+          {loaded.map((program, index) => (
             <li key={program.id} data-active={program.activeCpu !== null}>
               {canAct ? (
                 <ProgramSwitch
                   program={program}
                   disabled={isLost}
-                  onChange={(cpu) =>
-                    act({
-                      action: 'activation',
-                      dreadcastId,
-                      programId: program.id,
-                      cpu,
-                    })
+                  shortcut={
+                    hasKeys && index < KEYED ? String(index + 1) : undefined
                   }
+                  onChange={(cpu) => activate(program, cpu)}
                 />
               ) : (
                 <>
@@ -241,24 +265,41 @@ const ProgramState = ({ program }: { program: LiveProgram }) => (
   </span>
 );
 
+/** What turning it on takes, unless another CPU is chosen. */
+const firstCpu = (program: LiveProgram): number =>
+  cpuChoices(program)[0] ?? program.class;
+
 interface ProgramSwitchProps {
   program: LiveProgram;
   disabled: boolean;
+  /** The key that does the same. */
+  shortcut?: string;
   onChange: (cpu: number | null) => void;
 }
 
-const ProgramSwitch = ({ program, disabled, onChange }: ProgramSwitchProps) => {
+const ProgramSwitch = ({
+  program,
+  disabled,
+  shortcut,
+  onChange,
+}: ProgramSwitchProps) => {
   const choices = cpuChoices(program);
   const id = useId();
   return (
     <>
+      {shortcut ? (
+        <kbd className={styles.key} aria-hidden="true">
+          {shortcut}
+        </kbd>
+      ) : null}
       <label className={styles.row} htmlFor={id}>
         <Switch
           id={id}
+          aria-keyshortcuts={shortcut}
           checked={program.activeCpu !== null}
           disabled={disabled}
           onChange={({ target }) =>
-            onChange(target.checked ? (choices[0] ?? program.class) : null)
+            onChange(target.checked ? firstCpu(program) : null)
           }
         />
         {/* The buttons beside it already say a chosen CPU. */}

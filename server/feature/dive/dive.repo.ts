@@ -16,6 +16,10 @@ import type {
 export interface DiveRepo {
   readonly list: () => Promise<DiveSummary[]>;
   readonly get: (id: string) => Promise<DiveDetail>;
+  /**
+   * With a saved team, or like a dive the caller runs: its members come back
+   * to their places with their loadout, once they accept if they must be asked.
+   */
   readonly create: (payload: CreateDivePayload) => Promise<DiveDetail>;
   readonly update: (
     id: string,

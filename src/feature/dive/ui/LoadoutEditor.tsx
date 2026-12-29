@@ -45,6 +45,7 @@ export const LoadoutEditor = ({ dive, member, isOwn }: LoadoutEditorProps) => {
       <ProgramPicker
         usable={usable}
         isOwn={isOwn}
+        room={storage === null ? null : storage - used}
         loaded={new Map(programs.map(({ id, location }) => [id, location]))}
         isBusy={(programId) =>
           change.isPending &&

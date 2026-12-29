@@ -8,7 +8,8 @@ import styles from './LoadoutDialog.module.css';
 
 import { ProgramPicker, usableProgramsQuery } from '@/feature/dive';
 import { formatClass, type ProgramSummary } from '@/feature/program';
-import { Gauge, Modal, Tag, TextButton } from '@/ui';
+import { Announcement, Gauge, Modal, Tag, TextButton } from '@/ui';
+import { useLineFocus } from '@/utils/focus';
 import { withDe } from '@/utils/text';
 import {
   storageUsed,
@@ -101,6 +102,7 @@ const Correction = ({
   isLost,
 }: LoadoutDialogProps) => {
   const { act, error } = useLiveAction(diveId);
+  const lists = useLineFocus<HTMLDivElement>();
   const { dreadcastId, programs, storage } = member;
   const usable = useQuery(usableProgramsQuery(diveId, dreadcastId));
   const canTouch = (location: ProgramLocation) =>
@@ -109,6 +111,9 @@ const Correction = ({
   const [removed, setRemoved] = useState<LiveProgram | null>(null);
   const isGone =
     removed !== null && !programs.some(({ id }) => id === removed.id);
+  const said =
+    removed &&
+    `${removed.name} est retiré${removed.activeCpu === null ? '' : ' et coupé'}.`;
 
   const remove = (program: LiveProgram) => {
     setRemoved(program);
@@ -132,7 +137,7 @@ const Correction = ({
   };
 
   return (
-    <div className={styles.correction}>
+    <div className={styles.correction} ref={lists} data-lines="">
       <Gauge label="Stockage" used={storageUsed(programs)} max={storage} />
       <div className={styles.lists}>
         {LISTS.map(({ location, title, empty }) => {
@@ -140,8 +145,10 @@ const Correction = ({
             (program) => program.location === location,
           );
           return (
-            <section key={location} aria-label={title}>
-              <h3>{title}</h3>
+            <section key={location} aria-label={title} data-lines="">
+              <h3 data-title="" tabIndex={-1}>
+                {title}
+              </h3>
               {shown.length === 0 ? (
                 <p className={styles.muted}>{empty}</p>
               ) : (
@@ -167,9 +174,12 @@ const Correction = ({
                       </span>
                       {canTouch(location) ? (
                         <TextButton
+                          data-act="remove"
                           aria-label={`${removalLabel(program)} ${program.name}`}
                           disabled={isLost}
-                          onClick={() => remove(program)}
+                          onClick={() => {
+                            remove(program);
+                          }}
                         >
                           {removalLabel(program)}
                         </TextButton>
@@ -182,29 +192,35 @@ const Correction = ({
           );
         })}
       </div>
-      <output className={styles.removed}>
-        {isGone ? (
-          <>
-            <span>
-              {removed.name} est retiré
-              {removed.activeCpu === null ? '' : ' et coupé'}.
-            </span>
-            {removed.readable ? (
-              <TextButton
-                aria-label={`Annuler le retrait ${withDe(removed.name)}`}
-                disabled={isLost}
-                onClick={() => putBack(removed)}
-              >
-                Annuler
-              </TextButton>
-            ) : null}
-          </>
-        ) : null}
-      </output>
+      <Announcement>{isGone ? said : null}</Announcement>
+      {isGone ? (
+        <p className={styles.removed}>
+          {/* Already announced. */}
+          <span aria-hidden="true">{said}</span>
+          {removed.readable ? (
+            <TextButton
+              data-act="undo"
+              aria-label={`Annuler le retrait ${withDe(removed.name)}`}
+              disabled={isLost}
+              onClick={() => {
+                putBack(removed);
+              }}
+            >
+              Annuler
+            </TextButton>
+          ) : null}
+        </p>
+      ) : null}
       <h3>Ajouter un programme</h3>
       <ProgramPicker
         usable={usable}
         isOwn={isOwn}
+        // Beside the implant, nothing takes room.
+        room={
+          isOperator && storage !== null
+            ? storage - storageUsed(programs)
+            : null
+        }
         loaded={new Map(programs.map(({ id, location }) => [id, location]))}
         places={isOperator ? undefined : ['stocke']}
         // A sheet would open under this dialog.

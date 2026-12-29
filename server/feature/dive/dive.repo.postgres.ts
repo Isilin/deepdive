@@ -260,6 +260,16 @@ const joinCrew = async (tx: Tx, id: string, crewId: string) => {
   }
 };
 
+const joinFormerTeam = async (tx: Tx, id: string, sourceId: string) => {
+  const { rows } = await tx.execute(
+    sql`SELECT private.join_former_team(${id}::uuid, ${sourceId}::uuid) AS joined`,
+  );
+  // One they do not run: same answer as one they do not see.
+  if (!rows[0]?.joined) {
+    throw notFound(UNKNOWN_DIVE);
+  }
+};
+
 /**
  * Gives a member their places. Someone else takes the lead they give up, as
  * long as there is someone.
@@ -361,9 +371,13 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
         briefing: payload.briefing,
         created_by: caller.dreadcastId,
       });
-      await (payload.crewId === null
-        ? invite(tx, id, caller.dreadcastId)
-        : joinCrew(tx, id, payload.crewId));
+      if (payload.sourceId) {
+        await joinFormerTeam(tx, id, payload.sourceId);
+      } else if (payload.crewId !== null) {
+        await joinCrew(tx, id, payload.crewId);
+      } else {
+        await invite(tx, id, caller.dreadcastId);
+      }
       return getDetail(tx, caller, id);
     }),
 

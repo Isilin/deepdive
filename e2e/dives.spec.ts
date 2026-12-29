@@ -306,7 +306,11 @@ test('a team is kept and dives again', async ({
 
   await page.goto('/equipes');
   await page.getByRole('link', { name: /^Duo de nuit/ }).click();
+  // Unlike the places of a dive, a team is saved by a button.
+  const unsaved = page.getByText('Modifications non enregistrées');
+  await expect(unsaved).toHaveCount(0);
   await page.getByLabel('Nom', { exact: true }).fill('Duo de jour');
+  await expect(unsaved).toBeVisible();
   await page.getByRole('button', { name: 'Enregistrer l’équipe' }).click();
   await expect(
     page.getByRole('link', { name: /^Duo de jour 1 en attente/ }),
@@ -464,4 +468,56 @@ test('typing is not lost by leaving a form', async ({
   await page.getByRole('link', { name: 'Annuler' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page).toHaveURL('/plongees/nouvelle');
+});
+
+test('programs are found by class and room, and the focus follows', async ({
+  page,
+  context,
+  request,
+}) => {
+  await signInAsNewPlayer(context, request);
+  await keepSheet(page, 'Raie', 'Éclaireur');
+  await createDive(page, 'Au clavier');
+  // A new page says where one is.
+  await expect(heading(page, 'Au clavier')).toBeFocused();
+
+  await page.getByRole('link', { name: 'Choisir mes programmes' }).click();
+  const catalogue = page.getByRole('region', { name: 'Catalogue' });
+  const lines = catalogue.getByRole('listitem');
+  const take = catalogue.getByRole('button', { name: /^Embarquer / });
+  await expect(take.first()).toBeVisible();
+  const all = await lines.count();
+  await catalogue.getByLabel('Classe').selectOption('Classe II');
+  await expect.poll(() => lines.count()).toBeLessThan(all);
+  await expect(lines.filter({ hasNotText: /classe II|coûte 2/ })).toHaveCount(
+    0,
+  );
+
+  // The same button of the next line, the pressed one being gone.
+  const next = await take.nth(1).getAttribute('aria-label');
+  await take.first().focus();
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('button', { name: next ?? '', exact: true }),
+  ).toBeFocused();
+  await expect(page.getByText(/ est embarqué\.$/)).toHaveCount(1);
+
+  // One class left out of three: nothing else of class II fits.
+  await catalogue.getByLabel(/^Tient dans ce qui reste \(1\)/).check();
+  await expect(take).toHaveCount(0);
+  await expect(lines).toHaveCount(1);
+  await catalogue.getByLabel('Classe').selectOption('Toutes classes');
+  await expect(take.first()).toBeVisible();
+  await expect(lines.filter({ hasNotText: /classe I(?!I|V|X)/ })).toHaveCount(
+    1,
+  );
+  await expectNoOverflow(page);
+
+  // The last line gone, its list.
+  await page.getByRole('link', { name: 'Retour à la plongée' }).click();
+  await page.getByRole('button', { name: /^Retirer (?!.*équipe)/ }).focus();
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('heading', { name: 'Embarqués', exact: true }),
+  ).toBeFocused();
 });

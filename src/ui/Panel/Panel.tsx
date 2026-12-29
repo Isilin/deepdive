@@ -15,7 +15,7 @@ export const Panel = ({ title, action, children }: PanelProps) => {
   return (
     <section className={styles.panel} aria-labelledby={id}>
       <div className={styles.header}>
-        <h2 className={styles.title} id={id}>
+        <h2 className={styles.title} id={id} data-title="" tabIndex={-1}>
           {title}
         </h2>
         {action}

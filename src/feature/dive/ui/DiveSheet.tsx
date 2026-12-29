@@ -20,11 +20,13 @@ import { useAuthUser } from '@/feature/auth';
 import { CrewLoader, CrewSaver } from '@/feature/crew';
 import { PlayerPicker } from '@/feature/diver';
 import { Button, ConfirmDialog, Facts, Panel, StatePanel } from '@/ui';
+import { useLineFocus } from '@/utils/focus';
 import Routes from '@/utils/routes';
 
 /** A dive being prepared: its briefing, its team, what each takes along. */
 export const DiveSheet = ({ dive }: { dive: DiveDetail }) => {
   const user = useAuthUser();
+  const team = useLineFocus<HTMLDivElement>();
   const isOwn = ({ dreadcastId }: { dreadcastId: string }) =>
     dreadcastId === user?.dreadcastId;
   const own = dive.members.find(isOwn);
@@ -45,10 +47,15 @@ export const DiveSheet = ({ dive }: { dive: DiveDetail }) => {
           <InvitePanel dive={dive} />
         </div>
       ) : null}
-      <div className={styles.team}>
+      <div className={styles.team} ref={team}>
         {unready ? <ReadySteps dive={dive} own={unready} /> : null}
         {members.length > 0 ? (
-          <ul className={styles.members} aria-label="Équipe">
+          <ul
+            className={styles.members}
+            aria-label="Équipe"
+            data-lines=""
+            tabIndex={-1}
+          >
             {members.map((member) => (
               <MemberCard
                 key={member.dreadcastId}
@@ -115,9 +122,10 @@ const Briefing = ({
 /** Asking someone to come, and who has not answered: what comes first. */
 const InvitePanel = ({ dive }: { dive: DiveDetail }) => {
   const change = useChangeDive(dive.id);
+  const lists = useLineFocus<HTMLDivElement>();
   return (
     <Panel title="Invitations">
-      <div className={styles.fields}>
+      <div className={styles.fields} ref={lists}>
         <PlayerPicker
           label="Inviter un plongeur"
           hint="Il entre dans l’équipe quand il accepte, au poste de son profil favori."

@@ -5,11 +5,13 @@ import { useRef, useState, type FormEvent } from 'react';
 import {
   checkDiveDraft,
   toDiveDraft,
+  toSimilarDraft,
   type DiveDraft,
   type DiveErrors,
 } from '../model/dive.draft';
 import { useSaveDive, type DiveDetail } from '../services/dive.api';
 import styles from './DiveForm.module.css';
+import { FormerTeam } from './FormerTeam';
 
 import { useAuthUser } from '@/feature/auth';
 import { CrewPreview, crewsQuery, ledBy } from '@/feature/crew';
@@ -31,16 +33,24 @@ interface DiveFormProps {
   dive?: DiveDetail;
   /** Team chosen before coming here. */
   initialCrewId?: string;
+  /** Former dive to start from, with its team and what each took along. */
+  source?: DiveDetail;
 }
 
 /** Prepares a dive, or changes its date and briefing. */
-export const DiveForm = ({ dive, initialCrewId = '' }: DiveFormProps) => {
+export const DiveForm = ({
+  dive,
+  initialCrewId = '',
+  source,
+}: DiveFormProps) => {
   const navigate = useNavigate();
   const save = useSaveDive();
   const user = useAuthUser();
-  const { data = [] } = useQuery({ ...crewsQuery, enabled: !dive });
+  const { data = [] } = useQuery({ ...crewsQuery, enabled: !dive && !source });
   const crews = ledBy(data, user?.dreadcastId);
-  const [draft, setDraft] = useState(() => toDiveDraft(dive));
+  const [draft, setDraft] = useState(() =>
+    source ? toSimilarDraft(source) : toDiveDraft(dive),
+  );
   // Read once: the dive refreshes behind the form, which must be refused if
   // someone else changed it meanwhile.
   const [openedAt] = useState(dive?.updatedAt);
@@ -78,7 +88,13 @@ export const DiveForm = ({ dive, initialCrewId = '' }: DiveFormProps) => {
     save.mutate(
       dive && openedAt
         ? { id: dive.id, payload: { ...result.payload, updatedAt: openedAt } }
-        : { payload: { ...result.payload, crewId: crewId || null } },
+        : {
+            payload: {
+              ...result.payload,
+              crewId: source ? null : crewId || null,
+              sourceId: source?.id,
+            },
+          },
       {
         onSuccess: (saved) => {
           isDirty.current = false;
@@ -148,7 +164,8 @@ export const DiveForm = ({ dive, initialCrewId = '' }: DiveFormProps) => {
               />
             )}
           </Field>
-          {!dive && crews.length > 0 ? (
+          {source ? <FormerTeam dive={source} /> : null}
+          {!dive && !source && crews.length > 0 ? (
             <div>
               <Field
                 label="Équipe"
@@ -187,10 +204,10 @@ export const DiveForm = ({ dive, initialCrewId = '' }: DiveFormProps) => {
               ? 'Enregistrer la plongée'
               : 'Créer la plongée'}
         </Button>
-        {dive ? (
+        {dive || source ? (
           <Link
             to={Routes.dive}
-            params={{ id: dive.id }}
+            params={{ id: (dive ?? source)?.id ?? '' }}
             className={buttonClass()}
           >
             Annuler

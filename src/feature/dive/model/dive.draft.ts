@@ -42,11 +42,19 @@ export const toDiveDraft = (dive?: DiveDetail): DiveDraft => ({
   briefing: dive?.briefing ?? '',
 });
 
+/** The next one, like a former dive: only its date is another. */
+export const toSimilarDraft = (source: DiveDetail): DiveDraft => ({
+  ...toDiveDraft(source),
+  date: '',
+});
+
 const tooLong = (max: number) => `Raccourcissez : ${max} caractères au plus.`;
 
 export const checkDiveDraft = (
   draft: DiveDraft,
-): { payload: Omit<CreateDivePayload, 'crewId'> } | { errors: DiveErrors } => {
+):
+  | { payload: Omit<CreateDivePayload, 'crewId' | 'sourceId'> }
+  | { errors: DiveErrors } => {
   const errors: DiveErrors = {};
   const name = draft.name.trim();
   const objective = draft.objective.trim();

@@ -1,23 +1,27 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 
 import styles from './ProgramPicker.module.css';
 
 import {
   formatClass,
   programsQuery,
+  toRoman,
   type ProgramSummary,
 } from '@/feature/program';
 import {
+  Announcement,
   Button,
   QueryState,
   SelectInput,
   SheetLink,
   StatePanel,
+  Switch,
   Tag,
   TextButton,
   TextInput,
 } from '@/ui';
+import { useLineFocus } from '@/utils/focus';
 import { matchesSearch } from '@/utils/text';
 import type { ProgramLocation } from '@server/feature/dive/dive.rules';
 import { PROGRAM_TYPES } from '@server/feature/program/program.rules';
@@ -34,6 +38,8 @@ interface ProgramPickerProps {
   isOwn: boolean;
   /** Where each program already taken along is. */
   loaded: ReadonlyMap<string, ProgramLocation>;
+  /** Classes their implant still holds; null: unknown, or it does not matter. */
+  room: number | null;
   /** During the dive, a diver only adds beside their implant. */
   places?: ReadonlyArray<ProgramLocation>;
   isBusy: (programId: string) => boolean;
@@ -72,6 +78,7 @@ const Catalogue = ({
   programs,
   isOwn,
   loaded,
+  room,
   places = ['embarque', 'stocke'],
   isBusy,
   onLoad,
@@ -83,12 +90,25 @@ const Catalogue = ({
 }) => {
   const [search, setSearch] = useState('');
   const [type, setType] = useState('');
+  const [cost, setCost] = useState('');
+  const [isFitting, setIsFitting] = useState(false);
+  const fittingId = useId();
+  const list = useLineFocus<HTMLElement>();
+  /** The last one taken along from here. */
+  const [taken, setTaken] = useState<ProgramSummary | null>(null);
+  const takenTo = taken && loaded.get(taken.id);
   /** Whose effect is read whole. */
   const [unfolded, setUnfolded] = useState<string | null>(null);
 
   const matching = programs.filter(
     (program) =>
       (type === '' || program.type === type) &&
+      (cost === '' || program.class === Number(cost)) &&
+      // One already taken stays in sight: its room is counted.
+      (!isFitting ||
+        room === null ||
+        program.class <= room ||
+        loaded.has(program.id)) &&
       matchesSearch(search, [
         program.name,
         program.type,
@@ -107,30 +127,71 @@ const Catalogue = ({
   const clear = () => {
     setSearch('');
     setType('');
+    setCost('');
+    setIsFitting(false);
   };
 
   return (
-    <section className={styles.catalogue} aria-label="Catalogue">
-      <search className={styles.filters} data-filters="">
-        <TextInput
-          type="search"
-          aria-label="Chercher un programme"
-          placeholder="Nom, effet, auteur"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        <SelectInput
-          aria-label="Type"
-          value={type}
-          onChange={(event) => setType(event.target.value)}
-        >
-          <option value="">Tous types</option>
-          {PROGRAM_TYPES.map((value) => (
-            <option key={value}>{value}</option>
-          ))}
-        </SelectInput>
-        {status}
+    <section
+      className={styles.catalogue}
+      aria-label="Catalogue"
+      data-lines=""
+      tabIndex={-1}
+      ref={list}
+    >
+      <search className={styles.search}>
+        <div className={styles.filters}>
+          <TextInput
+            type="search"
+            aria-label="Chercher un programme"
+            placeholder="Nom, effet, auteur"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+          <SelectInput
+            aria-label="Type"
+            value={type}
+            onChange={(event) => setType(event.target.value)}
+          >
+            <option value="">Tous types</option>
+            {PROGRAM_TYPES.map((value) => (
+              <option key={value}>{value}</option>
+            ))}
+          </SelectInput>
+          {status}
+        </div>
+        <div className={styles.more}>
+          <SelectInput
+            aria-label="Classe"
+            value={cost}
+            onChange={(event) => setCost(event.target.value)}
+          >
+            <option value="">Toutes classes</option>
+            {[...new Set(programs.map((program) => program.class))]
+              .sort((a, b) => a - b)
+              .map((value) => (
+                <option key={value} value={value}>
+                  Classe {toRoman(value)}
+                </option>
+              ))}
+          </SelectInput>
+          {room === null ? null : (
+            <label className={styles.fitting} htmlFor={fittingId}>
+              <Switch
+                id={fittingId}
+                checked={isFitting}
+                onChange={({ target }) => setIsFitting(target.checked)}
+              />
+              Tient dans ce qui reste ({Math.max(0, room)})
+            </label>
+          )}
+        </div>
       </search>
+      <Announcement>
+        {taken && takenTo
+          ? `${taken.name} est ${takenTo === 'embarque' ? 'embarqué' : 'stocké'}.`
+          : null}
+      </Announcement>
       {children}
       {isOwn ? null : (
         <p className={styles.note}>
@@ -211,9 +272,13 @@ const Catalogue = ({
                     ).map((place) => (
                       <TextButton
                         key={place.location}
+                        data-act={place.location}
                         aria-label={`${place.label} ${program.name}`}
                         disabled={isBusy(program.id)}
-                        onClick={() => onLoad(program, place.location)}
+                        onClick={() => {
+                          setTaken(program);
+                          onLoad(program, place.location);
+                        }}
                       >
                         {place.label}
                       </TextButton>

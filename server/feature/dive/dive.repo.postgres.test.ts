@@ -636,3 +636,74 @@ describe('row level security', () => {
     expect(teams.map((member) => member.player_id)).toEqual(['10002', '10004']);
   });
 });
+
+describe('a dive like another', () => {
+  const taken = (dive: DiveDetail, { dreadcastId }: Caller) =>
+    dive.members
+      .find((member) => member.dreadcastId === dreadcastId)
+      ?.programs.map(({ name, location }) => `${name} ${location}`);
+  const places = ({ members }: DiveDetail) =>
+    members.map(({ name, roles }) => [name, roles]);
+  const answers = (caller: Caller) => makeInvitationRepo(testDb.db, caller);
+
+  it('brings the team back in its places, with its loadouts', async () => {
+    const source = await team();
+    const kept = await program(alice, 'libre', 'Gardé');
+    const lost = await program(carl, 'perso', 'Repris');
+    await programs(carl).give(lost, alice.dreadcastId);
+    await as(alice).load(source, alice.dreadcastId, kept, 'embarque');
+    await as(alice).load(source, alice.dreadcastId, lost, 'embarque');
+    await as(carl).load(source, carl.dreadcastId, kept, 'stocke');
+    await programs(carl).takeBack(lost, alice.dreadcastId);
+
+    const next = await as(alice).create(payload({ sourceId: source }));
+    expect(places(next)).toEqual(places(await as(alice).get(source)));
+    expect(next.guests).toEqual([]);
+    // What its author took back stays behind.
+    expect(taken(next, alice)).toEqual(['Gardé embarque']);
+    expect(taken(next, carl)).toEqual(['Gardé stocke']);
+    // The former dive is as it was.
+    expect(taken(await as(alice).get(source), alice)).toHaveLength(2);
+  });
+
+  it('asks those who must be, who find their loadout on accepting', async () => {
+    const stranger = user('10006');
+    await createPlayer(testDb, stranger.dreadcastId, { name: 'Fanny' });
+    const source = await team();
+    await as(alice).addMember(source, stranger.dreadcastId);
+    await answers(stranger).answerDive(source, true);
+    await as(alice).setRoles(source, stranger.dreadcastId, ['soutien']);
+    const blade = await program(alice, 'libre', 'Rappel');
+    await as(stranger).load(source, stranger.dreadcastId, blade, 'embarque');
+
+    const { id, members, guests } = await as(alice).create(
+      payload({ sourceId: source }),
+    );
+    expect(members).toHaveLength(3);
+    expect(guests).toMatchObject([{ name: 'Fanny', roles: ['soutien'] }]);
+    await answers(stranger).answerDive(id, true);
+    const joined = await as(alice).get(id);
+    expect(places(joined).at(-1)).toEqual(['Fanny', ['soutien']]);
+    expect(taken(joined, stranger)).toEqual(['Rappel embarque']);
+
+    // Its source deleted, an invitation still holds.
+    const { id: orphan } = await as(alice).create(
+      payload({ sourceId: source }),
+    );
+    await as(alice).remove(source);
+    await answers(stranger).answerDive(orphan, true);
+    expect(taken(await as(alice).get(orphan), stranger)).toEqual([]);
+  });
+
+  it('is for those who run the former one', async () => {
+    const source = await team();
+    for (const caller of [carl, dana]) {
+      await expect(
+        as(caller).create(payload({ sourceId: source })),
+      ).rejects.toMatchObject(refused(404));
+    }
+    const next = await as(bob).create(payload({ sourceId: source }));
+    expect(next.creator?.name).toBe('Bob');
+    expect(next.members).toHaveLength(3);
+  });
+});

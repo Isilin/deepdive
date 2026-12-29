@@ -42,6 +42,8 @@ interface LiveLayoutProps {
   /** One panel instead of the whole team. */
   only?: ReactNode;
   panel: (member: LiveMember) => ReactNode;
+  /** Under the panels. */
+  note?: ReactNode;
   aside: ReactNode;
   /** No menu of the app above it on a phone. */
   isPublic?: boolean;
@@ -56,6 +58,7 @@ export const LiveLayout = ({
   lostNote,
   only,
   panel,
+  note,
   aside,
   isPublic = false,
 }: LiveLayoutProps) => {
@@ -121,19 +124,22 @@ export const LiveLayout = ({
             } as CSSProperties
           }
         >
-          {only ? (
-            <div className={styles.own}>{only}</div>
-          ) : divers.length > 0 ? (
-            <div className={styles.team}>{divers.map(panel)}</div>
-          ) : (
-            <StatePanel title="Personne dans la Matrice">
-              <p>
-                {live.members.length > 0
-                  ? 'L’équipe ne compte que des opérateurs.'
-                  : 'Il n’y a plus personne dans l’équipe.'}
-              </p>
-            </StatePanel>
-          )}
+          <div className={styles.main}>
+            {only ? (
+              only
+            ) : divers.length > 0 ? (
+              <div className={styles.team}>{divers.map(panel)}</div>
+            ) : (
+              <StatePanel title="Personne dans la Matrice">
+                <p>
+                  {live.members.length > 0
+                    ? 'L’équipe ne compte que des opérateurs.'
+                    : 'Il n’y a plus personne dans l’équipe.'}
+                </p>
+              </StatePanel>
+            )}
+            {note}
+          </div>
           <div className={styles.aside}>{aside}</div>
         </div>
       </PageBody>

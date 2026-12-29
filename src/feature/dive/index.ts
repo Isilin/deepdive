@@ -28,7 +28,13 @@ export { DiveSheet } from './ui/DiveSheet';
 export { Guests, LateJoin } from './ui/Guests';
 export { LoadoutEditor } from './ui/LoadoutEditor';
 export { LoadoutLists } from './ui/LoadoutLists';
-export { ObservationPanel, Observers, Watchers } from './ui/Observation';
+export {
+  isWatched,
+  ObservationPanel,
+  Observers,
+  WatchersDetails,
+  watchersLine,
+} from './ui/Observation';
 export { OutcomeChoice, OutcomeSelect, OutcomeTag } from './ui/Outcome';
 export { PlaceSelects } from './ui/PlaceSelects';
 export { ProgramPicker } from './ui/ProgramPicker';

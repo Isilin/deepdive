@@ -1,10 +1,27 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { DiveForm } from '@/feature/dive';
+import { DiveForm, DivePage } from '@/feature/dive';
 import { PageBody, PageHeader } from '@/ui';
 
 const NewDivePage = () => {
-  const { equipe } = Route.useSearch();
+  const { equipe, plongee } = Route.useSearch();
+  if (plongee) {
+    return (
+      <DivePage id={plongee} managersOnly>
+        {(source) => (
+          <>
+            <PageHeader
+              title="Plongée semblable"
+              subtitle={`Reprise de «\u00A0${source.name}\u00A0»`}
+            />
+            <PageBody>
+              <DiveForm key={source.id} source={source} />
+            </PageBody>
+          </>
+        )}
+      </DivePage>
+    );
+  }
   return (
     <>
       <PageHeader title="Nouvelle plongée" />
@@ -16,8 +33,13 @@ const NewDivePage = () => {
 };
 
 export const Route = createFileRoute('/plongees/nouvelle')({
-  /** Saved team to start from. */
-  validateSearch: (search: Record<string, unknown>): { equipe?: string } =>
-    typeof search.equipe === 'string' ? { equipe: search.equipe } : {},
+  /** Saved team or former dive to start from. */
+  validateSearch: ({
+    equipe,
+    plongee,
+  }: Record<string, unknown>): { equipe?: string; plongee?: string } => ({
+    ...(typeof equipe === 'string' ? { equipe } : {}),
+    ...(typeof plongee === 'string' ? { plongee } : {}),
+  }),
   component: NewDivePage,
 });

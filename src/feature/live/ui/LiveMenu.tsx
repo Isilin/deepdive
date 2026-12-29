@@ -87,7 +87,7 @@ export const LiveMenu = ({
               setAsking('reset');
             }}
           >
-            Remettre à zéro
+            Revenir à la préparation
           </MenuDangerItem>
         </MenuPopup>
       </Menu.Root>
@@ -107,18 +107,18 @@ export const LiveMenu = ({
       <ConfirmDialog
         open={asking === 'reset'}
         onOpenChange={close}
-        title="Remettre la plongée à zéro ?"
-        confirmLabel="Remettre à zéro"
+        title="Revenir à la préparation ?"
+        confirmLabel="Revenir à la préparation"
         isDestructive
-        pendingLabel="Remise à zéro…"
+        pendingLabel="Retour en préparation…"
         isPending={reset.isPending}
         error={reset.error?.message}
         onConfirm={() => reset.mutate()}
       >
         <p>
-          Elle revient en préparation pour toute l’équipe. Le timer, les PV, les
-          échanges et le journal sont perdus ; les corrections de l’équipe et
-          des chargements restent.
+          Le direct s’arrête pour toute l’équipe. Le timer, les PV, les échanges
+          et le journal sont perdus ; les corrections de l’équipe et des
+          chargements restent.
         </p>
       </ConfirmDialog>
     </>

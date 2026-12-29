@@ -83,12 +83,27 @@
   margin-top: var(--space-3);
 
   & li {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0 var(--space-3);
     border-top: 1px solid var(--border-subtle);
   }
+}
+
+/* In the margin: the programs do not move when the keys change panel. */
+.key {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  display: grid;
+  width: var(--space-4);
+  height: var(--control-height);
+  place-items: center;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--type-caption);
 }
 
 .row {
@@ -297,6 +312,11 @@
 
   & .row {
     min-height: 52px;
+  }
+
+  & .key {
+    width: var(--space-5);
+    height: 52px;
   }
 
   & .name {

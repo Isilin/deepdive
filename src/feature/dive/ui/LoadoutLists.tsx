@@ -5,7 +5,8 @@ import type { DiveProgram } from '../services/dive.api';
 import styles from './Loadout.module.css';
 
 import { formatClass } from '@/feature/program';
-import { Gauge, SheetLink, Tag, TextButton } from '@/ui';
+import { Announcement, Gauge, SheetLink, Tag, TextButton } from '@/ui';
+import { useLineFocus } from '@/utils/focus';
 import { withDe } from '@/utils/text';
 import {
   storageUsed,
@@ -33,6 +34,9 @@ const LISTS: ReadonlyArray<{
   },
 ];
 
+/** Said of a program that has just come there. */
+const STATE = { embarque: 'embarqué', stocke: 'stocké' } as const;
+
 interface LoadoutListsProps {
   programs: ReadonlyArray<DiveProgram>;
   /** null: unknown. */
@@ -55,12 +59,22 @@ export const LoadoutLists = ({
   cpu,
   actions,
 }: LoadoutListsProps) => {
+  const lists = useLineFocus<HTMLDivElement>();
   /** The last one taken out, as it was. */
   const [removed, setRemoved] = useState<DiveProgram | null>(null);
   const isGone =
-    removed !== null && !programs.some(({ id }) => id === removed.id);
+    removed !== null && !programs.some((program) => program.id === removed.id);
+  /** The last one moved, and where to. */
+  const [moved, setMoved] = useState<Pick<
+    DiveProgram,
+    'id' | 'location'
+  > | null>(null);
+  const arrived = programs.find(
+    (program) =>
+      program.id === moved?.id && program.location === moved.location,
+  );
   return (
-    <div className={styles.loadout}>
+    <div className={styles.loadout} ref={lists} data-lines="">
       <div className={styles.capacity}>
         <Gauge label="Stockage" used={storageUsed(programs)} max={storage} />
         <p className={styles.cpu}>
@@ -73,8 +87,10 @@ export const LoadoutLists = ({
             (program) => program.location === location,
           );
           return (
-            <div key={location} className={styles.location}>
-              <h3>{title}</h3>
+            <div key={location} className={styles.location} data-lines="">
+              <h3 data-title="" tabIndex={-1}>
+                {title}
+              </h3>
               {shown.length === 0 ? (
                 <p className={styles.empty}>{empty}</p>
               ) : (
@@ -85,16 +101,22 @@ export const LoadoutLists = ({
                       {actions ? (
                         <span className={styles.actions}>
                           <TextButton
+                            data-act="move"
                             aria-label={`${move.label} ${program.name}`}
                             disabled={actions.isBusy?.(program)}
-                            onClick={() => actions.onMove(program, move.to)}
+                            onClick={() => {
+                              setMoved({ id: program.id, location: move.to });
+                              actions.onMove(program, move.to);
+                            }}
                           >
                             {move.label}
                           </TextButton>
                           <TextButton
+                            data-act="remove"
                             aria-label={`Retirer ${program.name}`}
                             disabled={actions.isBusy?.(program)}
                             onClick={() => {
+                              setMoved(null);
                               setRemoved(program);
                               actions.onRemove(program);
                             }}
@@ -112,13 +134,22 @@ export const LoadoutLists = ({
         })}
       </div>
       {actions ? (
-        <output className={styles.removed}>
+        <>
+          <Announcement>
+            {arrived
+              ? `${arrived.name} est ${STATE[arrived.location]}.`
+              : isGone
+                ? `${removed.name} est retiré.`
+                : null}
+          </Announcement>
           {isGone ? (
-            <>
-              <span>{removed.name} est retiré.</span>
+            <p className={styles.removed}>
+              {/* Already announced. */}
+              <span aria-hidden="true">{removed.name} est retiré.</span>
               {/* Personal to someone else, they could not take it back. */}
               {removed.usable && removed.readable ? (
                 <TextButton
+                  data-act="undo"
                   aria-label={`Annuler le retrait ${withDe(removed.name)}`}
                   onClick={() => {
                     setRemoved(null);
@@ -128,9 +159,9 @@ export const LoadoutLists = ({
                   Annuler
                 </TextButton>
               ) : null}
-            </>
+            </p>
           ) : null}
-        </output>
+        </>
       ) : null}
     </div>
   );

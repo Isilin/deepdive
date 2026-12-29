@@ -60,7 +60,8 @@ export const diveRoutes = (
     method: 'post',
     path: '/dives',
     tags,
-    description: 'Prepares a dive, with a saved team or the player alone.',
+    description:
+      'Prepares a dive: with a saved team, like a former dive, or the player alone.',
     middleware: guards,
     request: { body: jsonBody(CreateDivePayload) },
     responses: {

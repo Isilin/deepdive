@@ -32,7 +32,12 @@ export const GuestList = ({
   }
   return (
     <>
-      <ul className={styles.list} aria-label={label}>
+      <ul
+        className={styles.list}
+        aria-label={label}
+        data-lines=""
+        tabIndex={-1}
+      >
         {guests.map(({ dreadcastId, name, roles, status }) => (
           <li key={dreadcastId} aria-label={name}>
             <span className={styles.who}>
@@ -47,6 +52,7 @@ export const GuestList = ({
             <span className={styles.actions}>
               {status === 'pending' ? null : (
                 <TextButton
+                  data-act="invite"
                   aria-label={`Inviter ${name} de nouveau`}
                   disabled={change.isPending}
                   onClick={() =>
@@ -60,6 +66,7 @@ export const GuestList = ({
                 </TextButton>
               )}
               <TextButton
+                data-act="uninvite"
                 aria-label={`Retirer l’invitation de ${name}`}
                 disabled={change.isPending}
                 onClick={() =>

@@ -152,6 +152,14 @@
   gap: var(--space-3);
 }
 
+.unsaved {
+  color: var(--warning);
+
+  &:empty {
+    display: none;
+  }
+}
+
 .failure {
   max-width: 65ch;
   margin: 0;

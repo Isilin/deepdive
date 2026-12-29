@@ -144,6 +144,32 @@ test('a dive is lived by its operator and a diver', async ({
     ),
   ).toBeVisible();
 
+  // By the keyboard, where there is one: on the panel chosen last.
+  const off = page.getByRole('button', {
+    name: 'Désactiver les raccourcis clavier',
+  });
+  if (await off.isVisible()) {
+    await theirs.getByRole('heading', { name: persona }).click();
+    await expect(page.getByText(`Au clavier, pour ${persona}`)).toBeVisible();
+    const first = theirs.getByRole('switch').first();
+    const wasOn = await first.isChecked();
+    await page.keyboard.press('1');
+    await expect(first).toBeChecked({ checked: !wasOn });
+    await page.keyboard.press('1');
+    await expect(first).toBeChecked({ checked: wasOn });
+    await page.keyboard.press('s');
+    await expect(own.getByText('2 / 3 PV')).toBeVisible();
+    await page.keyboard.press('b');
+    await expect(own.getByText('1 / 3 PV')).toBeVisible();
+    // Nothing by mistake once it is off, nor in a dialog.
+    await off.click();
+    await page.keyboard.press('b');
+    await expect(
+      page.getByText('Raccourcis clavier désactivés.'),
+    ).toBeVisible();
+    await expect(theirs.getByText('1 / 3 PV')).toBeVisible();
+  }
+
   // Only the operator swaps; the active program stops.
   await expect(
     diver.page.getByRole('button', { name: /^Échanger/ }),
@@ -169,10 +195,12 @@ test('a dive is lived by its operator and a diver', async ({
   ).toHaveAttribute('aria-pressed', 'true');
 
   await page.getByRole('button', { name: 'Organiser' }).click();
-  await page.getByRole('menuitem', { name: 'Remettre à zéro' }).click();
+  await page
+    .getByRole('menuitem', { name: 'Revenir à la préparation' })
+    .click();
   await page
     .getByRole('dialog')
-    .getByRole('button', { name: 'Remettre à zéro' })
+    .getByRole('button', { name: 'Revenir à la préparation' })
     .click();
   await expect(
     page.getByRole('button', { name: 'Lancer la plongée' }),
@@ -264,7 +292,9 @@ test('what was forgotten is corrected during the dive', async ({
     .getByRole('button', { name: 'Couper et retirer Neon Edge' })
     .click();
   await expect(
-    dialog.getByText('Neon Edge est retiré et coupé.'),
+    dialog.getByRole('status').filter({
+      hasText: 'Neon Edge est retiré et coupé.',
+    }),
   ).toBeVisible();
   await expect(own.getByRole('switch', { name: /Neon Edge/ })).toHaveCount(0);
   await dialog

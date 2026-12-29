@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
-import { isOwnEvent } from '../model/live.format';
+import { isOwnEvent, shownName } from '../model/live.format';
 import { defaultView, diversOf, type LiveView } from '../model/live.view';
 import { useLive, useLiveAction } from '../services/live.api';
 import { CloseButton } from './CloseButton';
@@ -12,10 +12,16 @@ import { LiveMenu } from './LiveMenu';
 import styles from './LiveScreen.module.css';
 import { PvControl } from './Pv';
 import { TeamSummary } from './TeamSummary';
+import { useChosenPanel, useKeysChoice } from './useLiveKeys';
 
 import { useAuthUser } from '@/feature/auth';
-import { diveQuery, Watchers } from '@/feature/dive';
-import { PageBody, PageHeader, QueryState } from '@/ui';
+import {
+  diveQuery,
+  isWatched,
+  WatchersDetails,
+  watchersLine,
+} from '@/feature/dive';
+import { PageBody, PageHeader, QueryState, TextButton } from '@/ui';
 import { COMPACT, PHONE, useMediaQuery } from '@/utils/media';
 import type { LiveMember } from '@server/feature/live/live.schema';
 
@@ -35,6 +41,8 @@ export const LiveScreen = ({ id, name, view, onView }: LiveScreenProps) => {
   const isPhone = useMediaQuery(PHONE);
   const isCompact = useMediaQuery(COMPACT);
   const { query, live, isLost, receivedAt } = useLive(id);
+  const keys = useKeysChoice();
+  const chosen = useChosenPanel();
 
   // Someone closed the dive, took it back to its preparation or deleted it.
   const isOver = live === null;
@@ -63,6 +71,14 @@ export const LiveScreen = ({ id, name, view, onView }: LiveScreenProps) => {
   );
   const shown = own ? (view ?? defaultView(own)) : 'equipe';
   const others = divers.filter((member) => member !== own);
+  const canAct = (member: LiveMember) => member === own || live.access.loadAll;
+  /** The keys act on the last panel used, or on one's own. */
+  const keyed =
+    shown === 'moi'
+      ? own
+      : (divers.find(
+          (member) => member.dreadcastId === chosen && canAct(member),
+        ) ?? own);
 
   const panel = (member: LiveMember, large = false) => (
     <DiverPanel
@@ -70,11 +86,12 @@ export const LiveScreen = ({ id, name, view, onView }: LiveScreenProps) => {
       diveId={id}
       member={member}
       isOwn={member === own}
-      canAct={member === own || live.access.loadAll}
+      canAct={canAct(member)}
       canSwap={live.access.loadAll}
       isLost={isLost}
       large={large}
       hasPvBelow={large && isPhone}
+      hasKeys={keys.hasKeyboard && keys.isOn && member === keyed}
     />
   );
 
@@ -103,13 +120,23 @@ export const LiveScreen = ({ id, name, view, onView }: LiveScreenProps) => {
       lostNote="Les commandes reviendront avec elle."
       only={shown === 'moi' && own ? panel(own, true) : null}
       panel={(member) => panel(member)}
+      note={
+        keys.hasKeyboard && divers.some(canAct) ? (
+          <KeysNote
+            name={keyed && keyed !== own ? shownName(keyed) : undefined}
+            isIdle={!keyed}
+            isOn={keys.isOn}
+            onChoose={keys.choose}
+          />
+        ) : null
+      }
       aside={
         <>
           {shown === 'moi' && others.length > 0 ? (
             <TeamSummary members={others} />
           ) : null}
           {live.objective || live.briefing ? (
-            <details className={styles.briefing}>
+            <details className={styles.fold}>
               <summary>Briefing</summary>
               {live.objective ? <p>{live.objective}</p> : null}
               {live.briefing ? <p>{live.briefing}</p> : null}
@@ -121,12 +148,46 @@ export const LiveScreen = ({ id, name, view, onView }: LiveScreenProps) => {
               isOwn: isOwnEvent(event),
             }))}
           />
-          <Watchers dive={live} />
+          {isWatched(live) ? (
+            <details className={styles.fold} data-kind="watchers">
+              <summary>{watchersLine(live)}</summary>
+              <WatchersDetails dive={live} />
+            </details>
+          ) : null}
         </>
       }
     />
   );
 };
+
+/** What the keys do, for whom, and how to be rid of them. */
+const KeysNote = ({
+  name,
+  isIdle,
+  isOn,
+  onChoose,
+}: {
+  /** Someone else's panel. */
+  name?: string;
+  /** No panel chosen yet. */
+  isIdle: boolean;
+  isOn: boolean;
+  onChoose: (isOn: boolean) => void;
+}) => (
+  <p className={styles.keys}>
+    {isOn
+      ? `Au clavier${name ? `, pour ${name}` : ''}\u00A0: ${
+          isIdle ? 'cliquez sur un panneau, puis ' : ''
+        }1 à 9 allume ou coupe un programme, B retire un PV, S en rend un. `
+      : 'Raccourcis clavier désactivés. '}
+    <TextButton
+      aria-label={`${isOn ? 'Désactiver' : 'Activer'} les raccourcis clavier`}
+      onClick={() => onChoose(!isOn)}
+    >
+      {isOn ? 'Désactiver' : 'Activer'}
+    </TextButton>
+  </p>
+);
 
 /** One's own wounds, wherever the page is: noted with the thumb. */
 const OwnPv = ({

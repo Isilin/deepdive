@@ -37,6 +37,13 @@ export const RecordMenu = ({ dive }: { dive: DiveDetail }) => {
           <Menu.LinkItem
             className={menuItemClass}
             closeOnClick
+            render={<Link to={Routes.newDive} search={{ plongee: id }} />}
+          >
+            Préparer une plongée semblable
+          </Menu.LinkItem>
+          <Menu.LinkItem
+            className={menuItemClass}
+            closeOnClick
             render={<Link to={Routes.editDive} params={{ id }} />}
           >
             Modifier la plongée

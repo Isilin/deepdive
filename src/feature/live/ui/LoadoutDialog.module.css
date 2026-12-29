@@ -55,10 +55,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0 var(--space-3);
-
-  &:empty {
-    display: none;
-  }
+  margin: 0;
 }
 
 .muted {

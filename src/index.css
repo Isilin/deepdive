@@ -44,6 +44,12 @@ a {
   outline-offset: 2px;
 }
 
+/* Focused to say where one is, not to be pressed. */
+[data-title]:focus,
+[data-lines]:focus {
+  outline: none;
+}
+
 ::selection {
   color: var(--text-strong);
   background: var(--selection);

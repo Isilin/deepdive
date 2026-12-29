@@ -15,6 +15,7 @@ import {
 } from '@/feature/dive';
 import { PlayerPicker } from '@/feature/diver';
 import { Modal, QueryState, TextButton } from '@/ui';
+import { useLineFocus } from '@/utils/focus';
 
 interface TeamDialogProps {
   id: string;
@@ -51,13 +52,14 @@ const Team = ({ id }: { id: string }) => {
 const Members = ({ dive }: { dive: DiveDetail }) => {
   const user = useAuthUser();
   const change = useChangeDive(dive.id);
+  const lists = useLineFocus<HTMLDivElement>();
   /** Kept while its dialog closes. */
   const [leaving, setLeaving] = useState<DiveDetail['members'][number]>();
   const [isRemoving, setIsRemoving] = useState(false);
   const name = leaving?.name;
 
   return (
-    <div className={styles.team}>
+    <div className={styles.team} ref={lists}>
       <PlayerPicker
         label="Inviter un plongeur"
         hint="Il entre en plongée dès qu’il accepte, avec 3 PV et sans programme."
@@ -75,7 +77,12 @@ const Members = ({ dive }: { dive: DiveDetail }) => {
         </p>
       ) : null}
       <Guests dive={dive} />
-      <ul className={styles.members} aria-label="Équipe">
+      <ul
+        className={styles.members}
+        aria-label="Équipe"
+        data-lines=""
+        tabIndex={-1}
+      >
         {dive.members.map((member) => {
           const isOwn = member.dreadcastId === user?.dreadcastId;
           return (
@@ -84,6 +91,7 @@ const Members = ({ dive }: { dive: DiveDetail }) => {
                 <b>{member.name}</b>
                 {isOwn ? null : (
                   <TextButton
+                    data-act="remove"
                     aria-label={`Retirer ${member.name} de l’équipe`}
                     onClick={() => {
                       setLeaving(member);

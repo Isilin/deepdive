@@ -12,6 +12,7 @@ import { ShareLink } from './ShareLink';
 import { useAuthUser } from '@/feature/auth';
 import { PlayerPicker } from '@/feature/diver';
 import { Button, Panel, TextButton } from '@/ui';
+import { useLineFocus } from '@/utils/focus';
 import Routes from '@/utils/routes';
 
 type Watched = Pick<DiveDetail, 'id' | 'access' | 'observers' | 'isShared'>;
@@ -31,14 +32,21 @@ export const Observers = ({ dive }: { dive: DiveDetail }) => {
   const change = useChangeDive(dive.id);
   const remove = useRemoveObserver(dive.id);
   const error = change.error ?? remove.error;
+  const lists = useLineFocus<HTMLDivElement>();
   return (
-    <div className={styles.observers}>
+    <div className={styles.observers} ref={lists}>
       {dive.observers.length > 0 ? (
-        <ul className={styles.list} aria-label="Observateurs">
+        <ul
+          className={styles.list}
+          aria-label="Observateurs"
+          data-lines=""
+          tabIndex={-1}
+        >
           {dive.observers.map(({ dreadcastId, name }) => (
             <li key={dreadcastId}>
               <b>{name}</b>
               <TextButton
+                data-act="remove"
                 aria-label={`Retirer l’observateur ${name}`}
                 disabled={remove.isPending}
                 onClick={() => {
@@ -81,51 +89,71 @@ export const Observers = ({ dive }: { dive: DiveDetail }) => {
 };
 
 /** For the others: the team knows who watches, an observer may leave. */
-export const Watchers = ({ dive }: { dive: Watched }) => {
+const Watchers = ({ dive }: { dive: Watched }) =>
+  isWatched(dive) ? (
+    <Panel title="Observateurs">
+      {dive.access.observe ? (
+        <p className={styles.observing}>Vous observez cette plongée.</p>
+      ) : null}
+      <WatchersDetails dive={dive} />
+    </Panel>
+  ) : null;
+
+export const isWatched = ({ observers, isShared }: Watched) =>
+  observers.length > 0 || isShared;
+
+/** "1 observateur, lien actif": all the team needs during the dive. */
+export const watchersLine = ({ access, observers, isShared }: Watched) => {
+  if (access.observe) {
+    return 'Vous observez cette plongée';
+  }
+  const count = observers.length;
+  return [
+    count === 0 ? null : `${count} observateur${count > 1 ? 's' : ''}`,
+    isShared ? (count === 0 ? 'Lien actif' : 'lien actif') : null,
+  ]
+    .filter((part) => part !== null)
+    .join(', ');
+};
+
+/** Who watches, by which link, and the way out for an observer. */
+export const WatchersDetails = ({ dive }: { dive: Watched }) => {
   const navigate = useNavigate();
   const user = useAuthUser();
   const remove = useRemoveObserver(dive.id);
   const { access, observers, isShared } = dive;
-  if (observers.length === 0 && !isShared) {
-    return null;
-  }
   return (
-    <Panel title="Observateurs">
-      <div className={styles.observers}>
-        {access.observe ? (
-          <p>
-            Vous observez cette plongée : vous voyez ce que voit l’équipe, sans
-            rien changer.
-          </p>
-        ) : null}
-        {observers.length > 0 ? (
-          <p>{observers.map(({ name }) => name).join(', ')}</p>
-        ) : null}
-        {isShared ? (
-          <p className={styles.muted}>
-            La plongée se regarde aussi par un lien, sans compte. Le briefing
-            reste à l’équipe.
-          </p>
-        ) : null}
-        {access.observe && user ? (
-          <Button
-            disabled={remove.isPending}
-            onClick={() =>
-              remove.mutate(user.dreadcastId, {
-                onSuccess: () =>
-                  void navigate({ to: Routes.dives, replace: true }),
-              })
-            }
-          >
-            Ne plus observer
-          </Button>
-        ) : null}
-        {remove.error ? (
-          <p className={styles.error} role="alert">
-            {remove.error.message}
-          </p>
-        ) : null}
-      </div>
-    </Panel>
+    <div className={styles.observers}>
+      {access.observe ? (
+        <p>Vous voyez ce que voit l’équipe, sans rien changer.</p>
+      ) : null}
+      {observers.length > 0 ? (
+        <p>{observers.map(({ name }) => name).join(', ')}</p>
+      ) : null}
+      {isShared ? (
+        <p className={styles.muted}>
+          La plongée se regarde aussi par un lien, sans compte. Le briefing
+          reste à l’équipe.
+        </p>
+      ) : null}
+      {access.observe && user ? (
+        <Button
+          disabled={remove.isPending}
+          onClick={() =>
+            remove.mutate(user.dreadcastId, {
+              onSuccess: () =>
+                void navigate({ to: Routes.dives, replace: true }),
+            })
+          }
+        >
+          Ne plus observer
+        </Button>
+      ) : null}
+      {remove.error ? (
+        <p className={styles.error} role="alert">
+          {remove.error.message}
+        </p>
+      ) : null}
+    </div>
   );
 };

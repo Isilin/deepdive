@@ -176,6 +176,10 @@ const DivePayload = z.object({
 export const CreateDivePayload = DivePayload.extend({
   /** Team to start from; null: the creator alone. */
   crewId: z.uuid().nullable(),
+  /** Dive to start from instead: its team, and what each took along. */
+  sourceId: z.uuid().optional(),
+}).refine(({ crewId, sourceId }) => crewId === null || !sourceId, {
+  message: 'A team or a dive to start from, not both',
 });
 export type CreateDivePayload = z.infer<typeof CreateDivePayload>;
 

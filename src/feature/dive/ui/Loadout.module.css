@@ -129,9 +129,5 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0 var(--space-3);
-  margin-top: var(--space-3);
-
-  &:empty {
-    display: none;
-  }
+  margin: var(--space-3) 0 0;
 }

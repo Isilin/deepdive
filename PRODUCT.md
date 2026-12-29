@@ -134,6 +134,8 @@ promesse.
 - Créateur, chef et opérateur administrent la plongée : équipe, postes, timer, clôture, compte rendu.
 - Une plongée lancée peut revenir en préparation ; son timer, ses PV et son journal sont alors perdus.
   Une plongée clôturée peut se rouvrir ; seule son issue est à redonner.
+- Une plongée terminée sert de modèle à la suivante : même équipe, mêmes postes, mêmes chargements. Les
+  règles d'invitation restent les mêmes.
 - Issue d'une plongée, donnée à la clôture ou plus tard, jamais obligatoire : réussite, réussite
   partielle, échec, repli, interrompue, sans objectif.
 - Aucun maximum fixe de plongeurs, de programmes embarqués ou de programmes stockés.

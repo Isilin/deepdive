@@ -2,7 +2,7 @@ export {
   parseProgramFilters,
   type ProgramFilters,
 } from './model/program.filters';
-export { formatClass } from './model/program.format';
+export { formatClass, toRoman } from './model/program.format';
 export {
   programQuery,
   programsQuery,
