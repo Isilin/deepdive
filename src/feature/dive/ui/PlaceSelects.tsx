@@ -11,7 +11,7 @@ import { heirsOf, SuccessorField } from './SuccessorField';
 
 import { useAuthUser } from '@/feature/auth';
 import { RoleSelects } from '@/feature/diver';
-import { ConfirmDialog } from '@/ui';
+import { ConfirmDialog, ErrorText } from '@/ui';
 import { isLeader } from '@server/feature/dive/dive.rules';
 import type { DiveRole } from '@server/feature/diver/diver.rules';
 
@@ -88,9 +88,7 @@ export const PlaceSelects = ({ dive, member }: PlaceSelectsProps) => {
         }}
       />
       {change.error && !asked ? (
-        <p className={styles.error} role="alert">
-          {change.error.message}
-        </p>
+        <ErrorText className={styles.error}>{change.error.message}</ErrorText>
       ) : null}
       <ConfirmDialog
         open={asked !== null}

@@ -173,7 +173,7 @@ Do:
 - Écrire le mot ou le chiffre à côté de chaque couleur d'état.
 - Donner 44px à ce qui se touche sur un écran tactile.
 
-Components (45): Button, PageHeader, PageBody, StatePanel, Modal, Panel, Columns, Facts, Gauge, RoleSelects, Avatar, PlayerAvatar, SidePanel, Sheet, SheetLink, SortHead, SortMenu, CrewPreview, FormerTeam, Invitations, ViewNav, TextButton, ReadySteps, GlossarySheet, Fiche de plongée, Écran de direct, TeamAlerts, Plongée terminée (+24 more in .impeccable/design-full.md)
+Components (51): Button, PageHeader, PageBody, StatePanel, Modal, Panel, Columns, Facts, Fields, Stack, ErrorText, Note, ListPanel, Unseen, Gauge, RoleSelects, Avatar, PlayerAvatar, SidePanel, Sheet, SheetLink, SortHead, SortMenu, CrewPreview, FormerTeam, Invitations, ViewNav, TextButton, ReadySteps, GlossarySheet, Fiche de plongée, Écran de direct, TeamAlerts, Plongée terminée (+24 more in .impeccable/design-full.md)
 Map: src/styles/theme.css
 Map: src/utils/media.ts
 Map: src/ui/Icon

@@ -2,6 +2,7 @@ import { Link, useLocation } from '@tanstack/react-router';
 import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
 
 import { LogoMark } from '../Icon';
+import { Unseen } from '../Unseen';
 import styles from './AppShell.module.css';
 
 import Routes from '@/utils/routes';
@@ -75,9 +76,9 @@ export const AppShell = ({
                     <span className={styles.waiting} aria-hidden="true">
                       {waiting}
                     </span>
-                    <span className={styles.unseen}>
+                    <Unseen>
                       {waiting > 1 ? `${waiting} invitations` : '1 invitation'}
-                    </span>
+                    </Unseen>
                   </>
                 ) : null}
               </Link>

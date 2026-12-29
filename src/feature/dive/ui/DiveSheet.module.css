@@ -12,7 +12,7 @@
   grid-template-columns: 320px minmax(0, 1fr);
   align-items: start;
   gap: var(--space-4);
-  max-width: 1200px;
+  max-width: var(--page-width);
 }
 
 /* Nobody to invite: no empty row, nor its two gaps. */
@@ -58,14 +58,13 @@
 }
 
 .objective,
-.briefing,
-.muted {
+.briefing {
   margin: var(--space-4) 0 0;
   overflow-wrap: anywhere;
 }
 
 .objective {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .briefing {
@@ -73,14 +72,8 @@
   white-space: pre-line;
 }
 
-.muted {
-  color: var(--text-secondary);
-}
-
-.fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+.nothing {
+  margin-top: var(--space-4);
 }
 
 .alerts {
@@ -92,11 +85,6 @@
   color: var(--warning);
   background: var(--warning-surface);
   list-style: none;
-}
-
-.error {
-  margin: 0;
-  color: var(--danger);
 }
 
 .end {

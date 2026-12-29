@@ -45,30 +45,16 @@
 }
 
 .note {
-  max-width: 65ch;
-  margin: 0;
-  color: var(--text-secondary);
+  max-width: var(--measure);
 }
 
 .list {
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius);
-  background: var(--surface);
-  list-style: none;
-
   & li {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
     padding: 10px var(--space-4);
-  }
-
-  & li + li {
-    border-top: 1px solid var(--border-subtle);
   }
 }
 
@@ -89,7 +75,7 @@
   & button,
   & b {
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 
   & button {

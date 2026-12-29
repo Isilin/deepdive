@@ -3,6 +3,8 @@ import { useChangeDive, type DiveMember } from '../services/dive.api';
 import styles from './Loadout.module.css';
 import { LoadoutLists } from './LoadoutLists';
 
+import { ErrorText } from '@/ui';
+
 interface LoadoutProps {
   diveId: string;
   member: DiveMember;
@@ -52,11 +54,7 @@ export const Loadout = ({ diveId, member, canLoad }: LoadoutProps) => {
             : undefined
         }
       />
-      {change.error ? (
-        <p className={styles.error} role="alert">
-          {change.error.message}
-        </p>
-      ) : null}
+      <ErrorText className={styles.error}>{change.error?.message}</ErrorText>
     </div>
   );
 };

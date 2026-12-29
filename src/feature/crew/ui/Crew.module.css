@@ -5,12 +5,6 @@
   max-width: 860px;
 }
 
-.fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-}
-
 .people {
   margin: 0;
   padding: 0;
@@ -37,7 +31,7 @@
 
 .person {
   min-width: 0;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   overflow-wrap: anywhere;
 }
 
@@ -69,7 +63,7 @@
 .group {
   margin: var(--space-5) 0 var(--space-3);
   font-size: var(--type-title);
-  font-weight: 650;
+  font-weight: var(--weight-title);
 
   &:first-child {
     margin-top: 0;
@@ -81,8 +75,7 @@
 }
 
 .error {
-  margin: var(--space-2) 0 0;
-  color: var(--danger);
+  margin-top: var(--space-2);
 }
 
 .inline {
@@ -109,18 +102,7 @@
 }
 
 .list {
-  max-width: 1200px;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius);
-  background: var(--surface);
-  list-style: none;
-
-  & li + li {
-    border-top: 1px solid var(--border-subtle);
-  }
+  max-width: var(--page-width);
 }
 
 .row {
@@ -130,7 +112,7 @@
   padding: var(--space-3) var(--space-4);
   color: var(--text-secondary);
   text-decoration: none;
-  transition: background-color 120ms ease;
+  transition: background-color var(--duration-color) ease;
 
   &:hover {
     background: var(--surface-interactive);
@@ -143,7 +125,7 @@
 
 .name {
   color: var(--text-primary);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   overflow-wrap: anywhere;
 }
 

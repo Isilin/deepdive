@@ -44,8 +44,8 @@
   & h2 {
     margin: 0;
     font-size: var(--type-title);
-    font-weight: 650;
-    line-height: 1.3;
+    font-weight: var(--weight-title);
+    line-height: var(--leading-title);
   }
 
   & p {
@@ -68,8 +68,7 @@
 }
 
 .error {
-  margin: var(--space-3) 0 0;
-  color: var(--danger);
+  margin-top: var(--space-3);
 }
 
 .programs,
@@ -148,7 +147,7 @@
 
 .programs [data-active='true'] .name {
   color: var(--text-strong);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .kind {
@@ -192,15 +191,6 @@
   }
 }
 
-.hidden {
-  position: absolute;
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .choices {
   display: flex;
   flex: none;
@@ -218,7 +208,7 @@
     border-radius: var(--small-radius);
     color: var(--text-primary);
     background: transparent;
-    font-weight: 600;
+    font-weight: var(--weight-strong);
     cursor: pointer;
 
     &:hover:not(:disabled) {
@@ -269,23 +259,6 @@
     align-items: center;
     gap: var(--space-3);
     min-height: 32px;
-  }
-}
-
-.swap {
-  flex: none;
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  color: var(--link);
-  background: none;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-
-  &:disabled {
-    color: var(--text-secondary);
-    cursor: not-allowed;
   }
 }
 
@@ -350,17 +323,16 @@
 
     & button {
       width: 48px;
-      height: 44px;
+      height: var(--touch-target);
     }
   }
 
-  .swap,
   .stored li {
-    min-height: 44px;
+    min-height: var(--touch-target);
   }
 
   .sheet {
-    width: 44px;
-    height: 44px;
+    width: var(--touch-target);
+    height: var(--touch-target);
   }
 }

@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  max-width: 1200px;
+  max-width: var(--page-width);
   margin-bottom: var(--space-4);
 
   & input {
@@ -17,7 +17,7 @@
 
 .table {
   container-type: inline-size;
-  max-width: 1200px;
+  max-width: var(--page-width);
   overflow: hidden;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius);
@@ -60,7 +60,7 @@
 .row {
   color: inherit;
   text-decoration: none;
-  transition: background-color 120ms ease;
+  transition: background-color var(--duration-color) ease;
 
   &:hover,
   &[aria-current] {
@@ -80,7 +80,7 @@
 }
 
 .name {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .persona,
@@ -95,7 +95,7 @@
 
   & b {
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 }
 
@@ -119,11 +119,6 @@
 
 .secret {
   margin: var(--space-3) 0 0;
-  color: var(--text-secondary);
-}
-
-.muted {
-  margin: 0;
   color: var(--text-secondary);
 }
 
@@ -170,19 +165,6 @@
     gap: var(--space-1) var(--space-2);
     overflow-wrap: anywhere;
   }
-}
-
-.programs h2 {
-  margin: 0 0 var(--space-3);
-  font-size: var(--type-title);
-  font-weight: 650;
-  line-height: 1.3;
-}
-
-.form {
-  display: grid;
-  gap: 20px;
-  min-width: 0;
 }
 
 @media (max-width: 760px) {

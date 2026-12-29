@@ -75,7 +75,7 @@
   display: flex;
   justify-content: space-between;
   gap: var(--space-3);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .id {
@@ -88,6 +88,5 @@
 }
 
 .error {
-  margin: var(--space-4) 0 0;
-  color: var(--danger);
+  margin-top: var(--space-4);
 }

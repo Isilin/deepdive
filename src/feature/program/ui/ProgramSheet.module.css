@@ -6,11 +6,11 @@
     margin: 0 0 var(--space-1);
     color: var(--text-secondary);
     font-size: var(--type-body);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 
   & p {
-    max-width: 65ch;
+    max-width: var(--measure);
     margin: 0;
     overflow-wrap: anywhere;
     white-space: pre-line;
@@ -23,11 +23,6 @@
   max-height: 360px;
   margin-bottom: 20px;
   border-radius: var(--small-radius);
-}
-
-.muted {
-  margin: 0;
-  color: var(--text-secondary);
 }
 
 .authors {
@@ -61,7 +56,7 @@
 
   & b {
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 }
 
@@ -75,7 +70,7 @@ summary.version {
 }
 
 .changes {
-  max-width: 65ch;
+  max-width: var(--measure);
   margin: var(--space-1) 0 0;
   white-space: pre-line;
 }
@@ -99,13 +94,12 @@ summary.version {
   & h3 {
     margin: 0 0 var(--space-2);
     font-size: var(--type-body);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
+}
 
-  & > p {
-    margin: 0 0 var(--space-3);
-    color: var(--text-secondary);
-  }
+.about {
+  margin-bottom: var(--space-3);
 }
 
 .people {
@@ -133,23 +127,6 @@ summary.version {
   }
 }
 
-.remove {
-  flex: none;
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  color: var(--link);
-  background: none;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-
-  &:disabled {
-    color: var(--text-secondary);
-    cursor: progress;
-  }
-}
-
 .byName {
   display: flex;
   align-items: flex-end;
@@ -162,12 +139,5 @@ summary.version {
 }
 
 .error {
-  margin: var(--space-3) 0 0;
-  color: var(--danger);
-}
-
-@media (max-width: 760px), (pointer: coarse) {
-  .remove {
-    min-height: 44px;
-  }
+  margin-top: var(--space-3);
 }

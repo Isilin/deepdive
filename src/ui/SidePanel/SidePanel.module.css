@@ -29,8 +29,8 @@
 .title {
   margin: 0;
   font-size: var(--type-page);
-  font-weight: 650;
-  line-height: 1.3;
+  font-weight: var(--weight-title);
+  line-height: var(--leading-title);
   overflow-wrap: anywhere;
 }
 

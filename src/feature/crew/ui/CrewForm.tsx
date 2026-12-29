@@ -30,7 +30,9 @@ import {
   Button,
   buttonClass,
   ConfirmDialog,
+  ErrorText,
   Field,
+  Fields,
   FormActions,
   LeaveGuard,
   Panel,
@@ -95,7 +97,7 @@ export const CrewForm = ({ crew }: { crew?: Crew }) => {
     <form className={styles.form} noValidate onSubmit={submit}>
       <LeaveGuard isDirty={isDirty} />
       <Panel title="Équipe">
-        <div className={styles.fields} ref={lists}>
+        <Fields ref={lists}>
           <Field label="Nom" error={errors.name}>
             {(control) => (
               <TextInput
@@ -170,13 +172,9 @@ export const CrewForm = ({ crew }: { crew?: Crew }) => {
               excluded={members.map(({ dreadcastId }) => dreadcastId)}
               onPick={add}
             />
-            {errors.members ? (
-              <p className={styles.error} role="alert">
-                {errors.members}
-              </p>
-            ) : null}
+            <ErrorText className={styles.error}>{errors.members}</ErrorText>
           </div>
-        </div>
+        </Fields>
       </Panel>
       <FormActions
         isUnsaved={isUnsaved}

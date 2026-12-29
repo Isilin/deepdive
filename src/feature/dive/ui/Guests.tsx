@@ -4,7 +4,7 @@ import { waitingGuests } from '../model/dive.team';
 import { useChangeDive, type DiveDetail } from '../services/dive.api';
 import styles from './Guests.module.css';
 
-import { Switch, Tag, TextButton } from '@/ui';
+import { ErrorText, Switch, Tag, TextButton } from '@/ui';
 import { DIVE_ROLE_LABELS } from '@server/feature/diver/diver.rules';
 
 const STATUS = {
@@ -79,11 +79,7 @@ export const GuestList = ({
           </li>
         ))}
       </ul>
-      {change.error ? (
-        <p className={styles.error} role="alert">
-          {change.error.message}
-        </p>
-      ) : null}
+      <ErrorText>{change.error?.message}</ErrorText>
     </>
   );
 };
@@ -128,11 +124,7 @@ export const LateJoin = ({ dive }: { dive: DiveDetail }) => {
           }
         />
       </label>
-      {change.error ? (
-        <p className={styles.error} role="alert">
-          {change.error.message}
-        </p>
-      ) : null}
+      <ErrorText>{change.error?.message}</ErrorText>
     </>
   );
 };

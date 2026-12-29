@@ -7,7 +7,7 @@
 .timer {
   color: var(--text-strong);
   font-size: var(--type-timer);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   line-height: 1.1;
 }
 

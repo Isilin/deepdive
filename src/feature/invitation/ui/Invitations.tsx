@@ -11,7 +11,7 @@ import styles from './Invitations.module.css';
 
 import { CrewPreview } from '@/feature/crew';
 import { formatDiveDate } from '@/feature/dive';
-import { Button, Panel, QueryState } from '@/ui';
+import { Button, ErrorText, Note, Panel, QueryState } from '@/ui';
 import Routes from '@/utils/routes';
 import {
   DIVE_ROLE_LABELS,
@@ -182,9 +182,9 @@ const Invitation = ({
     <li aria-label={name}>
       <div className={styles.what}>
         <p className={styles.name}>{name}</p>
-        <p className={styles.muted}>
+        <Note>
           {[about, from && `Invitation de ${from}`].filter(Boolean).join(' · ')}
-        </p>
+        </Note>
         {children}
       </div>
       <div className={styles.answers}>
@@ -214,11 +214,7 @@ const Invitation = ({
           Accepter
         </Button>
       </div>
-      {answer.error ? (
-        <p className={styles.error} role="alert">
-          {answer.error.message}
-        </p>
-      ) : null}
+      <ErrorText className={styles.error}>{answer.error?.message}</ErrorText>
     </li>
   );
 };

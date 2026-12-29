@@ -12,7 +12,7 @@ import { Loadout } from './Loadout';
 import styles from './LoadoutEditor.module.css';
 import { ProgramPicker } from './ProgramPicker';
 
-import { Columns, Gauge, Panel } from '@/ui';
+import { Columns, ErrorText, Gauge, Panel } from '@/ui';
 import { useIsPast } from '@/utils/scroll';
 
 interface LoadoutEditorProps {
@@ -66,11 +66,7 @@ export const LoadoutEditor = ({ dive, member, isOwn }: LoadoutEditorProps) => {
           </div>
         }
       >
-        {change.error ? (
-          <p className={styles.error} role="alert">
-            {change.error.message}
-          </p>
-        ) : null}
+        <ErrorText>{change.error?.message}</ErrorText>
       </ProgramPicker>
     </Columns>
   );

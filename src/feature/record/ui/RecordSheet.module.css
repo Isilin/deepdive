@@ -3,7 +3,7 @@
   grid-template-columns: 320px minmax(0, 1fr);
   align-items: start;
   gap: var(--space-4);
-  max-width: 1200px;
+  max-width: var(--page-width);
 }
 
 .aside,
@@ -15,14 +15,14 @@
 
 .objective {
   margin: 0 0 var(--space-4);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   overflow-wrap: anywhere;
 }
 
 .heading {
   margin: var(--space-5) 0 var(--space-2);
   font-size: var(--type-body);
-  font-weight: 650;
+  font-weight: var(--weight-title);
 }
 
 .team {
@@ -44,7 +44,7 @@
   }
 
   & b {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 }
 

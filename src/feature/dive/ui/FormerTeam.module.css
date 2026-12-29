@@ -2,7 +2,7 @@
   & h3 {
     margin: 0;
     font-size: var(--type-body);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 
   & ul {
@@ -28,7 +28,7 @@
   }
 
   & p {
-    max-width: 65ch;
+    max-width: var(--measure);
     margin: 0;
     overflow-wrap: anywhere;
   }

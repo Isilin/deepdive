@@ -14,7 +14,14 @@ import styles from './DiveList.module.css';
 import { OutcomeTag } from './Outcome';
 
 import { useAuthUser } from '@/feature/auth';
-import { buttonClass, QueryState, SortHead, SortMenu, StatePanel } from '@/ui';
+import {
+  buttonClass,
+  ListPanel,
+  QueryState,
+  SortHead,
+  SortMenu,
+  StatePanel,
+} from '@/ui';
 import Routes from '@/utils/routes';
 import { DIVE_ROLE_LABELS } from '@server/feature/diver/diver.rules';
 
@@ -78,11 +85,11 @@ export const DiveList = ({ all = false, sort, onSort }: DiveListProps) => {
             }).map((group) => (
               <section key={group.title}>
                 <h2>{group.title}</h2>
-                <ul className={styles.list}>
+                <ListPanel>
                   {group.dives.map((dive) => (
                     <DiveRow key={dive.id} dive={dive} />
                   ))}
-                </ul>
+                </ListPanel>
               </section>
             ))}
           </div>

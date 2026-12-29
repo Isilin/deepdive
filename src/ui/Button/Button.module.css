@@ -7,13 +7,13 @@
   padding: 0 var(--space-4);
   border: 1px solid transparent;
   border-radius: var(--small-radius);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
+    background-color var(--duration-color) ease,
+    border-color var(--duration-color) ease;
 
   &:disabled {
     cursor: progress;
@@ -69,6 +69,6 @@
 
 @media (max-width: 760px), (pointer: coarse) {
   .text {
-    min-height: 44px;
+    min-height: var(--touch-target);
   }
 }

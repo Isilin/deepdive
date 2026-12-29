@@ -19,6 +19,7 @@ import {
   CheckField,
   Columns,
   Field,
+  fieldsClass,
   FormActions,
   Gauge,
   LeaveGuard,
@@ -111,7 +112,7 @@ export const ProfileForm = ({
           <LeaveGuard isDirty={isDirty} />
           <form
             id={formId}
-            className={styles.form}
+            className={fieldsClass}
             noValidate
             onSubmit={submit}
           >

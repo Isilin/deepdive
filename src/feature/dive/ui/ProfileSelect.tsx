@@ -6,7 +6,7 @@ import { useChangeDive, type DiveMember } from '../services/dive.api';
 import styles from './ProfileSelect.module.css';
 
 import { diverQuery } from '@/feature/diver';
-import { ConfirmDialog, SelectInput, Tag } from '@/ui';
+import { ConfirmDialog, ErrorText, SelectInput, Tag } from '@/ui';
 import { withDe } from '@/utils/text';
 import { DIVE_ROLE_LABELS } from '@server/feature/diver/diver.rules';
 
@@ -66,9 +66,7 @@ export const ProfileSelect = ({ diveId, member }: ProfileSelectProps) => {
         <Tag tone="warning">Profil non favori</Tag>
       ) : null}
       {change.error && asked === null ? (
-        <p className={styles.error} role="alert">
-          {change.error.message}
-        </p>
+        <ErrorText className={styles.error}>{change.error.message}</ErrorText>
       ) : null}
       <ConfirmDialog
         open={asked !== null}

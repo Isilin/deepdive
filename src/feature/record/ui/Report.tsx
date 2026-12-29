@@ -10,6 +10,7 @@ import {
   Field,
   FormActions,
   LeaveGuard,
+  Note,
   Panel,
   TextArea,
   TextButton,
@@ -25,7 +26,7 @@ export const ReportPanel = ({ report }: { report: string }) => (
     {report ? (
       <p className={styles.text}>{report}</p>
     ) : (
-      <p className={styles.empty}>Pas de compte rendu pour l’instant.</p>
+      <Note className={styles.empty}>Pas de compte rendu pour l’instant.</Note>
     )}
   </Panel>
 );
@@ -76,10 +77,10 @@ export const ReportEditor = ({ dive }: { dive: DiveDetail }) => {
             <p className={styles.text}>{dive.report}</p>
           ) : (
             <>
-              <p className={styles.empty}>
+              <Note className={styles.empty}>
                 Notez à chaud ce que l’équipe a ramené, ce qu’elle a perdu et ce
                 qu’elle fera autrement.
-              </p>
+              </Note>
               <Button
                 ref={opener}
                 variant="primary"

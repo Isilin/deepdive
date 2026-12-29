@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useId, type ReactNode, type Ref } from 'react';
 
 import styles from './Panel.module.css';
 
@@ -55,8 +55,17 @@ export const Columns = ({
   );
 };
 
-export const Stack = ({ children }: { children: ReactNode }) => (
-  <div className={styles.stack}>{children}</div>
+/** Blocks one under the other. */
+export const Stack = ({
+  ref,
+  children,
+}: {
+  ref?: Ref<HTMLDivElement>;
+  children: ReactNode;
+}) => (
+  <div className={styles.stack} ref={ref}>
+    {children}
+  </div>
 );
 
 interface FactsProps {

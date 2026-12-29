@@ -12,8 +12,8 @@
     margin: 0;
     padding: 0 var(--space-4) var(--space-2);
     font-size: var(--type-title);
-    font-weight: 650;
-    line-height: 1.3;
+    font-weight: var(--weight-title);
+    line-height: var(--leading-title);
   }
 }
 

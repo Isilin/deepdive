@@ -2,7 +2,7 @@ import type { LiveAction } from '../model/live.actions';
 import { shownName } from '../model/live.format';
 import styles from './Pv.module.css';
 
-import { MinusIcon, PlusIcon } from '@/ui';
+import { MinusIcon, PlusIcon, Unseen } from '@/ui';
 import { PV_MAX } from '@server/feature/dive/dive.rules';
 import type { LiveMember } from '@server/feature/live/live.schema';
 
@@ -21,7 +21,7 @@ export const PvBadge = ({
     data-size={compact ? 'compact' : undefined}
   >
     {pv} / {PV_MAX}
-    <span className={styles.unit}> PV</span>
+    {compact ? <Unseen> PV</Unseen> : ' PV'}
   </span>
 );
 
