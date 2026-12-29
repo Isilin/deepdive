@@ -13,27 +13,27 @@ const GROUPS: ReadonlyArray<{
       {
         word: 'UBA',
         meaning:
-          'Les points qui décident de votre stockage et de votre CPU. Les UBA naturels viennent de la race et des implants ; l’équipement en ajoute.',
+          'Unités de Base Académique. Une mesure des capacités naturelles de votre clone dans différents domaines.',
       },
       {
         word: 'Stockage',
         meaning:
-          'Les classes de programmes que votre implant peut porter. Il compte tous vos UBA : rien sous 150, 10 classes à partir de 501.',
+          'La place disponible pour embarquer des programmes en plongée. Il dépend des UBA informatiques, en incluant les modifications d’équipement. On compte par «\u00A0classes\u00A0» de programme.',
       },
       {
         word: 'CPU',
         meaning:
-          'Les classes de programmes actifs en même temps. Il ne compte que les UBA naturels : rien sous 150, 4 classes à partir de 259.',
+          'La puissance de calcul brut de votre clone en plongée. Elle dépend directement de vos UBA naturels.',
       },
       {
         word: 'Profil',
         meaning:
-          'Un poste, un bonus d’équipement et des programmes, gardés ensemble. Le favori se charge quand vous entrez dans une plongée.',
+          'Une configuration complète pour la plongée\u00A0: un poste dans l’équipe, une sélection de programmes et les bonus d’un set d’équipements.',
       },
       {
         word: 'Persona',
         meaning:
-          'Votre nom dans la Matrice. C’est un secret : dans l’équipe, seul l’opérateur le voit, du lancement à la clôture.',
+          'Votre identité dans la Matrice. Elle protège votre identité réelle. Gardez secret le lien entre les deux.',
       },
     ],
   },
@@ -43,7 +43,7 @@ const GROUPS: ReadonlyArray<{
       {
         word: 'Classe',
         meaning:
-          'Ce qu’un programme prend de stockage, et de CPU quand il est actif. Une plage comme I-III n’est qu’indicative : son coût est écrit à côté.',
+          'Une catégorie de puissance. Un même programme aura des performances différentes d’une classe à une autre.',
       },
       {
         word: 'CPU variable',
@@ -63,7 +63,7 @@ const GROUPS: ReadonlyArray<{
       {
         word: 'Non validé',
         meaning:
-          'Son auteur n’a pas déclaré qu’il est validé par le compilateur. L’app le signale, elle ne l’interdit pas.',
+          'Programme expérimental qui n’a pas passé les Compilateurs. Son utilisation peut donner des résultats inattendus.',
       },
     ],
   },
@@ -72,22 +72,21 @@ const GROUPS: ReadonlyArray<{
     words: [
       {
         word: 'PV',
-        meaning:
-          'Trois au départ. À 0, l’app le montre à toute l’équipe, mais ne coupe rien.',
+        meaning: 'État de santé du plongeur.',
       },
       {
         word: 'Opérateur',
         meaning:
-          'Il reste hors de la Matrice et peut agir pour tous. Il n’a ni PV ni programmes.',
+          'Il reste hors de la Matrice pour veiller sur les plongeurs, les monitorer et les assister.',
       },
       {
         word: 'Chef de plongée',
         meaning:
-          'Un plongeur qui, en plus de son poste, organise la plongée avec son créateur et l’opérateur.',
+          'Un plongeur qui prend les décisions et donne les consignes durant la plongée.',
       },
       {
         word: 'Observateur',
-        meaning: 'Il suit la plongée sans rien y changer.',
+        meaning: 'Il ne participe pas activement à la plongée.',
       },
     ],
   },
