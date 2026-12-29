@@ -1,6 +1,7 @@
 import { Dialog } from '@base-ui/react/dialog';
 import type { PropsWithChildren } from 'react';
 
+import { buttonClass } from '../Button';
 import { CloseIcon } from '../Icon';
 import styles from './Modal.module.css';
 
@@ -43,9 +44,9 @@ interface CloseProps {
   disabled?: boolean;
 }
 
-/** Text button of the footer, next to the dialog's action. */
+/** Secondary button of the footer, next to the dialog's action. */
 Modal.Close = ({ label = 'Annuler', disabled }: CloseProps) => (
-  <Dialog.Close className={styles.close} disabled={disabled}>
+  <Dialog.Close className={buttonClass('secondary')} disabled={disabled}>
     {label}
   </Dialog.Close>
 );
