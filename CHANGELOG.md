@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/Isilin/deepdive/compare/v0.4.0...v0.5.0) (2026-12-30)
+
+
+### Features
+
+* **ui:** answer every gesture, and keep the background still ([#41](https://github.com/Isilin/deepdive/issues/41)) ([6a66cc8](https://github.com/Isilin/deepdive/commit/6a66cc877322439dc6a6ff77395932f0c1daa0fb))
+
 ## [0.4.0](https://github.com/Isilin/deepdive/compare/v0.3.2...v0.4.0) (2026-12-30)
 
 
