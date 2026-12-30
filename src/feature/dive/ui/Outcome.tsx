@@ -1,7 +1,7 @@
 import { useDiveStep, type DiveDetail } from '../services/dive.api';
 import styles from './Outcome.module.css';
 
-import { ChoiceGroup, Field, SelectInput, Tag } from '@/ui';
+import { ChoiceGroup, ChoiceSelect, Field, Tag } from '@/ui';
 import {
   DIVE_OUTCOME_LABELS,
   DIVE_OUTCOMES,
@@ -77,15 +77,14 @@ export const OutcomeSelect = ({
         error={step.error?.message}
       >
         {(control) => (
-          <SelectInput
+          <ChoiceSelect
             {...control}
             value={outcome ?? ''}
-            disabled={step.isPending}
-            onChange={({ target }) =>
+            onChoose={(chosen) =>
               step.mutate({
                 step: 'outcome',
                 outcome:
-                  DIVE_OUTCOMES.find((value) => value === target.value) ?? null,
+                  DIVE_OUTCOMES.find((value) => value === chosen) ?? null,
               })
             }
           >
@@ -95,7 +94,7 @@ export const OutcomeSelect = ({
                 {DIVE_OUTCOME_LABELS[value]}
               </option>
             ))}
-          </SelectInput>
+          </ChoiceSelect>
         )}
       </Field>
     </div>

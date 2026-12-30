@@ -27,7 +27,10 @@ export const PlaceSelects = ({ dive, member }: PlaceSelectsProps) => {
   /** Places that need an answer first. */
   const [asked, setAsked] = useState<DiveRole[] | null>(null);
   const [chosen, setChosen] = useState('');
-  /** What was just chosen, shown until the dive says so itself. */
+  /**
+   * What was just chosen, shown until the dive says so itself. One may choose
+   * again meanwhile: the orders go one after the other.
+   */
   const [saving, setSaving] = useState<{
     from: DiveMember;
     roles: DiveRole[];
@@ -75,8 +78,11 @@ export const PlaceSelects = ({ dive, member }: PlaceSelectsProps) => {
     <>
       <RoleSelects
         name={name}
-        roles={saving?.from === member ? saving.roles : roles}
-        disabled={change.isPending}
+        roles={
+          saving && (change.isPending || saving.from === member)
+            ? saving.roles
+            : roles
+        }
         onChange={(next) => {
           change.reset();
           if (heirs(next).length > 0 || resigns(next)) {

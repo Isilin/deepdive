@@ -35,7 +35,7 @@ export const recordQuery = (id: string, endedAt: string) =>
   });
 
 /** Watched from afar: a little behind the team is fine. */
-const LIVE_REFRESH = 2_000;
+export const LIVE_REFRESH = 2_000;
 const WAITING_REFRESH = 10_000;
 /** A silent network never answers: past this, the connection is lost. */
 const TIMEOUT = 6_000;
@@ -54,19 +54,20 @@ const view = ({ live, ...shared }: SharedDive): SharedView => ({
 });
 
 /** null: no such link, or it was cut. */
+export const sharedKey = (token: string) => ['shared', token] as const;
+
 export const sharedDiveQuery = (queryClient: QueryClient, token: string) =>
   queryOptions({
-    queryKey: ['shared', token],
+    queryKey: sharedKey(token),
     staleTime: 0,
     // As the live screen of the team: offline, it says so.
     networkMode: 'always',
     retry: 1,
     retryDelay: 1_000,
     queryFn: async ({ signal }): Promise<SharedView | null> => {
-      const known = queryClient.getQueryData<SharedView | null>([
-        'shared',
-        token,
-      ]);
+      const known = queryClient.getQueryData<SharedView | null>(
+        sharedKey(token),
+      );
       try {
         const body = await callApi(
           (client) =>
