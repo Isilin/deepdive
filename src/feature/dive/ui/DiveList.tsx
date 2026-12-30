@@ -99,6 +99,9 @@ export const DiveList = ({ all = false, sort, onSort }: DiveListProps) => {
   );
 };
 
+const isLive = ({ startedAt, endedAt }: DiveSummary) =>
+  Boolean(startedAt) && !endedAt;
+
 const whenOf = ({ startedAt, endedAt, scheduledAt }: DiveSummary) => {
   if (startedAt && !endedAt) {
     return `Lancée à ${formatHour(startedAt)}`;
@@ -113,7 +116,7 @@ const DiveRow = ({ dive }: { dive: DiveSummary }) => {
     ({ dreadcastId }) => dreadcastId === user?.dreadcastId,
   );
   return (
-    <li>
+    <li data-live={isLive(dive) || undefined}>
       <Link to={Routes.dive} params={{ id: dive.id }} className={styles.row}>
         <span className={styles.identity}>
           <span className={styles.title}>

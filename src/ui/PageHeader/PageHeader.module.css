@@ -5,7 +5,6 @@
   gap: var(--space-3) var(--space-5);
   min-height: 80px;
   padding: var(--space-3) var(--space-5);
-  border-bottom: 1px solid var(--border-subtle);
 }
 
 /* Many actions go under the title rather than out of the page. */
@@ -18,11 +17,13 @@
   margin: 0;
   font-size: var(--type-page);
   font-weight: var(--weight-title);
+  letter-spacing: -0.01em;
   line-height: var(--leading-title);
   overflow-wrap: anywhere;
 }
 
 .subtitle {
+  max-width: var(--measure);
   margin: 2px 0 0;
   color: var(--text-secondary);
 }
@@ -34,7 +35,7 @@
 }
 
 .body {
-  padding: 20px var(--space-5) var(--space-6);
+  padding: var(--space-2) var(--space-5) var(--space-6);
 }
 
 @media (max-width: 599px), (max-width: 760px) and (min-height: 501px) {

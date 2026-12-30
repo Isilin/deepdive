@@ -10,10 +10,13 @@
   background: var(--canvas);
   box-shadow: var(--elevation);
   outline: none;
-  transition: transform 180ms var(--ease-out);
+  transition:
+    transform 260ms var(--ease-out),
+    opacity 160ms ease-out;
 
   &[data-starting-style] {
-    transform: translateX(24px);
+    opacity: 0;
+    transform: translateX(48px);
   }
 }
 
@@ -28,7 +31,7 @@
 
 .title {
   margin: 0;
-  font-size: var(--type-page);
+  font-size: var(--type-sheet);
   font-weight: var(--weight-title);
   line-height: var(--leading-title);
   overflow-wrap: anywhere;
