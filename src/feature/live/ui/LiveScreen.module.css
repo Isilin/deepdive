@@ -3,6 +3,7 @@
   position: sticky;
   top: 0;
   z-index: var(--z-nav);
+  border-bottom: 1px solid var(--live);
   background: var(--canvas);
 }
 
@@ -69,8 +70,8 @@
     }
 
     &[aria-pressed='true'] {
-      color: var(--text-strong);
-      background: var(--border-strong);
+      color: var(--on-action);
+      background: var(--accent);
       font-weight: var(--weight-strong);
     }
   }
@@ -91,6 +92,7 @@
 }
 
 .screen {
+  padding-top: var(--space-2);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
   align-items: start;
@@ -136,9 +138,9 @@
   max-height: 40dvh;
   padding: var(--space-3) var(--space-4);
   overflow-y: auto;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--panel);
   overflow-wrap: anywhere;
 
   & summary {

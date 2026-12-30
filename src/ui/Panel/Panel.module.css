@@ -1,9 +1,9 @@
 .panel {
   min-width: 0;
   padding: 20px var(--space-5) var(--space-5);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--panel);
 }
 
 .header {

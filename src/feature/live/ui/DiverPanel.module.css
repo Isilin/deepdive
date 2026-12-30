@@ -4,9 +4,9 @@
   flex-direction: column;
   min-width: 0;
   padding: var(--space-4);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid transparent;
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--panel);
   transition:
     border-color 180ms var(--ease-out),
     background-color 180ms var(--ease-out);
@@ -88,6 +88,32 @@
     align-items: center;
     gap: 0 var(--space-3);
     border-top: 1px solid var(--border-subtle);
+
+    /* Switched on, the light sweeps its line; off, it leaves by the end. */
+    &::before {
+      position: absolute;
+      inset: 0 calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-1));
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--accent) 20%, transparent),
+        color-mix(in srgb, var(--accent) 5%, transparent)
+      );
+      content: '';
+      pointer-events: none;
+      transform: scaleX(0);
+      transform-origin: 100% 50%;
+      transition: transform 220ms var(--ease-out);
+    }
+
+    &[data-active='true']::before {
+      transform: none;
+      transform-origin: 0 50%;
+      transition-duration: 420ms;
+    }
+
+    & > * {
+      z-index: 1;
+    }
   }
 }
 
@@ -183,7 +209,7 @@
   height: 10px;
   margin: 0 var(--space-1);
   border: 1px solid var(--border-control);
-  border-radius: 10px;
+  border-radius: 1px;
 
   [data-active='true'] & {
     border-color: var(--accent);
@@ -217,7 +243,7 @@
 
     &[aria-pressed='true'] {
       border-color: var(--accent);
-      color: var(--text-strong);
+      color: var(--on-action);
       background: var(--action-primary);
     }
 
@@ -272,7 +298,7 @@
   padding: 20px var(--space-5) var(--space-5);
 
   & .identity h2 {
-    font-size: var(--type-page);
+    font-size: var(--type-sheet);
   }
 
   & .gauges {

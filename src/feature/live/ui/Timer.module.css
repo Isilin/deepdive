@@ -5,7 +5,7 @@
 }
 
 .timer {
-  color: var(--text-strong);
+  color: var(--live);
   font-size: var(--type-timer);
   font-weight: var(--weight-strong);
   line-height: 1.1;
@@ -17,7 +17,7 @@
 
 @media (max-width: 760px), (max-height: 500px) {
   .timer {
-    font-size: 1.5rem;
+    font-size: 1.625rem;
   }
 
   .hour {

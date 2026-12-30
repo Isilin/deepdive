@@ -1,54 +1,72 @@
 /* Tokens of DC DeepDive: one dark theme, used beside the game. */
 :root {
-  /* Ground, from the menu (deepest) to what floats above a panel. */
-  --surface-sunken: #0b0d10;
-  --canvas: #101317;
-  --surface: #161a20;
-  --surface-interactive: #1b2129;
-  --surface-raised: #1e242c;
+  /* Black glass, from the menu (deepest) to what floats above a panel. */
+  --surface-sunken: #04060a;
+  --canvas: #05080c;
+  --surface: #0a1017;
+  --surface-interactive: #14212b;
+  --surface-raised: #0f1820;
 
-  --border-subtle: #252b33;
-  --border-strong: #3a434e;
+  --border-subtle: #22323d;
+  --border-strong: #3d5665;
   /* Edge of a control: 3:1 on every ground. */
-  --border-control: #6b7785;
+  --border-control: #6f8b9b;
 
-  --text-primary: #e4e8ed;
+  --text-primary: #e4f0f6;
   --text-strong: #ffffff;
-  --text-secondary: #9aa5b1;
+  --text-secondary: #9db4c1;
 
-  /* Accent: the main action, the active element, the gauges. */
-  --accent: #a98bff;
-  --action-primary: #7c5ce0;
-  --action-primary-hover: #6b4bd0;
+  /* Ice: the main action, the active element, the gauges. */
+  --accent: #bfe3f2;
+  --action-primary: #d6eef8;
+  --action-primary-hover: #ffffff;
+  /* What is written on it. */
+  --on-action: #05080c;
   /* What is lost for good, once confirmed. */
   --action-danger: #c0373d;
   --action-danger-hover: #a82c32;
-  --link: #b9a2ff;
-  --focus-ring: #b9a2ff;
-  --selection: #4a3a80;
+  --link: #a6d8ee;
+  --focus-ring: #ffffff;
+  --selection: #2b5468;
+
+  /* Sepia: a dive is under way, and nothing else. */
+  --live: #d9a860;
+  --live-text: #ecd3a6;
+  --live-surface: #1f170b;
+
+  /* The light of the pillar: on the rings, and on the edges it reaches. */
+  --light: var(--accent);
+  --edge-lit: #7fa9bd;
+  --grid-line: #35525f;
+  --panel:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(100deg, var(--border-subtle) 50%, var(--edge-lit))
+      border-box;
 
   /* States of a dive: always with a word or a figure. */
   --danger: #ff8f8f;
-  --danger-surface: #421d20;
-  --warning: #f3c14f;
-  --warning-surface: #3b2f14;
-  --success: #5fdc9f;
-  --success-surface: #17362a;
+  --danger-surface: #3d181c;
+  --warning: #ffe066;
+  --warning-surface: #353011;
+  --success: #6fe0ae;
+  --success-surface: #10322a;
 
-  --font: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --font: 'Oxanium Variable', 'Segoe UI', system-ui, sans-serif;
   /* Under an icon of the menu, or a count beside a word. */
   --type-label: 0.75rem;
   --type-caption: 0.8125rem;
-  --type-body: 0.875rem;
-  --type-title: 1.0625rem;
-  --type-page: 1.25rem;
+  --type-body: 0.9375rem;
+  --type-title: 1.125rem;
+  /* The name of a sheet, or of one's own panel. */
+  --type-sheet: 1.375rem;
+  --type-page: 2rem;
   /* The clock of a live dive, read from across the desk. */
-  --type-timer: 2.125rem;
+  --type-timer: 2.375rem;
   /* A name, a value, a button. */
   --weight-strong: 600;
   /* Titles rise in weight more than in size. */
-  --weight-title: 650;
-  --leading-title: 1.3;
+  --weight-title: 600;
+  --leading-title: 1.2;
   /* No line of text is longer. */
   --measure: 65ch;
 
@@ -58,25 +76,41 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 40px;
-  /* Where a page stops, but for the live dive. */
-  --page-width: 1200px;
+  /* Where a page stops, but for the live dive: the pillar stands beside. */
+  --page-width: 1104px;
 
-  --radius: 8px;
-  --small-radius: 6px;
-  --tag-radius: 10px;
+  --radius: 2px;
+  --small-radius: 2px;
+  --tag-radius: 2px;
   --control-height: 38px;
   /* What a thumb can press: the least on a touch screen. */
   --touch-target: 44px;
-  --elevation: 0 12px 32px -8px rgb(0 0 0 / 60%);
+  --elevation: 0 16px 40px -8px rgb(0 0 0 / 80%);
 
   --z-nav: 10;
   --z-panel: 15;
   --z-popup: 20;
   --z-modal: 30;
+  /* The fall into the Grid, over everything. */
+  --z-descent: 40;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   /* A change of colour, under the pointer or once chosen. */
   --duration-color: 120ms;
+}
+
+/* A dive is under way on the page: the light turns. */
+:root[data-dive='live'] {
+  --light: var(--live);
+  --edge-lit: #8f7040;
+  --grid-line: #4a3f2c;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --type-page: 1.5rem;
+    --type-sheet: 1.25rem;
+  }
 }
 
 /* Thumbs: larger controls. */

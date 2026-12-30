@@ -1,8 +1,28 @@
 /* Late on purpose: a quick answer shows no flash of text. */
 .loading {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   color: var(--text-secondary);
   animation: appear 200ms var(--ease-out) 250ms backwards;
+}
+
+/* A ring of the pillar, turning while something is read. */
+.loading::before {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--light);
+  border-radius: 50%;
+  content: '';
+  mask-image: conic-gradient(#000 70%, transparent 70%);
+  animation: turn 1.1s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes appear {

@@ -27,10 +27,9 @@ export const LogoMark = (props: IconProps) => (
     height="22"
     viewBox="0 0 22 22"
     fill="none"
-    stroke="var(--accent)"
+    stroke="var(--light)"
     strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
+    strokeLinecap="square"
     aria-hidden="true"
     {...props}
   >
