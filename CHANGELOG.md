@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/Isilin/deepdive/compare/v0.3.2...v0.4.0) (2026-12-30)
+
+
+### Features
+
+* **ui:** redesign the app as a dive into the Grid ([#37](https://github.com/Isilin/deepdive/issues/37)) ([7ce975e](https://github.com/Isilin/deepdive/commit/7ce975efd5b5ee88328359918cd7a049aa268730))
+
 ## [0.3.2](https://github.com/Isilin/deepdive/compare/v0.3.1...v0.3.2) (2026-12-29)
 
 
