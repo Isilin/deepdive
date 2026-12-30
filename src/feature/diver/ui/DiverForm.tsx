@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 
 import {
   checkDiverDraft,
@@ -24,23 +24,26 @@ import {
 } from '@/ui';
 import { focusFirstError } from '@/utils/form';
 import { isHttpsUrl } from '@/utils/text';
+import { useUnsaved } from '@/utils/unsaved';
 import { diverCpu } from '@server/feature/diver/diver.rules';
 
 interface DiverFormProps {
   sheet: DiverSheet;
   isOwn: boolean;
+  /** Where to go once it is saved. */
+  next?: ReactNode;
 }
 
 /** What does not depend on a profile: the persona and the natural UBA. */
-export const DiverForm = ({ sheet, isOwn }: DiverFormProps) => {
+export const DiverForm = ({ sheet, isOwn, next }: DiverFormProps) => {
   const { diver, access } = sheet;
   const save = useSaveDiver(sheet.dreadcastId);
   const [draft, setDraft] = useState(() => toDiverDraft(diver ?? undefined));
   const [errors, setErrors] = useState<DiverErrors>({});
-  const isDirty = useRef(false);
+  const { isUnsaved, isDirty, touch, settle } = useUnsaved();
 
   const change = (part: Partial<DiverDraft>) => {
-    isDirty.current = true;
+    touch();
     save.reset();
     setDraft((current) => ({ ...current, ...part }));
     setErrors((current) => {
@@ -61,9 +64,7 @@ export const DiverForm = ({ sheet, isOwn }: DiverFormProps) => {
       return;
     }
     save.mutate(result.payload, {
-      onSuccess: () => {
-        isDirty.current = false;
-      },
+      onSuccess: settle,
     });
   };
 
@@ -71,7 +72,7 @@ export const DiverForm = ({ sheet, isOwn }: DiverFormProps) => {
 
   return (
     <Panel title={diver ? 'Fiche' : 'Nouvelle fiche'}>
-      <LeaveGuard isDirty={() => isDirty.current} />
+      <LeaveGuard isDirty={isDirty} />
       <form className={fieldsClass} noValidate onSubmit={submit}>
         {access.persona ? (
           <>
@@ -131,7 +132,9 @@ export const DiverForm = ({ sheet, isOwn }: DiverFormProps) => {
             <>
               Race et implants, sans l’équipement. CPU :{' '}
               {diverCpu({ naturalUba: naturalUba ?? 0 })}.{' '}
-              <SheetLink glossary>Voir le lexique</SheetLink>
+              <SheetLink glossary className={styles.words}>
+                Voir le lexique
+              </SheetLink>
             </>
           }
           error={errors.naturalUba}
@@ -146,7 +149,7 @@ export const DiverForm = ({ sheet, isOwn }: DiverFormProps) => {
             />
           )}
         </Field>
-        <FormActions error={save.error?.message}>
+        <FormActions isUnsaved={isUnsaved} error={save.error?.message}>
           <Button
             type="submit"
             variant="primary"
@@ -158,6 +161,7 @@ export const DiverForm = ({ sheet, isOwn }: DiverFormProps) => {
           <output className={styles.saved}>
             {save.isSuccess ? 'Fiche enregistrée.' : null}
           </output>
+          {save.isSuccess ? next : null}
         </FormActions>
       </form>
     </Panel>

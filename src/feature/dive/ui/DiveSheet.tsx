@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { formatDiveDate } from '../model/dive.format';
-import { isUnready, teamAlerts } from '../model/dive.team';
+import { isUnready, placesToFill } from '../model/dive.team';
 import {
   useChangeDive,
   useDeleteDive,
@@ -15,6 +15,7 @@ import { MemberCard } from './MemberCard';
 import { ObservationPanel } from './Observation';
 import { ReadySteps } from './ReadySteps';
 import { RemovalDialog } from './RemovalDialog';
+import { Roster } from './Roster';
 
 import { useAuthUser } from '@/feature/auth';
 import { CrewLoader, CrewSaver } from '@/feature/crew';
@@ -49,7 +50,8 @@ export const DiveSheet = ({ dive }: { dive: DiveDetail }) => {
   return (
     <div className={styles.sheet}>
       <div className={styles.info}>
-        <Briefing dive={dive} except={unready?.dreadcastId} />
+        {members.length > 0 ? <Roster members={members} /> : null}
+        <Briefing dive={dive} />
       </div>
       {dive.access.manage ? (
         <div className={styles.compose}>
@@ -89,15 +91,8 @@ export const DiveSheet = ({ dive }: { dive: DiveDetail }) => {
   );
 };
 
-const Briefing = ({
-  dive,
-  except,
-}: {
-  dive: DiveDetail;
-  /** The reader, when the steps beside already tell them what they lack. */
-  except?: string;
-}) => {
-  const alerts = teamAlerts(dive.members, except);
+const Briefing = ({ dive }: { dive: DiveDetail }) => {
+  const steps = placesToFill(dive.members);
   return (
     <Panel title="Briefing">
       <Facts
@@ -119,12 +114,15 @@ const Briefing = ({
           Ni objectif ni briefing pour l’instant.
         </Note>
       )}
-      {alerts.length > 0 ? (
-        <ul className={styles.alerts} aria-label="À vérifier">
-          {alerts.map((alert) => (
-            <li key={alert}>{alert}</li>
-          ))}
-        </ul>
+      {steps.length > 0 ? (
+        <div className={styles.steps}>
+          <h3>Reste à faire</h3>
+          <ul>
+            {steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ul>
+        </div>
       ) : null}
     </Panel>
   );
@@ -175,7 +173,9 @@ const CrewPanel = ({
           <CrewLoader
             present={dive.members.map(({ dreadcastId }) => dreadcastId)}
             disabled={change.isPending}
-            onLoad={(crewId) => change.mutate({ action: 'crew', crewId })}
+            onLoad={(crewId, onSuccess) =>
+              change.mutate({ action: 'crew', crewId }, { onSuccess })
+            }
           />
         ) : null}
         <ErrorText>{change.error?.message}</ErrorText>

@@ -157,6 +157,15 @@
   }
 }
 
+@media (max-width: 760px), (pointer: coarse) {
+  /* In a sentence: the thumb gets its room, the lines do not move. */
+  .words {
+    display: inline-block;
+    margin-block: -13px;
+    padding-block: 13px;
+  }
+}
+
 @media (max-width: 760px) {
   .search {
     flex-wrap: wrap;

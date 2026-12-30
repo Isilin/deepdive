@@ -71,14 +71,46 @@ const forAll = (
 export const hasNothingLoaded = ({ programs }: Pick<DiveMember, 'programs'>) =>
   !programs.some(({ location }) => location === 'embarque');
 
-/**
- * What the team should look at before diving. Never blocking. What concerns
- * `except` alone is left out: they are told elsewhere.
- */
-export const teamAlerts = (
-  members: ReadonlyArray<DiveMember>,
-  except?: string,
-): string[] => {
+/** Embarked, though they could never start. */
+const stuckPrograms = (member: DiveMember) => {
+  const { cpu } = capacityOf(member);
+  return member.programs.filter(
+    (program) => program.location === 'embarque' && isBeyondCpu(program, cpu),
+  );
+};
+
+/** What a diver lacks, in short; nothing: they are ready. */
+export const memberGaps = (member: DiveMember): string[] => {
+  if (isOperator(member.roles)) {
+    return [];
+  }
+  const { used, storage } = capacityOf(member);
+  const stuck = stuckPrograms(member);
+  return [
+    member.roles.length === 0 ? 'sans poste' : null,
+    member.diver === null ? 'pas de fiche' : null,
+    hasNothingLoaded(member) ? 'aucun programme embarqué' : null,
+    storage !== null && used > storage
+      ? `dépasse de ${plural(used - storage, 'classe')}`
+      : null,
+    stuck.length > 0
+      ? `CPU trop faible pour ${stuck.map(({ name }) => name).join(', ')}`
+      : null,
+  ].filter((gap) => gap !== null);
+};
+
+/** Places nobody holds yet: steps left, not mistakes. */
+export const placesToFill = (members: ReadonlyArray<DiveMember>): string[] => [
+  ...(members.some(({ roles }) => isOperator(roles))
+    ? []
+    : ['Désigner un opérateur : lui seul échange les programmes en plongée.']),
+  ...(members.some(({ roles }) => isLeader(roles))
+    ? []
+    : ['Désigner un chef de plongée.']),
+];
+
+/** What the team should look at before diving. Never blocking. */
+export const teamAlerts = (members: ReadonlyArray<DiveMember>): string[] => {
   const alerts: string[] = [];
   if (!members.some(({ roles }) => isOperator(roles))) {
     alerts.push(
@@ -88,9 +120,7 @@ export const teamAlerts = (
   if (!members.some(({ roles }) => isLeader(roles))) {
     alerts.push('Aucun chef de plongée.');
   }
-  const divers = members.filter(
-    ({ dreadcastId, roles }) => dreadcastId !== except && !isOperator(roles),
-  );
+  const divers = members.filter(({ roles }) => !isOperator(roles));
   const hasSheet = ({ diver }: DiveMember) => diver !== null;
   alerts.push(
     ...forAll(
@@ -110,15 +140,13 @@ export const teamAlerts = (
     ),
   );
   for (const member of divers) {
-    const { used, storage, cpu } = capacityOf(member);
+    const { used, storage } = capacityOf(member);
     if (storage !== null && used > storage) {
       alerts.push(
         `${member.name} dépasse son stockage de ${plural(used - storage, 'classe')}.`,
       );
     }
-    const stuck = member.programs.filter(
-      (program) => program.location === 'embarque' && isBeyondCpu(program, cpu),
-    );
+    const stuck = stuckPrograms(member);
     if (stuck.length > 0) {
       alerts.push(
         `${member.name} n’a pas assez de CPU pour ${stuck.map(({ name }) => name).join(', ')}.`,

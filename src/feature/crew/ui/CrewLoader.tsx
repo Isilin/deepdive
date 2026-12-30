@@ -12,7 +12,7 @@ import { Button, Field, SelectInput } from '@/ui';
 interface CrewLoaderProps {
   /** Dreadcast ids of those already in the dive. */
   present: ReadonlyArray<string>;
-  onLoad: (crewId: string) => void;
+  onLoad: (crewId: string, onSuccess: () => void) => void;
   disabled?: boolean;
 }
 
@@ -48,10 +48,7 @@ export const CrewLoader = ({ present, onLoad, disabled }: CrewLoaderProps) => {
             </SelectInput>
             <Button
               disabled={disabled || !crew}
-              onClick={() => {
-                onLoad(chosen);
-                setChosen('');
-              }}
+              onClick={() => onLoad(chosen, () => setChosen(''))}
             >
               Charger
             </Button>

@@ -21,6 +21,7 @@ export {
   useDiveStep,
   type DiveDetail,
 } from './services/dive.api';
+export { BriefingEditor } from './ui/BriefingEditor';
 export { DiveForm } from './ui/DiveForm';
 export { DiveList } from './ui/DiveList';
 export { DivePage } from './ui/DivePage';
