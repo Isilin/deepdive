@@ -187,8 +187,9 @@ promesse.
 - **Nom** : DC DeepDive.
 - **La voix et un accent propre** (2026-12-24) : interface standard, textes écrits comme un outil de
   netrunner, avec une couleur et un logo distincts de ceux de DC Simulator.
-- **Convention assumée** : la console sombre à panneaux a été préférée à deux directions plus
-  marquées.
+- **Une plongée matricielle** (2026-12-30) : le look « Tron Legacy pur », noir et blanc glacé, le sépia
+  réservé à une plongée en cours. Inspirations : Avalon, Code Lyoko, Neuromancer, Tron Legacy. Raté si
+  c'est moins lisible, lourd, timide ou cliché.
 - **Produits de référence** pour la finition : KNX, Oniria, DC Simulator.
 - Le jeu s'écrit « Dreadcast ». Projet communautaire non officiel.
 

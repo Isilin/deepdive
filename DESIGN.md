@@ -1,84 +1,99 @@
 ---
 name: DC DeepDive
-description: Console sombre à panneaux pour préparer et suivre des plongées dans la Matrice
+description: Console de verre noir posée sur la Grille, pour préparer et suivre des plongées dans la Matrice
 colors:
-  menu-ground: '#0b0d10'
-  canvas: '#101317'
-  panel: '#161a20'
-  active-entry: '#1b2129'
-  raised: '#1e242c'
-  border-subtle: '#252b33'
-  border-strong: '#3a434e'
-  border-control: '#6b7785'
-  text-primary: '#e4e8ed'
+  menu-ground: '#04060a'
+  canvas: '#05080c'
+  panel: '#0a1017'
+  active-entry: '#14212b'
+  raised: '#0f1820'
+  border-subtle: '#22323d'
+  border-strong: '#3d5665'
+  border-control: '#6f8b9b'
+  text-primary: '#e4f0f6'
   text-strong: '#ffffff'
-  text-secondary: '#9aa5b1'
-  accent-violet: '#a98bff'
-  action-violet: '#7c5ce0'
-  action-violet-hover: '#6b4bd0'
-  link-violet: '#b9a2ff'
-  selection: '#4a3a80'
+  text-secondary: '#9db4c1'
+  accent-ice: '#bfe3f2'
+  action-ice: '#d6eef8'
+  action-ice-hover: '#ffffff'
+  link-ice: '#a6d8ee'
+  selection: '#2b5468'
+  on-action: '#05080c'
+  live: '#d9a860'
+  live-text: '#ecd3a6'
+  live-surface: '#1f170b'
+  edge-lit: '#7fa9bd'
+  edge-lit-live: '#8f7040'
+  grid-line: '#35525f'
+  grid-line-live: '#4a3f2c'
+  veil: 'rgb(2 4 6 / 78%)'
   action-danger: '#c0373d'
   action-danger-hover: '#a82c32'
   danger: '#ff8f8f'
-  danger-surface: '#421d20'
-  warning: '#f3c14f'
-  warning-surface: '#3b2f14'
-  success: '#5fdc9f'
-  success-surface: '#17362a'
+  danger-surface: '#3d181c'
+  warning: '#ffe066'
+  warning-surface: '#353011'
+  success: '#6fe0ae'
+  success-surface: '#10322a'
 typography:
   gate-title:
-    fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
+    fontFamily: 'Oxanium Variable, Segoe UI, system-ui, sans-serif'
     fontSize: '1.5rem'
-    fontWeight: 650
+    fontWeight: 600
     lineHeight: 1.25
   page-title:
-    fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
-    fontSize: '1.25rem'
-    fontWeight: 650
-    lineHeight: 1.3
+    fontFamily: 'Oxanium Variable, Segoe UI, system-ui, sans-serif'
+    fontSize: '2rem'
+    fontWeight: 600
+    lineHeight: 1.2
+  sheet-title:
+    fontFamily: 'Oxanium Variable, Segoe UI, system-ui, sans-serif'
+    fontSize: '1.375rem'
+    fontWeight: 600
+    lineHeight: 1.2
   panel-title:
-    fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
-    fontSize: '1.0625rem'
-    fontWeight: 650
-    lineHeight: 1.3
+    fontFamily: 'Oxanium Variable, Segoe UI, system-ui, sans-serif'
+    fontSize: '1.125rem'
+    fontWeight: 600
+    lineHeight: 1.2
   body:
-    fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
-    fontSize: '0.875rem'
+    fontFamily: 'Oxanium Variable, Segoe UI, system-ui, sans-serif'
+    fontSize: '0.9375rem'
     fontWeight: 400
     lineHeight: 1.5
     fontFeature: 'tnum'
   timer:
-    fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
-    fontSize: '2.125rem'
+    fontFamily: 'Oxanium Variable, Segoe UI, system-ui, sans-serif'
+    fontSize: '2.375rem'
     fontWeight: 600
     lineHeight: 1.1
     fontFeature: 'tnum'
   caption:
-    fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
+    fontFamily: 'Oxanium Variable, Segoe UI, system-ui, sans-serif'
     fontSize: '0.8125rem'
     fontWeight: 400
     lineHeight: 1.5
   timer-compact:
-    fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
-    fontSize: '1.5rem'
+    fontFamily: 'Oxanium Variable, Segoe UI, system-ui, sans-serif'
+    fontSize: '1.625rem'
     fontWeight: 600
     lineHeight: 1.1
     fontFeature: 'tnum'
   field-touch:
-    fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
+    fontFamily: 'Oxanium Variable, Segoe UI, system-ui, sans-serif'
     fontSize: '1rem'
     fontWeight: 400
     lineHeight: 1.5
   menu-label:
-    fontFamily: 'Inter Variable, Segoe UI, system-ui, sans-serif'
+    fontFamily: 'Oxanium Variable, Segoe UI, system-ui, sans-serif'
     fontSize: '0.75rem'
     fontWeight: 400
     lineHeight: 1.5
 rounded:
-  control: '6px'
-  panel: '8px'
-  tag: '10px'
+  cell: '1px'
+  control: '2px'
+  panel: '2px'
+  tag: '2px'
 spacing:
   '1': '4px'
   '2': '8px'
@@ -88,13 +103,13 @@ spacing:
   '6': '40px'
 components:
   button-primary:
-    backgroundColor: '{colors.action-violet}'
-    textColor: '{colors.text-strong}'
+    backgroundColor: '{colors.action-ice}'
+    textColor: '{colors.on-action}'
     rounded: '{rounded.control}'
     padding: '0 16px'
     height: '38px'
   button-primary-hover:
-    backgroundColor: '{colors.action-violet-hover}'
+    backgroundColor: '{colors.action-ice-hover}'
   button-secondary:
     textColor: '{colors.text-primary}'
     rounded: '{rounded.control}'
@@ -146,16 +161,16 @@ components:
 <!-- impeccable:design-map -->
 
 Name: DC DeepDive
-Colors: primary: accent-violet #a98bff; neutral: menu-ground #0b0d10; state: action-danger #c0373d; primary: action-violet #7c5ce0; primary: action-violet-hover #6b4bd0; primary: link-violet #b9a2ff (+18 more in the frontmatter)
-Fonts: Inter Variable (gate-title, page-title, panel-title, body, timer, caption, timer-compact, field-touch, menu-label)
-Type sizes: gate-title 1.5rem, page-title 1.25rem, panel-title 1.0625rem, body 0.875rem, timer 2.125rem, caption 0.8125rem, timer-compact 1.5rem, field-touch 1rem, menu-label 0.75rem
+Colors: primary: accent-ice #bfe3f2; live: live #d9a860; neutral: menu-ground #04060a; state: action-danger #c0373d; primary: action-ice #d6eef8; primary: action-ice-hover #ffffff; primary: link-ice #a6d8ee (+26 more in the frontmatter)
+Fonts: Oxanium Variable (gate-title, page-title, sheet-title, panel-title, body, timer, caption, timer-compact, field-touch, menu-label)
+Type sizes: gate-title 1.5rem, page-title 2rem, sheet-title 1.375rem, panel-title 1.125rem, body 0.9375rem, timer 2.375rem, caption 0.8125rem, timer-compact 1.625rem, field-touch 1rem, menu-label 0.75rem
 Spacing: 1 4px, 2 8px, 3 12px, 4 16px, 5 24px, 6 40px
-Radius: control 6px, panel 8px, tag 10px
-North Star: "Le poste de l'opérateur"
+Radius: 2px (gauge cell 1px)
+North Star: "La Grille"
 Elevation:
 
-- Flottant: 0 12px 32px -8px rgb(0 0 0 / 60%)
-- Voile: rgb(5 6 8 / 72%)
+- Flottant: 0 16px 40px -8px rgb(0 0 0 / 80%)
+- Voile: rgb(2 4 6 / 78%)
 
 Don't:
 
@@ -163,7 +178,9 @@ Don't:
 - Ne pas poser de barre de couleur sur un seul côté d'un panneau.
 - Ne pas prendre un emoji en guise d'icône.
 - Ne pas mettre un panneau dans un panneau.
-- Ne pas imiter un terminal vert ou néon, ni ajouter de halo coloré ou de verre.
+- Ne pas imiter un terminal vert, ni ajouter de halo autour d'un élément ou de verre dépoli.
+- Ne pas prendre le sépia pour autre chose qu'une plongée en cours.
+- Ne pas faire tourner en boucle autre chose que des transformations ou l'opacité, ni à pleine cadence : le décor avance par pas (`steps()`, 8 par seconde).
 
 Do:
 
@@ -173,7 +190,7 @@ Do:
 - Écrire le mot ou le chiffre à côté de chaque couleur d'état.
 - Donner 44px à ce qui se touche sur un écran tactile.
 
-Components (51): Button, PageHeader, PageBody, StatePanel, Modal, Panel, Columns, Facts, Fields, Stack, ErrorText, Note, ListPanel, Unseen, Gauge, RoleSelects, Avatar, PlayerAvatar, SidePanel, Sheet, SheetLink, SortHead, SortMenu, CrewPreview, FormerTeam, Invitations, ViewNav, TextButton, ReadySteps, GlossarySheet, Fiche de plongée, Écran de direct, TeamAlerts, Plongée terminée (+24 more in .impeccable/design-full.md)
+Components (54): Scene, Opening, DiveDescent, Button, PageHeader, PageBody, StatePanel, Modal, Panel, Columns, Facts, Fields, Stack, ErrorText, Note, ListPanel, Unseen, Gauge, RoleSelects, Avatar, PlayerAvatar, SidePanel, Sheet, SheetLink, SortHead, SortMenu, CrewPreview, FormerTeam, Invitations, ViewNav, TextButton, ReadySteps, GlossarySheet, Fiche de plongée, Écran de direct, TeamAlerts, Plongée terminée (+24 more in .impeccable/design-full.md)
 Map: src/styles/theme.css
 Map: src/utils/media.ts
 Map: src/ui/Icon
