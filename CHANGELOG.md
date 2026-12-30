@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/Isilin/deepdive/compare/v0.5.0...v0.6.0) (2026-12-30)
+
+
+### Features
+
+* follow a dive behind the game, see who is ready, and undo a refusal ([#43](https://github.com/Isilin/deepdive/issues/43)) ([2fd68a3](https://github.com/Isilin/deepdive/commit/2fd68a3e739a300e90cad01b8911a57a75a54d9e))
+
 ## [0.5.0](https://github.com/Isilin/deepdive/compare/v0.4.0...v0.5.0) (2026-12-30)
 
 
