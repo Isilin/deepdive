@@ -8,7 +8,9 @@ import {
   startFrom,
 } from './live.format';
 import { readKey } from './live.keys';
+import { keepSlots } from './live.slots';
 import {
+  alertsOf,
   barMembers,
   cpuOver,
   defaultView,
@@ -58,6 +60,41 @@ const member = (
   storage: 5,
   cpu: 3,
   programs,
+});
+
+describe('keepSlots', () => {
+  it('gives the place of what leaves to what comes', () => {
+    const start = keepSlots([], ['a', 'b', 'c']);
+    expect(start).toEqual(['a', 'b', 'c']);
+    // The server sorts by name: the order must not matter.
+    expect(keepSlots(start, ['0', 'a', 'c'])).toEqual(['a', '0', 'c']);
+  });
+
+  it('leaves a hole rather than moving the others', () => {
+    expect(keepSlots(['a', 'b', 'c'], ['a', 'c'])).toEqual(['a', null, 'c']);
+    expect(keepSlots(['a', null, 'c'], ['a', 'c', 'd', 'e'])).toEqual([
+      'a',
+      'd',
+      'c',
+      'e',
+    ]);
+  });
+
+  it('is the same array when nothing moves', () => {
+    const slots = ['a', null, 'c'];
+    expect(keepSlots(slots, ['c', 'a'])).toBe(slots);
+  });
+});
+
+describe('alertsOf', () => {
+  it('names who is down and who is over their CPU', () => {
+    const down = { ...member('a', ['offensif']), pv: 0 };
+    const over = member('b', ['offensif'], [program('p', 'embarque', 5)]);
+    expect([...alertsOf([down, over, member('c', ['offensif'])])]).toEqual([
+      ['pv a', '0 PV\u00A0: a'],
+      ['cpu b', 'CPU dépassé\u00A0: b'],
+    ]);
+  });
 });
 
 describe('barMembers', () => {

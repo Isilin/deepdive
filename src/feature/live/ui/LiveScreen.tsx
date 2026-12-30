@@ -27,6 +27,7 @@ import {
   PageBody,
   PageHeader,
   QueryState,
+  SheetLink,
   TextButton,
 } from '@/ui';
 import { COMPACT, PHONE, useMediaQuery } from '@/utils/media';
@@ -128,14 +129,20 @@ export const LiveScreen = ({ id, name, view, onView }: LiveScreenProps) => {
       only={shown === 'moi' && own ? panel(own, true) : null}
       panel={(member) => panel(member)}
       note={
-        keys.hasKeyboard && divers.some(canAct) ? (
-          <KeysNote
-            name={keyed && keyed !== own ? shownName(keyed) : undefined}
-            isIdle={!keyed}
-            isOn={keys.isOn}
-            onChoose={keys.choose}
-          />
-        ) : null
+        <>
+          {keys.hasKeyboard && divers.some(canAct) ? (
+            <KeysNote
+              name={keyed && keyed !== own ? shownName(keyed) : undefined}
+              isIdle={!keyed}
+              isOn={keys.isOn}
+              onChoose={keys.choose}
+            />
+          ) : null}
+          <Note>
+            Un mot vous échappe ?{' '}
+            <SheetLink glossary>Ouvrir le lexique</SheetLink>
+          </Note>
+        </>
       }
       aside={
         <>

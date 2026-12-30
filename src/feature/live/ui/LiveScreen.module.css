@@ -178,6 +178,53 @@
   }
 }
 
+/*
+ * Half a screen, beside the game: the title, the clock and the commands on a
+ * line, the alerts and the view on the next.
+ */
+@media (min-width: 761px) and (max-width: 1100px) and (min-height: 501px) {
+  .top > header {
+    gap: var(--space-2) var(--space-4);
+    min-height: 0;
+    padding-block: var(--space-2);
+
+    & > :first-child {
+      min-width: 0;
+    }
+
+    & > :last-child,
+    & .actions,
+    & .wide {
+      display: contents;
+    }
+
+    /* The end of the first line. */
+    &::after {
+      flex: 1 0 100%;
+      order: 4;
+      margin-top: calc(-1 * var(--space-2));
+      content: '';
+    }
+  }
+
+  /* The clock. */
+  .wide > :last-child {
+    order: 1;
+  }
+
+  .wide > :first-child {
+    order: 6;
+  }
+
+  .views {
+    order: 5;
+  }
+
+  .after {
+    margin-left: calc(var(--space-3) - var(--space-4));
+  }
+}
+
 @media (max-width: 599px), (max-width: 760px) and (min-height: 501px) {
   /* The title leaves with the page, the bar stays under the menu. */
   .top {
@@ -309,18 +356,11 @@
     & .who {
       display: grid;
       min-width: 0;
-      line-height: 1.2;
+      font-size: var(--type-caption);
+      line-height: 1.4;
 
-      /* A long name takes a second line before it is cut. */
-      & > :only-child {
-        display: -webkit-box;
-        overflow: hidden;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        overflow-wrap: anywhere;
-      }
-
-      & > :not(:only-child) {
+      /* Never cut in the middle of a word: smaller, then an ellipsis. */
+      & > * {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;

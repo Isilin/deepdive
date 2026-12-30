@@ -19,6 +19,7 @@ import {
 import type { FollowedDive } from '../services/live.api';
 import { panelId } from './DiverPanel';
 import styles from './LiveScreen.module.css';
+import { NewAlerts } from './NewAlerts';
 import { PvBadge } from './Pv';
 import { TeamAlerts } from './TeamAlerts';
 import { Timer } from './Timer';
@@ -74,6 +75,7 @@ export const LiveLayout = ({
   return (
     <>
       <DiveDescent />
+      <NewAlerts members={divers} />
       <div className={styles.top} ref={top}>
         <PageHeader
           title={live.name}
@@ -217,7 +219,7 @@ const TeamBar = ({
         const state = (
           <>
             <span className={styles.who}>
-              <span>{shownName(member)}</span>
+              <span title={shownName(member)}>{shownName(member)}</span>
               {over > 0 ? <b>CPU +{over}</b> : null}
             </span>
             <PvBadge pv={pv} compact />

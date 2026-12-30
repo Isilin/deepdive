@@ -101,6 +101,25 @@ export const liveTitle = (
     name,
   ].join(' · ');
 
+/** Each alert of each diver, to tell those that are new. */
+export const alertsOf = (
+  members: ReadonlyArray<LiveMember>,
+): ReadonlyMap<string, string> =>
+  new Map(
+    members.flatMap((member) => {
+      const { dreadcastId } = member;
+      const name = shownName(member);
+      return [
+        ...(isDown(member)
+          ? [[`pv ${dreadcastId}`, `0 PV\u00A0: ${name}`] as const]
+          : []),
+        ...(cpuOver(member) > 0
+          ? [[`cpu ${dreadcastId}`, `CPU dépassé\u00A0: ${name}`] as const]
+          : []),
+      ];
+    }),
+  );
+
 /** Who leads sees the team first; a diver sees their own panel. */
 export const defaultView = (own: LiveMember | undefined): LiveView =>
   own && !isLeader(own.roles) ? 'moi' : 'equipe';

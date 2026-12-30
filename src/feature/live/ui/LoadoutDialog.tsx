@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { shownName } from '../model/live.format';
 import { useLiveAction } from '../services/live.api';
 import styles from './LoadoutDialog.module.css';
+import { LostNote } from './LostNote';
 
 import { ProgramPicker, usableProgramsQuery } from '@/feature/dive';
 import { formatClass, type ProgramSummary } from '@/feature/program';
@@ -147,6 +148,7 @@ const Correction = ({
 
   return (
     <div className={styles.correction} ref={lists} data-lines="">
+      <LostNote isLost={isLost} />
       <Gauge
         label="Stockage"
         used={storageUsed(programs)}
