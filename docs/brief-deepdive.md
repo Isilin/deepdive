@@ -210,7 +210,7 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 - En préparation et dans un profil, le dernier retrait d'un programme s'annule aussi, sauf s'il est personnel à quelqu'un d'autre.
 - Ce qui se perd pour de bon se confirme par un bouton rouge ; « Revenir à la préparation » et « Supprimer la plongée » viennent en dernier dans leur menu, après un trait.
 - Le choix des programmes montre une ligne de leur effet, ou de leur description si l'auteur n'a pas écrit d'effet. La recherche lit les deux.
-- Un invité qui ouvre l'adresse de la plongée y trouve l'invitation et y répond. Tant qu'il n'a ni fiche ni programme embarqué, « Pour être prêt » lui montre ses trois étapes (fiche, programmes, poste), la première à faire en bouton. « À vérifier » ne les lui répète pas.
+- Un invité qui ouvre l'adresse de la plongée y trouve l'invitation et y répond. Tant qu'il n'a ni fiche ni programme embarqué, « Pour être prêt » lui montre ses trois étapes (fiche, programmes, poste), la première à faire en bouton.
 - Un lexique explique les mots de l'app (UBA, stockage, CPU, classe, persona…). Il s'ouvre à côté de la page, depuis ces étapes, la fiche et le menu du compte.
 
 ## Plongée semblable et clavier (décidés le 2026-12-29)
@@ -220,6 +220,15 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 - Pendant le direct, sur ordinateur, les touches 1 à 9 allument ou coupent un programme, B (blessure) ou − retire un PV, S (soin) ou + en rend un. Sur un clavier français, le − du haut est la touche 6 : c'est pour cela que B et S existent. Les touches agissent sur le dernier panneau utilisé, sinon sur le sien. Un rappel reste sous les panneaux, avec « Désactiver », retenu par le navigateur.
 - Le choix des programmes se filtre aussi par classe et par « Tient dans ce qui reste ». Ce second filtre n'interdit rien : on peut toujours dépasser.
 - Une équipe et un profil s'enregistrent d'un bloc, contrairement à une plongée : « Modifications non enregistrées » le rappelle au-dessus du bouton.
+
+## Direct derrière le jeu et choix au clavier (décidés le 2026-12-30)
+
+- Onglet caché, le direct continue de se lire toutes les 2 secondes : le titre de l'onglet dit vrai derrière le jeu.
+- Un programme garde sa touche pendant toute la plongée. Celui qui entre prend la place de celui qui sort ; une place vide le reste. L'ordre est retenu par l'onglet, pas par la base.
+- Dans un menu déroulant qui enregistre de lui-même (poste, profil, issue), les flèches visent, Entrée ou la sortie du champ valide, Échap annule. À la souris, le choix s'enregistre tout de suite.
+- La préparation s'ouvre sur « Prêts : 3 sur 4 » : une ligne par personne, avec ce qui lui manque, qui mène à sa carte. Elle remplace « À vérifier ». Un opérateur ou un chef à désigner est un « Reste à faire », pas une alerte. Le lancement garde ses alertes.
+- Pendant le direct, l'objectif et le briefing se corrigent dans une fenêtre, sans quitter l'écran.
+- « Refuser » une invitation et « Ne plus observer » s'annulent pendant 6 secondes. Changer de page les envoie ; fermer l'onglet ne les envoie pas.
 
 ## Sur téléphone (décidé le 2026-12-28)
 
