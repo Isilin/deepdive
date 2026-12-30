@@ -151,7 +151,7 @@ components:
     rounded: '{rounded.panel}'
     padding: '20px 24px 24px'
   menu-entry-active:
-    backgroundColor: '{colors.active-entry}'
+    backgroundColor: '{colors.panel}'
     textColor: '{colors.text-strong}'
     rounded: '{rounded.control}'
 ---
