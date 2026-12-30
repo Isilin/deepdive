@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type PropsWithChildren } from 'react';
 
 import { Button } from '../Button';
+import { ErrorDetail } from '../ErrorDetail';
 import { StatePanel } from '../StatePanel';
 import styles from './ErrorBoundary.module.css';
 
@@ -46,7 +47,7 @@ export class ErrorBoundary extends Component<
           }
         >
           <p>Une erreur inattendue a coupé l’affichage. Rechargez la page.</p>
-          <p>Détail technique : {error.message}</p>
+          <ErrorDetail message={error.message} />
         </StatePanel>
       </main>
     );

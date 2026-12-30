@@ -21,6 +21,12 @@
   text-decoration: none;
 }
 
+@media (max-width: 760px), (pointer: coarse) {
+  .brand {
+    min-height: var(--touch-target);
+  }
+}
+
 @media (max-width: 760px) {
   .top {
     padding: var(--space-2) var(--space-4);

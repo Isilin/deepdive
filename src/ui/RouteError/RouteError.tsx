@@ -1,6 +1,7 @@
 import { useRouter, type ErrorComponentProps } from '@tanstack/react-router';
 
 import { Button } from '../Button';
+import { ErrorDetail } from '../ErrorDetail';
 import { PageBody, PageHeader } from '../PageHeader';
 import { StatePanel } from '../StatePanel';
 
@@ -28,7 +29,7 @@ export const RouteError = ({ error, reset }: ErrorComponentProps) => {
         >
           <p>Le reste de l’outil fonctionne : réessayez, ou changez de page.</p>
           {error instanceof Error ? (
-            <p>Détail technique : {error.message}</p>
+            <ErrorDetail message={error.message} />
           ) : null}
         </StatePanel>
       </PageBody>

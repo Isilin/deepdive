@@ -11,9 +11,10 @@ import { ShareLink } from './ShareLink';
 
 import { useAuthUser } from '@/feature/auth';
 import { PlayerPicker } from '@/feature/diver';
-import { Button, ErrorText, Note, Panel, TextButton } from '@/ui';
+import { Button, ErrorText, Note, Panel, TextButton, UndoLine } from '@/ui';
 import { useLineFocus } from '@/utils/focus';
 import Routes from '@/utils/routes';
+import { useUndoable } from '@/utils/undoable';
 
 type Watched = Pick<DiveDetail, 'id' | 'access' | 'observers' | 'isShared'>;
 
@@ -118,6 +119,13 @@ export const WatchersDetails = ({ dive }: { dive: Watched }) => {
   const user = useAuthUser();
   const remove = useRemoveObserver(dive.id);
   const { access, observers, isShared } = dive;
+  const departure = useUndoable(() => {
+    if (user) {
+      remove.mutate(user.dreadcastId, {
+        onSuccess: () => void navigate({ to: Routes.dives, replace: true }),
+      });
+    }
+  });
   return (
     <div className={styles.observers}>
       {access.observe ? (
@@ -132,19 +140,15 @@ export const WatchersDetails = ({ dive }: { dive: Watched }) => {
           reste à l’équipe.
         </Note>
       ) : null}
-      {access.observe && user ? (
-        <Button
-          disabled={remove.isPending}
-          onClick={() =>
-            remove.mutate(user.dreadcastId, {
-              onSuccess: () =>
-                void navigate({ to: Routes.dives, replace: true }),
-            })
-          }
-        >
-          Ne plus observer
+      {!access.observe ? null : departure.isWaiting ? (
+        <UndoLine onUndo={departure.cancel}>
+          Vous n’observez plus cette plongée.
+        </UndoLine>
+      ) : (
+        <Button isPending={remove.isPending} onClick={departure.start}>
+          {remove.isPending ? 'Départ…' : 'Ne plus observer'}
         </Button>
-      ) : null}
+      )}
       <ErrorText>{remove.error?.message}</ErrorText>
     </div>
   );
