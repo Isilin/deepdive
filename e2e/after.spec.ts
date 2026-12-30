@@ -241,8 +241,9 @@ test('a dive is watched by an observer, and by a link', async ({
   await observer.page.getByText('Vous observez cette plongée').click();
   await button(observer.page, 'Ne plus observer').click();
   await expect(
-    observer.page.getByRole('heading', { name: 'Aucune plongée au journal' }),
-  ).toBeVisible();
+    observer.page.getByRole('heading', { name: 'Commencez par votre fiche' }),
+    // It leaves after a moment only: until then, it can be undone.
+  ).toBeVisible({ timeout: 15_000 });
 
   await close(page);
   await expect(visitor.getByRole('heading', { name: 'Bilan' })).toBeVisible({
@@ -272,7 +273,7 @@ test('a dive closed too soon is reopened, and one is deleted', async ({
   await page.getByRole('menuitem', { name: 'Supprimer la plongée' }).click();
   await confirm(page, 'Supprimer');
   await expect(
-    page.getByRole('heading', { name: 'Aucune plongée au journal' }),
+    page.getByRole('heading', { name: 'Commencez par votre fiche' }),
   ).toBeVisible();
 });
 

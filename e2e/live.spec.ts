@@ -378,6 +378,15 @@ test('a lost connection keeps the state and stops the orders', async ({
   await expect(panel(page, name).getByText('2 / 3 PV')).toBeVisible();
   await expect(journal(page).getByText(/tombe à 2 PV/)).toBeVisible();
 
+  // The briefing is corrected over the dive, which stays there.
+  await page.getByRole('button', { name: 'Organiser' }).click();
+  await page.getByRole('menuitem', { name: 'Modifier le briefing' }).click();
+  const briefing = page.getByRole('dialog', { name: 'Objectif et briefing' });
+  await briefing.getByLabel(/^Briefing/).fill('Repli au sud.');
+  await briefing.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(briefing).toHaveCount(0);
+  await expect(page.getByRole('timer')).toBeVisible();
+
   await context.setOffline(true);
   await expect(page.getByText('Connexion perdue.')).toBeVisible();
   await expect(panel(page, name).getByText('2 / 3 PV')).toBeVisible();

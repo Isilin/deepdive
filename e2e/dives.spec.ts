@@ -55,7 +55,7 @@ test('a dive is written, dated and corrected', async ({
   await signInAsNewPlayer(context, request);
   await page.goto('/');
   await expect(
-    page.getByRole('heading', { name: 'Aucune plongée au journal' }),
+    page.getByRole('heading', { name: 'Commencez par votre fiche' }),
   ).toBeVisible();
 
   await page.getByRole('link', { name: 'Nouvelle plongée' }).click();
@@ -127,8 +127,14 @@ test('the team, its places and its loadouts', async ({
   ).toBeVisible();
   await expect(diver.page.getByText('Votre poste : Éclaireur')).toBeVisible();
   await expectNoOverflow(diver.page);
-  await diver.page.getByRole('button', { name: 'Refuser Descente' }).click();
-  await expect(diver.page.getByText(/^Invitation de/)).toHaveCount(0);
+  const refuse = diver.page.getByRole('button', { name: 'Refuser Descente' });
+  await refuse.click();
+  await diver.page.getByRole('button', { name: 'Annuler' }).click();
+  // Sent after a moment only.
+  await refuse.click();
+  await expect(diver.page.getByText(/^Invitation de/)).toHaveCount(0, {
+    timeout: 15_000,
+  });
   await expect(guest(page, name)).toContainText('Refusée', { timeout: 10_000 });
   await expectNoOverflow(page);
   await page
@@ -158,6 +164,13 @@ test('the team, its places and its loadouts', async ({
   await expect(lead(name)).not.toBeChecked();
   // The operator does nothing else: someone takes the lead after them.
   const own = page.getByLabel(`Poste de ${chief.name}`);
+  // The arrows only aim: nothing is kept until Enter.
+  const before = await own.inputValue();
+  await own.focus();
+  await own.press('ArrowDown');
+  await own.press('ArrowDown');
+  await own.press('Escape');
+  await expect(own).toHaveValue(before);
   await own.selectOption('operateur');
   const dialog = page.getByRole('dialog', { name: 'Passer le rôle de chef' });
   const pass = dialog.getByRole('button', { name: 'Passer le rôle' });
@@ -203,9 +216,7 @@ test('the team, its places and its loadouts', async ({
   ).toBeVisible();
   await expectNoOverflow(diver.page);
   await diver.page.getByRole('link', { name: 'Retour à la plongée' }).click();
-  await expect(
-    diver.page.getByText(`${name} dépasse son stockage de 1 classe.`),
-  ).toBeVisible();
+  await expect(diver.page.getByText('dépasse de 1 classe')).toBeVisible();
 
   // Another profile takes the place of that loadout, once confirmed.
   await addProfile(diver.page, 'Repli', 'Mobilité', '101');
@@ -416,7 +427,10 @@ test('a guest goes from the link to the team, and writes their sheet', async ({
     .click();
   await expect(guest.page.getByText('Fiche enregistrée.')).toBeVisible();
   await expectNoOverflow(guest.page);
-  await guest.page.getByRole('link', { name: 'Retour à la plongée' }).click();
+  await guest.page
+    .locator('form')
+    .getByRole('link', { name: 'Retour à la plongée' })
+    .click();
   await expect(heading(guest.page, 'Premier pas')).toBeVisible();
   await expect(
     guest.page.getByRole('link', { name: 'Créer ma fiche' }),
