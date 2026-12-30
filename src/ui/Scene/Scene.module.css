@@ -1,7 +1,6 @@
 .scene {
   /* Its place at the right edge, in the margin the pages leave. */
   --pillar: 72px;
-  --horizon: 52%;
 
   position: fixed;
   inset: 0;
@@ -13,71 +12,31 @@
   transition: color 900ms var(--ease-out);
 }
 
-.floor {
-  position: absolute;
-  right: calc(var(--pillar) - 1600px);
-  bottom: 0;
-  width: 3200px;
-  height: calc(100% - var(--horizon));
-  /* Lit around the pillar, lost in the dark elsewhere. */
-  mask-image: radial-gradient(
-    70% 130% at 50% 40%,
-    #000,
-    rgb(0 0 0 / 45%) 45%,
-    transparent
-  );
-  opacity: 0.75;
-
-  & * {
-    vector-effect: non-scaling-stroke;
-  }
-}
-
-.grid {
-  stroke: var(--grid-line);
-}
-
-.lane {
-  position: absolute;
-  top: var(--horizon);
-  right: var(--pillar);
-  width: 2px;
-  height: 900px;
-  transform-origin: 50% 0;
-}
-
-.pulse {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 90px;
-  background: linear-gradient(transparent, currentcolor);
-  opacity: 0;
-  animation: run 24s var(--after) steps(14) infinite;
-}
-
 .pillar {
   position: absolute;
   inset: 0 var(--pillar) 0 auto;
   width: 0;
+  opacity: 0.6;
 }
 
-/* Down to where it stands on the floor. */
+/* From the dark above down to the bottom of the screen. */
 .beam {
   position: absolute;
-  inset: 0 auto 28.5% -24px;
+  inset: 0 auto 0 -24px;
   width: 48px;
-  border-radius: 0 0 50% 50% / 0 0 10px 10px;
   background:
     repeating-linear-gradient(90deg, currentcolor 0 1px, transparent 1px 7.8px),
     linear-gradient(transparent, currentcolor);
-  opacity: 0.28;
+  mask-image: linear-gradient(transparent, #000 45%);
+  opacity: 0.24;
 }
 
 .rings {
   position: absolute;
-  inset: 0 -140px 28.5%;
+  inset: 0 -140px;
   overflow: hidden;
-  mask-image: linear-gradient(#000 82%, transparent);
+  /* Under the actions of the page, nothing to read through. */
+  mask-image: linear-gradient(transparent 88px, #000 45%);
 }
 
 .ring {
@@ -86,28 +45,11 @@
   left: 50%;
   transform: translate(-50%, calc(-50% + var(--depth) * -10.5dvh));
   transition: transform 900ms var(--ease-out);
-
-  & > svg {
-    display: block;
-    opacity: 0.85;
-    animation: sweep var(--sweep) var(--after) steps(var(--steps)) infinite
-      alternate;
-  }
 }
 
 /* A dive is under way: the decor steps back. */
-:global(:root[data-dive='live']) .scene {
-  & .floor {
-    opacity: 0.45;
-  }
-
-  & .pulse {
-    animation: none;
-  }
-
-  & .rings {
-    opacity: 0.7;
-  }
+:global(:root[data-dive='live']) .pillar {
+  opacity: 0.45;
 }
 
 /* No margin to stand in: at the very edge, and faint. */
@@ -117,82 +59,19 @@
   }
 
   .pillar {
-    opacity: 0.4;
-  }
-
-  .floor {
-    opacity: 0.5;
+    opacity: 0.3;
   }
 }
 
+/* A phone has no room to spare for it. */
 @media (max-width: 760px) {
-  .scene {
-    --pillar: 0px;
-  }
-
   .pillar {
-    opacity: 0.28;
-  }
-
-  .rings {
-    scale: 0.7 1;
-  }
-
-  .floor {
-    opacity: 0.4;
-  }
-
-  .pulse {
-    animation: none;
-  }
-}
-
-@keyframes sweep {
-  from {
-    transform: translateY(-3.5dvh);
-  }
-
-  to {
-    transform: translateY(3.5dvh);
-  }
-}
-
-/* Three seconds of light, faster and faster, then the dark till its turn. */
-@keyframes run {
-  from {
-    transform: translateY(0) scaleY(0.1);
-    opacity: 0;
-  }
-
-  3% {
-    transform: translateY(50px) scaleY(0.3);
-    opacity: 0.5;
-  }
-
-  6% {
-    transform: translateY(190px) scaleY(0.6);
-    opacity: 0.7;
-  }
-
-  9% {
-    transform: translateY(460px) scaleY(1);
-    opacity: 0.5;
-  }
-
-  12%,
-  to {
-    transform: translateY(900px) scaleY(1.4);
-    opacity: 0;
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ring {
     transition: none;
-  }
-
-  .pulse,
-  .ring > svg {
-    animation: none;
   }
 }

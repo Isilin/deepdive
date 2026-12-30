@@ -9,6 +9,12 @@ interface ListPanelProps {
   children: ReactNode;
 }
 
+/**
+ * A line that opens something, pressed anywhere: a light draws itself under
+ * it, and its name (`data-subject`) lights up. The list gives its grid.
+ */
+export const rowClass = styles.row;
+
 /** A list that is a panel of its own: straight on the page, not in a Panel. */
 export const ListPanel = ({ className, children }: ListPanelProps) => (
   <ul className={[styles.list, className].filter(Boolean).join(' ')}>

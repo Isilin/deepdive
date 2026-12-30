@@ -37,7 +37,6 @@
   /* The light of the pillar: on the rings, and on the edges it reaches. */
   --light: var(--accent);
   --edge-lit: #7fa9bd;
-  --grid-line: #35525f;
   --panel:
     linear-gradient(var(--surface), var(--surface)) padding-box,
     linear-gradient(100deg, var(--border-subtle) 50%, var(--edge-lit))
@@ -95,15 +94,17 @@
   --z-descent: 40;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   /* A change of colour, under the pointer or once chosen. */
   --duration-color: 120ms;
+  /* What answers a gesture: a line that draws itself, a mark that glides. */
+  --duration-answer: 240ms;
 }
 
 /* A dive is under way on the page: the light turns. */
 :root[data-dive='live'] {
   --light: var(--live);
   --edge-lit: #8f7040;
-  --grid-line: #4a3f2c;
 }
 
 @media (max-width: 760px) {

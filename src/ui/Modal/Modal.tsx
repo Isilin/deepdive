@@ -1,11 +1,12 @@
 import { Dialog } from '@base-ui/react/dialog';
-import type { PropsWithChildren } from 'react';
+import { useState, type PropsWithChildren } from 'react';
 
 import { buttonClass } from '../Button';
 import { CloseIcon } from '../Icon';
 import styles from './Modal.module.css';
 
 import { useKeyboardInset } from '@/utils/keyboard';
+import { originOfLastPress } from '@/utils/press';
 
 type ModalSize = 'sm' | 'md' | 'lg';
 
@@ -23,6 +24,21 @@ const AboveKeyboard = () => {
   return null;
 };
 
+/** Mounted as the dialog opens: it comes out of what was just pressed. */
+const Popup = ({ size, children }: PropsWithChildren<ModalProps>) => {
+  const [transformOrigin] = useState(originOfLastPress);
+  return (
+    <Dialog.Popup
+      className={styles.popup}
+      data-size={size}
+      style={{ transformOrigin }}
+    >
+      <AboveKeyboard />
+      {children}
+    </Dialog.Popup>
+  );
+};
+
 export const Modal = ({
   size = 'md',
   children,
@@ -30,10 +46,7 @@ export const Modal = ({
   return (
     <Dialog.Portal>
       <Dialog.Backdrop className={styles.backdrop} />
-      <Dialog.Popup className={styles.popup} data-size={size}>
-        <AboveKeyboard />
-        {children}
-      </Dialog.Popup>
+      <Popup size={size}>{children}</Popup>
     </Dialog.Portal>
   );
 };

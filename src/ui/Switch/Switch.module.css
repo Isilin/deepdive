@@ -23,7 +23,8 @@
     background: var(--text-secondary);
     content: '';
     transition:
-      transform var(--duration-color) var(--ease-out),
+      transform var(--duration-answer) var(--ease-out),
+      width var(--duration-answer) var(--ease-out),
       background-color var(--duration-color) ease;
   }
 
@@ -35,6 +36,15 @@
       background: var(--on-action);
       transform: translateX(14px);
     }
+  }
+
+  /* Pressed, it already leans to the other side. */
+  &:active:not(:disabled)::after {
+    width: 17px;
+  }
+
+  &:active:checked:not(:disabled)::after {
+    transform: translateX(9px);
   }
 
   &:disabled {
@@ -55,6 +65,14 @@
 
     &:checked::after {
       transform: translateX(18px);
+    }
+
+    &:active:not(:disabled)::after {
+      width: 24px;
+    }
+
+    &:active:checked:not(:disabled)::after {
+      transform: translateX(12px);
     }
   }
 }

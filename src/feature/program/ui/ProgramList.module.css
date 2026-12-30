@@ -45,17 +45,6 @@
 .row {
   min-height: var(--touch-target);
   color: var(--text-secondary);
-  text-decoration: none;
-  transition: background-color var(--duration-color) ease;
-
-  &:hover,
-  &[aria-current] {
-    background: var(--surface-interactive);
-  }
-
-  &:focus-visible {
-    outline-offset: -2px;
-  }
 }
 
 .name {

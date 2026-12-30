@@ -160,3 +160,20 @@
     padding-block: 12px;
   }
 }
+
+/* Uncovered from the side one has just pressed. */
+.taken {
+  flex: none;
+  animation: take 320ms var(--ease-out);
+}
+
+@keyframes take {
+  from {
+    clip-path: inset(0 0 0 100%);
+    transform: translateX(8px);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}

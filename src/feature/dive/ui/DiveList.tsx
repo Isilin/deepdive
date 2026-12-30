@@ -18,10 +18,12 @@ import {
   buttonClass,
   ListPanel,
   QueryState,
+  rowClass,
   SortHead,
   SortMenu,
   StatePanel,
 } from '@/ui';
+import { useGlide } from '@/utils/glide';
 import Routes from '@/utils/routes';
 import { DIVE_ROLE_LABELS } from '@server/feature/diver/diver.rules';
 
@@ -44,6 +46,7 @@ export const DiveList = ({ all = false, sort, onSort }: DiveListProps) => {
   const user = useAuthUser();
   const query = useQuery(divesQuery);
   const [now] = useState(() => Date.now());
+  const groups = useGlide<HTMLDivElement>(sort);
 
   return (
     <QueryState query={query} loading="Lecture des plongées…">
@@ -65,7 +68,7 @@ export const DiveList = ({ all = false, sort, onSort }: DiveListProps) => {
             </p>
           </StatePanel>
         ) : (
-          <div className={styles.groups}>
+          <div className={styles.groups} ref={groups}>
             <SortHead
               columns={COLUMNS}
               sort={sort}
@@ -117,10 +120,16 @@ const DiveRow = ({ dive }: { dive: DiveSummary }) => {
   );
   return (
     <li data-live={isLive(dive) || undefined}>
-      <Link to={Routes.dive} params={{ id: dive.id }} className={styles.row}>
+      <Link
+        to={Routes.dive}
+        params={{ id: dive.id }}
+        className={`${rowClass} ${styles.row}`}
+      >
         <span className={styles.identity}>
           <span className={styles.title}>
-            <span className={styles.name}>{dive.name}</span>
+            <span className={styles.name} data-subject="">
+              {dive.name}
+            </span>
             {dive.outcome ? <OutcomeTag outcome={dive.outcome} /> : null}
           </span>
           <span className={styles.objective}>{dive.objective}</span>

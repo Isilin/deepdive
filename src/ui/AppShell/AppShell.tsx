@@ -67,6 +67,7 @@ export const AppShell = ({
                   section && pathname.startsWith(section) ? 'page' : undefined
                 }
               >
+                <span className={styles.mark} />
                 <span className={styles.entryIcon}>
                   <EntryIcon />
                 </span>

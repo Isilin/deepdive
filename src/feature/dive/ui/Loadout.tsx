@@ -9,10 +9,12 @@ interface LoadoutProps {
   diveId: string;
   member: DiveMember;
   canLoad: boolean;
+  /** See LoadoutLists. */
+  aimed?: number;
 }
 
 /** What a diver takes along. */
-export const Loadout = ({ diveId, member, canLoad }: LoadoutProps) => {
+export const Loadout = ({ diveId, member, canLoad, aimed }: LoadoutProps) => {
   const change = useChangeDive(diveId);
   const { storage, cpu } = capacityOf(member);
   const { dreadcastId, programs } = member;
@@ -23,6 +25,7 @@ export const Loadout = ({ diveId, member, canLoad }: LoadoutProps) => {
         programs={programs}
         storage={storage}
         cpu={cpu}
+        aimed={aimed}
         actions={
           canLoad
             ? {

@@ -48,7 +48,7 @@ export const CrewSaver = ({
                 setError(undefined);
               }}
             />
-            <Button type="submit" disabled={save.isPending}>
+            <Button type="submit" isPending={save.isPending}>
               Créer
             </Button>
           </span>

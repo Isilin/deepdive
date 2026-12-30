@@ -16,12 +16,14 @@ import {
   buttonClass,
   PlayerAvatar,
   QueryState,
+  rowClass,
   SheetLink,
   SortHead,
   SortMenu,
   StatePanel,
   TextInput,
 } from '@/ui';
+import { useGlide } from '@/utils/glide';
 import Routes from '@/utils/routes';
 import { matchesSearch } from '@/utils/text';
 import {
@@ -50,6 +52,7 @@ export const DiverList = ({
 }: DiverListProps) => {
   const query = useQuery(diversQuery);
   const [search, setSearch] = useState('');
+  const list = useGlide<HTMLUListElement>(sort);
 
   return (
     <QueryState query={query} loading="Lecture des fiches…">
@@ -110,7 +113,7 @@ export const DiverList = ({
                   onSort={onSort}
                   className={styles.sort}
                 />
-                <ul className={styles.list}>
+                <ul className={styles.list} ref={list}>
                   {sortDivers(shown, sort).map((diver) => (
                     <DiverRow key={diver.dreadcastId} diver={diver} />
                   ))}
@@ -126,10 +129,15 @@ export const DiverList = ({
 
 const DiverRow = ({ diver }: { diver: Diver }) => (
   <li>
-    <SheetLink diver={diver.dreadcastId} className={styles.row}>
+    <SheetLink
+      diver={diver.dreadcastId}
+      className={`${rowClass} ${styles.row}`}
+    >
       <PlayerAvatar name={diver.name} />
       <span className={styles.identity}>
-        <span className={styles.name}>{diver.name}</span>
+        <span className={styles.name} data-subject="">
+          {diver.name}
+        </span>
         <span className={styles.persona}>{diver.persona}</span>
       </span>
       <span className={styles.role}>

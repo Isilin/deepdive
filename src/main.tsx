@@ -8,14 +8,16 @@ import './index.css';
 import { routeTree } from './routeTree.gen';
 import { ErrorBoundary, RouteError } from './ui';
 
-import { transitionBetween } from '@/utils/depth';
+import { carrySubject, transitionBetween } from '@/utils/depth';
 
 const router = createRouter({
   routeTree,
   defaultErrorComponent: RouteError,
   defaultViewTransition: {
-    types: ({ fromLocation, toLocation }) =>
-      transitionBetween(fromLocation?.pathname, toLocation.pathname),
+    types: ({ fromLocation, toLocation }) => {
+      carrySubject(fromLocation?.pathname, toLocation.pathname);
+      return transitionBetween(fromLocation?.pathname, toLocation.pathname);
+    },
   },
 });
 

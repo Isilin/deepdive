@@ -50,6 +50,97 @@ a {
   outline: none;
 }
 
+/* The ring closes on what takes the focus. */
+:focus-visible {
+  animation: 180ms var(--ease-out) focus-in;
+}
+
+@keyframes focus-in {
+  from {
+    outline-offset: 7px;
+  }
+}
+
+/* Boxes and rounds to tick, as the rest of the app draws them. */
+:where(input[type='checkbox']:not([role='switch']), input[type='radio']) {
+  display: inline-grid;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  place-content: center;
+  border: 1px solid var(--border-control);
+  border-radius: var(--small-radius);
+  background: var(--canvas);
+  appearance: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-color) ease,
+    border-color var(--duration-color) ease,
+    scale 200ms var(--ease-out);
+}
+
+:where(input[type='radio']) {
+  border-radius: 50%;
+}
+
+:where(input[type='checkbox']:not([role='switch']), input[type='radio']) {
+  &:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+
+  &:active:not(:disabled) {
+    scale: 0.86;
+  }
+
+  &:checked {
+    border-color: var(--action-primary);
+    background: var(--action-primary);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  &::before {
+    width: 14px;
+    height: 14px;
+    background: var(--on-action);
+    content: '';
+  }
+}
+
+/* The tick is drawn from its short side. */
+input[type='checkbox']:not([role='switch'])::before {
+  clip-path: inset(0 100% 0 0);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5L19.5 7'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+input[type='checkbox']:not([role='switch']):checked::before {
+  clip-path: inset(0);
+  transition: clip-path 220ms var(--ease-out) 40ms;
+}
+
+input[type='radio']::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  scale: 0;
+  transition: scale 220ms var(--ease-out);
+}
+
+input[type='radio']:checked::before {
+  scale: 1;
+}
+
+@media (forced-colors: active) {
+  input:is([type='checkbox'], [type='radio']) {
+    appearance: auto;
+  }
+}
+
 ::selection {
   color: var(--text-strong);
   background: var(--selection);
@@ -117,6 +208,21 @@ h3 {
   --page-to: 0.94;
 }
 
+/* The mark of the menu, the one of the views, and the name of a line that
+   becomes the title of its page: they glide from one place to the next. */
+::view-transition-group(menu-mark),
+::view-transition-group(view-mark),
+::view-transition-group(subject) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(subject),
+::view-transition-new(subject) {
+  width: auto;
+  height: 100%;
+}
+
 @keyframes page-out {
   to {
     transform: scale(var(--page-to, 1));
@@ -132,6 +238,12 @@ h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {

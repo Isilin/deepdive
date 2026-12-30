@@ -1,5 +1,5 @@
 import type { UseQueryResult } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { Button } from '../Button';
 import { StatePanel } from '../StatePanel';
@@ -12,14 +12,35 @@ interface QueryStateProps<T> {
   children: (data: T) => ReactNode;
 }
 
+/** The last line of the style sheet has come. */
+const ARRIVAL_MS = 800;
+
 /** Shows data once read; meanwhile, or when it fails, says so. */
 export const QueryState = <T,>({
   query,
   loading,
   children,
 }: QueryStateProps<T>) => {
+  const isRead = query.data !== undefined;
+  // It had to be waited for: its lines then come one after the other.
+  const [hasWaited] = useState(!isRead);
+  const [isSettled, setIsSettled] = useState(false);
+  useEffect(() => {
+    if (!hasWaited || !isRead) {
+      return;
+    }
+    const timer = window.setTimeout(() => setIsSettled(true), ARRIVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [hasWaited, isRead]);
+
   if (query.data !== undefined) {
-    return children(query.data);
+    return hasWaited ? (
+      <div className={styles.data} data-arriving={!isSettled || undefined}>
+        {children(query.data)}
+      </div>
+    ) : (
+      children(query.data)
+    );
   }
   if (query.isError) {
     return (

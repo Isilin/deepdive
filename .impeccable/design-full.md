@@ -24,8 +24,6 @@ colors:
   live-surface: '#1f170b'
   edge-lit: '#7fa9bd'
   edge-lit-live: '#8f7040'
-  grid-line: '#35525f'
-  grid-line-live: '#4a3f2c'
   veil: 'rgb(2 4 6 / 78%)'
   action-danger: '#c0373d'
   action-danger-hover: '#a82c32'
@@ -162,7 +160,7 @@ components:
 
 **Creative North Star: "La Grille"**
 
-L'app est un lieu de la Grille : un sol quadrillé, un pilier cerclé d'anneaux, et des panneaux de verre noir posés devant. Le modèle est *Tron Legacy*, joué franchement, avec les anneaux d'*Avalon* et la mer numérique de *Code Lyoko*.
+L'app est un lieu de la Grille : un pilier cerclé d'anneaux, immobile, et des panneaux de verre noir posés devant. Le modèle est *Tron Legacy*, joué franchement, avec les anneaux d'*Avalon* et la mer numérique de *Code Lyoko*.
 
 La console s'efface toujours devant la plongée : un menu étroit et calme, une zone de travail qui prend l'écran. Elle sert le plus souvent sur un second écran, à côté du jeu, dans une pièce sombre : d'où un thème noir unique. L'interface est standard ; ce sont les mots qui parlent comme un outil de netrunner (« Liaison coupée », « Aucun nœud à cette adresse »), sans jamais gêner la compréhension.
 
@@ -260,11 +258,18 @@ Du plus bas au plus haut : les barres du menu (10), la fiche latérale (15), les
 
 Le mouvement dit où l'on va et ce qui vient de changer. Il s'arrête quand le système demande moins d'animations : plus de boucle, plus de chute, plus de zoom entre deux pages.
 
-- **Entre deux pages** (`transitionBetween`, `src/index.css`) : plus profond, on traverse la page d'avant ; en remontant, l'inverse ; d'une entrée du menu à l'autre, un fondu. 280ms, le menu et le décor ne bougent pas.
+- **Entre deux pages** (`transitionBetween`, `src/index.css`) : plus profond, on traverse la page d'avant ; en remontant, l'inverse ; d'une entrée du menu à l'autre, un fondu. 280ms. Le nom d'une ligne devient le titre de sa page, et y revient en remontant (`carrySubject`, `data-subject`) ; le cadre de l'entrée de menu et le trait des vues glissent jusqu'à leur nouvelle place ; les anneaux montent ou descendent d'un cran.
 - **En direct** : un PV perdu frappe (620ms), un PV rendu se pose (420ms), la lumière balaie la ligne d'un programme allumé (420ms). Le chiffre est juste dès la première image.
+- **Au survol** : un bouton secondaire se remplit par le bas, une lumière traverse une fois le bouton principal, un trait se trace sous la ligne d'une liste (`rowClass`). Viser « Embarquer » montre sur la jauge les cases que le programme prendrait (`aimAt`).
+- **Au clic** : le bouton s'enfonce et son contour le quitte ; l'interrupteur penche avant de basculer ; la coche se dessine. Un dialogue sort de ce qu'on vient de presser (`originOfLastPress`).
+- **À l'attente** : une lumière court au bas du bouton pressé (`isPending`), ou sous « Lecture… ». Les lignes qu'on a attendues arrivent l'une après l'autre ; celles déjà lues sont là d'un coup.
+- **À la validation** : une coche prend un instant la place du libellé (`isDone`), la lumière balaie la ligne d'un programme embarqué. Un champ refusé fait non de la tête, une fois.
+- **Au tri** : les lignes glissent à leur nouvelle place (`useGlide`), 72px au plus. Une recherche ne fait rien glisser.
 - **Le reste** : 120ms (`--duration-color`) pour une couleur, 140 à 260ms pour ce qui apparaît.
 
 ### Named Rules
+
+**La règle du regard.** Rien ne bouge tant qu'on ne touche à rien. Ce qui bouge répond à un geste ou à un changement, à l'endroit même où il a lieu : l'app se lit à côté du jeu, et un mouvement au coin de l'œil coûte de l'attention.
 
 **La règle de ce qui flotte.** Une ombre veut dire « au-dessus de la page ». Un panneau posé dans la page n'en a jamais.
 
@@ -320,7 +325,7 @@ Marque : trois chevrons vers le bas, de plus en plus étroits. Icônes dessinée
 - **RemovalDialog** : quelqu'un quitte l'équipe ; s'il la dirigeait, on dit d'abord qui prend la suite.
 - **Announcement** : ce qu'une action vient de faire, pour les lecteurs d'écran seulement. Toujours présent dans la page, vide le reste du temps ; un message déjà visible n'est pas lu deux fois.
 - **QueryState** : lecture en cours, échec avec « Réessayer », ou les données.
-- **Scene** : le décor derrière toutes les pages. Les anneaux balaient le pilier et montent d'un cran à chaque niveau de profondeur (`depthOf`). En direct il passe au sépia, s'assombrit et ses traits de lumière s'arrêtent. Les boucles du décor avancent par pas (8 par seconde, ensemble) : sans carte graphique, chaque image redessinée coûte du processeur. Pâle sous 1240px et sur téléphone.
+- **Scene** : le décor derrière toutes les pages, un pilier et ses anneaux. Il ne bouge pas ; les anneaux montent seulement d'un cran quand on va plus profond (`depthOf`). En direct il passe au sépia et s'assombrit. Pâle sous 1240px, absent sur téléphone.
 - **Opening, DiveDescent** : la chute dans le puits. 1,6 s à l'ouverture, une fois par onglet, qu'une pression ou une touche termine ; 0,95 s en entrant dans une plongée en cours, sans rien bloquer.
 - **AppShell** : le menu et la zone de travail. **SessionGate** : tout ce qu'on voit avant d'être connecté.
 
@@ -342,4 +347,4 @@ Marque : trois chevrons vers le bas, de plus en plus étroits. Icônes dessinée
 - Ne pas mettre un panneau dans un panneau.
 - Ne pas imiter un terminal vert, ni ajouter de halo autour d'un élément ou de verre dépoli.
 - Ne pas prendre le sépia pour autre chose qu'une plongée en cours.
-- Ne pas faire tourner en boucle autre chose que des transformations ou l'opacité : l'app vit à côté du jeu.
+- Ne rien faire bouger dans le décor, ni dans le coin du regard : un mouvement répond à un geste, là où il a lieu. Seule une attente tourne en boucle, sur ce qu'on a pressé ou à la place de ce qu'on lit.

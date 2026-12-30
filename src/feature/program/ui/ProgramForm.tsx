@@ -379,7 +379,7 @@ export const ProgramForm = ({ mode, program }: ProgramFormProps) => {
         <Button
           type="submit"
           variant="primary"
-          disabled={submitProgram.isPending}
+          isPending={submitProgram.isPending}
         >
           {submitProgram.isPending ? 'Enregistrement…' : SUBMIT[mode]}
         </Button>
