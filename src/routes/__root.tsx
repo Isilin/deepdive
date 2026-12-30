@@ -11,8 +11,10 @@ import {
   DiveIcon,
   DiverIcon,
   NotFoundPage,
+  Opening,
   ProgramIcon,
   RouteError,
+  Scene,
   type AppShellNavLink,
 } from '@/ui';
 import Routes from '@/utils/routes';
@@ -43,13 +45,18 @@ const Root = () => {
     select: (matches) =>
       matches.some(({ staticData }) => staticData.isPublic === true),
   });
-  if (isPublic) {
-    return <Outlet />;
-  }
   return (
-    <SessionGate>
-      <Shell />
-    </SessionGate>
+    <>
+      <Scene />
+      {isPublic ? (
+        <Outlet />
+      ) : (
+        <SessionGate>
+          <Shell />
+        </SessionGate>
+      )}
+      <Opening />
+    </>
   );
 };
 

@@ -3,6 +3,7 @@ import { shownName } from '../model/live.format';
 import styles from './Pv.module.css';
 
 import { MinusIcon, PlusIcon, Unseen } from '@/ui';
+import { useChanged } from '@/utils/changed';
 import { PV_MAX } from '@server/feature/dive/dive.rules';
 import type { LiveMember } from '@server/feature/live/live.schema';
 
@@ -14,16 +15,22 @@ export const PvBadge = ({
   pv: number;
   /** Where the width is short: "2 / 3". */
   compact?: boolean;
-}) => (
-  <span
-    className={styles.badge}
-    data-pv={pv}
-    data-size={compact ? 'compact' : undefined}
-  >
-    {pv} / {PV_MAX}
-    {compact ? <Unseen> PV</Unseen> : ' PV'}
-  </span>
-);
+}) => {
+  const change = useChanged(pv);
+  return (
+    <span
+      // Another badge for another figure: its flash starts again.
+      key={pv}
+      className={styles.badge}
+      data-pv={pv}
+      data-size={compact ? 'compact' : undefined}
+      data-change={change}
+    >
+      {pv} / {PV_MAX}
+      {compact ? <Unseen> PV</Unseen> : ' PV'}
+    </span>
+  );
+};
 
 interface PvControlProps {
   member: LiveMember;

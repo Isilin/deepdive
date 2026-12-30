@@ -1,4 +1,4 @@
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/oxanium';
 
 *,
 *::before,
@@ -77,6 +77,58 @@ h1,
 h2,
 h3 {
   text-wrap: balance;
+}
+
+/*
+ * From a page to another. Going deeper, one passes through the page before;
+ * going back up, it falls away below. The menu and the Grid stay.
+ */
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root),
+::view-transition-group(page) {
+  animation: none;
+}
+
+::view-transition-old(page),
+::view-transition-new(page) {
+  height: auto;
+  /* Around what is on screen, however long the page. */
+  transform-origin: 50% 40dvh;
+}
+
+::view-transition-old(page) {
+  animation: 130ms ease-in both page-out;
+}
+
+::view-transition-new(page) {
+  animation: 280ms var(--ease-out) 60ms both page-in;
+}
+
+:root:active-view-transition-type(deeper) {
+  --page-from: 0.94;
+  --page-to: 1.08;
+}
+
+:root:active-view-transition-type(higher) {
+  --page-from: 1.06;
+  --page-to: 0.94;
+}
+
+@keyframes page-out {
+  to {
+    transform: scale(var(--page-to, 1));
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    transform: scale(var(--page-from, 1));
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

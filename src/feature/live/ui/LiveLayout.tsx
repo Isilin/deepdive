@@ -24,7 +24,8 @@ import { TeamAlerts } from './TeamAlerts';
 import { Timer } from './Timer';
 
 import { formatHour } from '@/feature/dive';
-import { PageBody, PageHeader, StatePanel } from '@/ui';
+import { DiveDescent, PageBody, PageHeader, StatePanel } from '@/ui';
+import { useLiveLight } from '@/utils/depth';
 import { COMPACT, useMediaQuery } from '@/utils/media';
 import { useWakeLock } from '@/utils/wake-lock';
 import type { LiveMember } from '@server/feature/live/live.schema';
@@ -64,6 +65,7 @@ export const LiveLayout = ({
 }: LiveLayoutProps) => {
   const divers = diversOf(live);
   useWakeLock();
+  useLiveLight();
   const top = useRef<HTMLDivElement>(null);
   const covered = useCovered(top);
   const [commands, setCommands] = useState<HTMLElement | null>(null);
@@ -71,6 +73,7 @@ export const LiveLayout = ({
   const isCompact = useMediaQuery(COMPACT);
   return (
     <>
+      <DiveDescent />
       <div className={styles.top} ref={top}>
         <PageHeader
           title={live.name}
