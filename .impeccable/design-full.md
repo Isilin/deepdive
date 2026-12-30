@@ -151,7 +151,7 @@ components:
     rounded: '{rounded.panel}'
     padding: '20px 24px 24px'
   menu-entry-active:
-    backgroundColor: '{colors.active-entry}'
+    backgroundColor: '{colors.panel}'
     textColor: '{colors.text-strong}'
     rounded: '{rounded.control}'
 ---
@@ -191,7 +191,7 @@ Du noir, un blanc glacé, un sépia pour le direct, et trois couleurs d'état.
 
 ### Neutral
 
-- **Fonds** : du plus profond au plus proche, le menu, la page, le panneau, l'entrée active, puis ce qui flotte (menus, dialogues).
+- **Fonds** : du plus profond au plus proche, le menu, la page, le panneau (l'entrée de menu active a le même, avec un filet clair), la ligne ou le contrôle visé ou choisi (`active-entry`), puis ce qui flotte (menus, dialogues).
 - **Bordures** : `border-subtle` sépare et entoure les panneaux ; `border-strong` borde ce qui flotte, marque l'entrée visée d'un menu et remplit les cases vides d'une jauge ; `border-control` borde un champ ou un bouton, à 3:1 au moins sur tous les fonds.
 - **Textes** : `text-strong` pour ce qui est actif, `text-primary` pour lire, `text-secondary` pour le reste. Le texte secondaire reste au-dessus de 4,5:1 sur tous les fonds.
 
@@ -270,7 +270,7 @@ Le mouvement dit où l'on va et ce qui vient de changer. Il s'arrête quand le s
 
 ## Shapes
 
-2px partout, 1px pour une case de jauge. L'interrupteur est carré, sa pastille aussi. les cases d'une jauge gardent 2px ; seule la marque d'une étape est ronde.
+2px partout, 1px pour une case de jauge. L'interrupteur est carré, sa pastille aussi. Seule la marque d'une étape est ronde.
 
 Portraits carrés de 36, 48 ou 96px, coins de 2px.
 
