@@ -15,6 +15,9 @@ interface ViewNavProps {
 /** The address alone does not tell the views apart. */
 const EXACT = { exact: true, includeSearch: true };
 
+/** Same page: the mark glides, what is under it changes in place. */
+const GLIDE = { types: ['view'] };
+
 /** Several views of the same page, each with its address. */
 export const ViewNav = ({ label, views }: ViewNavProps) => (
   <nav className={styles.views} aria-label={label}>
@@ -24,9 +27,11 @@ export const ViewNav = ({ label, views }: ViewNavProps) => (
         to={view.to}
         search={view.search}
         activeOptions={EXACT}
+        viewTransition={GLIDE}
         aria-current={view.isCurrent ? 'page' : undefined}
       >
         {view.label}
+        {view.isCurrent ? <span className={styles.mark} /> : null}
       </Link>
     ))}
   </nav>

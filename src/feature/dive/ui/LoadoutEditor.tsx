@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 
 import { capacityOf } from '../model/dive.team';
 import {
@@ -30,6 +30,7 @@ export const LoadoutEditor = ({ dive, member, isOwn }: LoadoutEditorProps) => {
   // The panel says the room left: said again only once it has scrolled away.
   const end = useRef<HTMLSpanElement>(null);
   const isPast = useIsPast(end);
+  const [aimed, setAimed] = useState(0);
 
   return (
     <Columns
@@ -37,7 +38,7 @@ export const LoadoutEditor = ({ dive, member, isOwn }: LoadoutEditorProps) => {
       asideFollows
       aside={
         <Panel title="Chargement">
-          <Loadout diveId={dive.id} member={member} canLoad />
+          <Loadout diveId={dive.id} member={member} canLoad aimed={aimed} />
           <span ref={end} />
         </Panel>
       }
@@ -60,9 +61,10 @@ export const LoadoutEditor = ({ dive, member, isOwn }: LoadoutEditorProps) => {
             location,
           })
         }
+        onAim={setAimed}
         status={
           <div className={styles.gauge} data-shown={isPast}>
-            <Gauge label="Stockage" used={used} max={storage} />
+            <Gauge label="Stockage" used={used} max={storage} aimed={aimed} />
           </div>
         }
       >

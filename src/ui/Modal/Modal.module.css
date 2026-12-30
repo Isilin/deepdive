@@ -33,7 +33,7 @@
   box-shadow: var(--elevation);
   transform: translate(-50%, -50%);
   transition:
-    transform 240ms var(--ease-out),
+    transform 300ms var(--ease-out),
     opacity 160ms ease-out;
 
   &[data-size='sm'] {
@@ -47,7 +47,7 @@
   &[data-starting-style],
   &[data-ending-style] {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.92);
+    transform: translate(-50%, -50%) scale(0.8);
   }
 }
 
@@ -104,6 +104,22 @@
   color: var(--text-secondary);
   background: transparent;
   cursor: pointer;
+  transition:
+    color var(--duration-color) ease,
+    background-color var(--duration-color) ease,
+    border-color var(--duration-color) ease;
+
+  & svg {
+    transition: rotate var(--duration-answer) var(--ease-out);
+  }
+
+  &:hover svg {
+    rotate: 90deg;
+  }
+
+  &:active svg {
+    scale: 0.8;
+  }
 
   &:hover {
     border-color: var(--border-strong);

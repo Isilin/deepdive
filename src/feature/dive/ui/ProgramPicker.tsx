@@ -23,6 +23,7 @@ import {
   TextButton,
   TextInput,
 } from '@/ui';
+import { aimAt } from '@/utils/aim';
 import { useLineFocus } from '@/utils/focus';
 import { matchesSearch } from '@/utils/text';
 import type { ProgramLocation } from '@server/feature/dive/dive.rules';
@@ -46,6 +47,11 @@ interface ProgramPickerProps {
   places?: ReadonlyArray<ProgramLocation>;
   isBusy: (programId: string) => boolean;
   onLoad: (program: ProgramSummary, location: ProgramLocation) => void;
+  /**
+   * What the program under the pointer would take of the implant, 0 once it
+   * has left: for the gauge to show.
+   */
+  onAim?: (cost: number) => void;
   /** Its name opens its sheet, beside the page; otherwise, its whole effect. */
   hasSheets?: boolean;
   /** What stays in sight with the filters where nothing is beside them. */
@@ -84,6 +90,7 @@ const Catalogue = ({
   places = ['embarque', 'stocke'],
   isBusy,
   onLoad,
+  onAim,
   hasSheets = true,
   status,
   children,
@@ -264,9 +271,15 @@ const Catalogue = ({
                   ) : null}
                 </span>
                 {location ? (
-                  <Tag tone="success">
-                    {location === 'embarque' ? 'Embarqué' : 'Stocké'}
-                  </Tag>
+                  <span
+                    className={
+                      taken?.id === program.id ? styles.taken : undefined
+                    }
+                  >
+                    <Tag tone="success">
+                      {location === 'embarque' ? 'Embarqué' : 'Stocké'}
+                    </Tag>
+                  </span>
                 ) : (
                   <span className={styles.actions}>
                     {PLACES.filter((place) =>
@@ -277,7 +290,11 @@ const Catalogue = ({
                         data-act={place.location}
                         aria-label={`${place.label} ${program.name}`}
                         disabled={isBusy(program.id)}
+                        {...(place.location === 'embarque'
+                          ? aimAt(program.class, onAim)
+                          : undefined)}
                         onClick={() => {
+                          onAim?.(0);
                           setTaken(program);
                           onLoad(program, place.location);
                         }}

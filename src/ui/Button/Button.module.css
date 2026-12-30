@@ -1,4 +1,5 @@
 .button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -11,60 +12,162 @@
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
+  background-repeat: no-repeat;
   transition:
     background-color var(--duration-color) ease,
-    border-color var(--duration-color) ease;
+    background-size 200ms var(--ease-out),
+    border-color var(--duration-color) ease,
+    transform 260ms var(--ease-out);
+
+  /* Once let go, its outline leaves it. */
+  &::after {
+    position: absolute;
+    inset: -7px;
+    border: 1px solid var(--accent);
+    border-radius: var(--small-radius);
+    opacity: 0;
+    content: '';
+    pointer-events: none;
+    transition:
+      inset 420ms var(--ease-out),
+      opacity 420ms ease-out;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+    transition-duration: 40ms;
+
+    &::after {
+      inset: -1px;
+      opacity: 0.9;
+      transition-duration: 0ms;
+    }
+  }
 
   &:disabled {
     cursor: progress;
     opacity: 0.65;
   }
+
+  /* It works: the only thing that moves is what was pressed. */
+  &[data-pending] {
+    overflow: hidden;
+    opacity: 0.85;
+
+    &::before {
+      position: absolute;
+      inset: auto 0 0;
+      height: 2px;
+      background: currentcolor;
+      content: '';
+      animation: work 1.1s var(--ease-in-out) infinite;
+    }
+  }
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  [data-done] > & {
+    animation: give-way 1500ms ease both;
+  }
+}
+
+.tick {
+  position: absolute;
+  stroke-width: 2.25;
+  stroke-dasharray: 24;
+  animation:
+    draw 320ms var(--ease-out) 80ms both,
+    leave 180ms ease 1200ms forwards;
 }
 
 .primary {
   color: var(--on-action);
-  background: var(--action-primary);
+  background-color: var(--action-primary);
+  /* A light crosses it once, as the pointer comes. */
+  background-image: linear-gradient(
+    100deg,
+    transparent 42%,
+    #fff 50%,
+    transparent 58%
+  );
+  background-position: 130% 0;
+  background-size: 260% 100%;
 
   &:hover:not(:disabled) {
-    background: var(--action-primary-hover);
+    background-position: -30% 0;
+    transition:
+      background-position 520ms var(--ease-out),
+      background-color 200ms ease 160ms,
+      transform 260ms var(--ease-out);
+    background-color: var(--action-primary-hover);
   }
 
   &:active:not(:disabled) {
-    background: var(--accent);
-    transition-duration: 0ms;
+    background-color: var(--accent);
+    transition-delay: 0ms;
+    transition-duration: 40ms;
   }
 }
 
 .danger {
   color: var(--text-strong);
-  background: var(--action-danger);
+  background-color: var(--action-danger);
 
   &:hover:not(:disabled) {
-    background: var(--action-danger-hover);
+    background-color: var(--action-danger-hover);
   }
 }
 
 .secondary {
   color: var(--text-primary);
-  background: transparent;
+  background-color: transparent;
+  /* Fills from the bottom. */
+  background-image: linear-gradient(
+    var(--surface-interactive),
+    var(--surface-interactive)
+  );
+  background-position: 0 100%;
+  background-size: 100% 0;
   border-color: var(--border-control);
 
   &:hover:not(:disabled) {
-    background: var(--surface-interactive);
+    background-size: 100% 100%;
     border-color: var(--accent);
   }
 }
 
 .text {
+  display: inline-flex;
   flex: none;
+  align-items: center;
   min-height: 32px;
   padding: 0;
   border: 0;
   color: var(--link);
   background: none;
   text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentcolor 45%, transparent);
   text-underline-offset: 0.2em;
   cursor: pointer;
+  transition:
+    color var(--duration-color) ease,
+    text-decoration-color var(--duration-color) ease,
+    text-underline-offset 200ms var(--ease-out);
+
+  &:hover:not(:disabled) {
+    color: var(--text-strong);
+    text-decoration-color: currentcolor;
+    text-underline-offset: 0.35em;
+  }
+
+  &:active:not(:disabled) {
+    text-underline-offset: 0.1em;
+    transition-duration: 0ms;
+  }
 
   &:disabled {
     color: var(--text-secondary);
@@ -75,5 +178,34 @@
 @media (max-width: 760px), (pointer: coarse) {
   .text {
     min-height: var(--touch-target);
+  }
+}
+
+@keyframes work {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes give-way {
+  8%,
+  80% {
+    opacity: 0;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
   }
 }

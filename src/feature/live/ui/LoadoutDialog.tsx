@@ -117,6 +117,7 @@ const Correction = ({
     isOperator || location === 'stocke';
   /** The last one taken out, as it was: a slip is undone at once. */
   const [removed, setRemoved] = useState<LiveProgram | null>(null);
+  const [aimed, setAimed] = useState(0);
   const isGone =
     removed !== null && !programs.some(({ id }) => id === removed.id);
   const said =
@@ -146,7 +147,12 @@ const Correction = ({
 
   return (
     <div className={styles.correction} ref={lists} data-lines="">
-      <Gauge label="Stockage" used={storageUsed(programs)} max={storage} />
+      <Gauge
+        label="Stockage"
+        used={storageUsed(programs)}
+        max={storage}
+        aimed={aimed}
+      />
       <div className={styles.lists}>
         {LISTS.map(({ location, title, empty }) => {
           const shown = programs.filter(
@@ -234,6 +240,7 @@ const Correction = ({
         // A sheet would open under this dialog.
         hasSheets={false}
         isBusy={() => isLost}
+        onAim={setAimed}
         onLoad={(program, location) =>
           act({
             action: 'load',

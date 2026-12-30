@@ -59,7 +59,8 @@ export const ConfirmDialog = ({
         <Modal.Close label={cancelLabel} disabled={isPending} />
         <Button
           variant={isDestructive ? 'danger' : 'primary'}
-          disabled={isPending || !isReady}
+          disabled={!isReady}
+          isPending={isPending}
           onClick={onConfirm}
         >
           {isPending ? pendingLabel : confirmLabel}

@@ -65,6 +65,7 @@ export const ProfileForm = ({
   const usable = useQuery(usableByDiverQuery(dreadcastId));
   const [draft, setDraft] = useState(() => toProfileDraft(profile));
   const [errors, setErrors] = useState<ProfileErrors>({});
+  const [aimed, setAimed] = useState(0);
   const { isUnsaved, isDirty, touch, settle } = useUnsaved();
   const isAlwaysFavorite = isFirst || (profile?.isFavorite ?? false);
 
@@ -189,6 +190,7 @@ export const ProfileForm = ({
                 programs={programs}
                 storage={storage}
                 cpu={diverCpu(uba)}
+                aimed={aimed}
                 actions={{
                   onMove: (program, location) =>
                     change({
@@ -208,7 +210,11 @@ export const ProfileForm = ({
               />
             )}
             <FormActions isUnsaved={isUnsaved} error={save.error?.message}>
-              <Button type="submit" variant="primary" disabled={save.isPending}>
+              <Button
+                type="submit"
+                variant="primary"
+                isPending={save.isPending}
+              >
                 {save.isPending ? 'Enregistrement…' : 'Enregistrer le profil'}
               </Button>
             </FormActions>
@@ -230,6 +236,7 @@ export const ProfileForm = ({
           onLoad={(program, location) =>
             change({ programs: withProgram(programs, program, location) })
           }
+          onAim={setAimed}
           status={
             // On a phone, the profile scrolled away.
             <div className={styles.bar}>
@@ -237,8 +244,9 @@ export const ProfileForm = ({
                 label="Stockage"
                 used={storageUsed(programs)}
                 max={storage}
+                aimed={aimed}
               />
-              <Button type="submit" form={formId} disabled={save.isPending}>
+              <Button type="submit" form={formId} isPending={save.isPending}>
                 Enregistrer
               </Button>
             </div>

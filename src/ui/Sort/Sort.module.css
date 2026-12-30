@@ -12,6 +12,7 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: color var(--duration-color) ease;
 
   &:hover {
     color: var(--text-primary);
@@ -28,6 +29,11 @@
     height: 14px;
     color: var(--accent);
   }
+}
+
+.column svg,
+.menu svg {
+  transition: transform var(--duration-answer) var(--ease-out);
 }
 
 .column svg[data-reversed],

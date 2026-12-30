@@ -27,7 +27,7 @@ export const ShareLink = ({ dive }: { dive: DiveDetail }) => {
       ) : (
         <>
           <Button
-            disabled={step.isPending}
+            isPending={step.isPending}
             onClick={() => step.mutate({ step: 'share' })}
           >
             {step.isPending ? 'Création…' : 'Créer un lien'}
@@ -38,6 +38,8 @@ export const ShareLink = ({ dive }: { dive: DiveDetail }) => {
     </div>
   );
 };
+
+const COPIED = 'Lien copié.';
 
 const Link = ({ dive, token }: { dive: DiveDetail; token: string }) => {
   const router = useRouter();
@@ -52,9 +54,10 @@ const Link = ({ dive, token }: { dive: DiveDetail; token: string }) => {
   const url = new URL(href, window.location.origin).href;
 
   const copy = async () => {
+    setSaid('');
     try {
       await navigator.clipboard.writeText(url);
-      setSaid('Lien copié.');
+      setSaid(COPIED);
     } catch {
       // The browser refuses: the link is ready to be copied by hand.
       field.current?.select();
@@ -76,7 +79,9 @@ const Link = ({ dive, token }: { dive: DiveDetail; token: string }) => {
         )}
       </Field>
       <div className={styles.actions}>
-        <Button onClick={() => void copy()}>Copier le lien</Button>
+        <Button isDone={said === COPIED} onClick={() => void copy()}>
+          Copier le lien
+        </Button>
         <Button
           onClick={() => {
             step.reset();

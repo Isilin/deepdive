@@ -111,16 +111,6 @@
   gap: var(--space-1) var(--space-4);
   padding: var(--space-3) var(--space-4);
   color: var(--text-secondary);
-  text-decoration: none;
-  transition: background-color var(--duration-color) ease;
-
-  &:hover {
-    background: var(--surface-interactive);
-  }
-
-  &:focus-visible {
-    outline-offset: -2px;
-  }
 }
 
 .name {

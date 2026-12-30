@@ -5,7 +5,14 @@ import { crewsQuery, type Crew } from '../services/crew.api';
 import styles from './Crew.module.css';
 
 import { useAuthUser } from '@/feature/auth';
-import { buttonClass, ListPanel, QueryState, StatePanel, Tag } from '@/ui';
+import {
+  buttonClass,
+  ListPanel,
+  QueryState,
+  rowClass,
+  StatePanel,
+  Tag,
+} from '@/ui';
 import Routes from '@/utils/routes';
 import { DIVE_ROLE_LABELS } from '@server/feature/diver/diver.rules';
 
@@ -78,8 +85,12 @@ export const CrewList = () => {
 const CrewRow = ({ crew, isOwn }: { crew: Crew; isOwn: boolean }) => {
   const waiting = crew.members.filter(({ status }) => status === 'pending');
   return (
-    <Link to={Routes.crew} params={{ id: crew.id }} className={styles.row}>
-      <span className={styles.name}>
+    <Link
+      to={Routes.crew}
+      params={{ id: crew.id }}
+      className={`${rowClass} ${styles.row}`}
+    >
+      <span className={styles.name} data-subject="">
         {crew.name}{' '}
         {isOwn && waiting.length > 0 ? (
           <Tag>{waiting.length} en attente</Tag>

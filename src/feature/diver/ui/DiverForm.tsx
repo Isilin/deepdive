@@ -147,7 +147,12 @@ export const DiverForm = ({ sheet, isOwn }: DiverFormProps) => {
           )}
         </Field>
         <FormActions error={save.error?.message}>
-          <Button type="submit" variant="primary" disabled={save.isPending}>
+          <Button
+            type="submit"
+            variant="primary"
+            isPending={save.isPending}
+            isDone={save.isSuccess}
+          >
             {save.isPending ? 'Enregistrement…' : 'Enregistrer la fiche'}
           </Button>
           <output className={styles.saved}>

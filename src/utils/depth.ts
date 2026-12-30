@@ -19,6 +19,33 @@ export const transitionBetween = (
   return [change > 0 ? 'deeper' : change < 0 ? 'higher' : 'across'];
 };
 
+/**
+ * The name of a line becomes the title of the page it opens, and goes back to
+ * its line on the way up. Each of the two pages holds one of them: the line
+ * where it is there, the title otherwise.
+ */
+const subject =
+  typeof CSSStyleSheet === 'undefined' ? null : new CSSStyleSheet();
+
+export const carrySubject = (from: string | undefined, to: string) => {
+  if (!subject || from === undefined) {
+    return;
+  }
+  if (!document.adoptedStyleSheets.includes(subject)) {
+    document.adoptedStyleSheets.push(subject);
+  }
+  const change = depthOf(to) - depthOf(from);
+  const line = `main a[href=${JSON.stringify(change > 0 ? to : from)}] [data-subject]`;
+  // Going down without such a line, there is nothing to carry.
+  const isCarried =
+    change < 0 || (change > 0 && document.querySelector(line) !== null);
+  subject.replaceSync(
+    isCarried
+      ? `${line}, :root:not(:has(${line})) main h1 { view-transition-name: subject; }`
+      : '',
+  );
+};
+
 /** While a dive is under way on the page, the light of the Grid turns. */
 export const useLiveLight = () => {
   useEffect(() => {

@@ -180,7 +180,7 @@ export const CrewForm = ({ crew }: { crew?: Crew }) => {
         isUnsaved={isUnsaved}
         error={(save.error ?? inviteAgain.error)?.message}
       >
-        <Button type="submit" variant="primary" disabled={save.isPending}>
+        <Button type="submit" variant="primary" isPending={save.isPending}>
           {save.isPending ? 'Enregistrement…' : 'Enregistrer l’équipe'}
         </Button>
         <Link to={Routes.crews} className={buttonClass()}>

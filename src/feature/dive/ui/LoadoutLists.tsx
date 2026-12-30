@@ -6,6 +6,7 @@ import styles from './Loadout.module.css';
 
 import { formatClass } from '@/feature/program';
 import { Announcement, Gauge, Note, SheetLink, Tag, TextButton } from '@/ui';
+import { aimAt } from '@/utils/aim';
 import { useLineFocus } from '@/utils/focus';
 import { withDe } from '@/utils/text';
 import {
@@ -42,6 +43,8 @@ interface LoadoutListsProps {
   /** null: unknown. */
   storage: number | null;
   cpu: number | null;
+  /** What the program under the pointer would add: see ProgramPicker. */
+  aimed?: number;
   /** Absent: read only. */
   actions?: {
     isBusy?: (program: DiveProgram) => boolean;
@@ -57,9 +60,15 @@ export const LoadoutLists = ({
   programs,
   storage,
   cpu,
+  aimed = 0,
   actions,
 }: LoadoutListsProps) => {
+  const [atFirst] = useState(
+    () => new Set(programs.map(({ id, location }) => `${location} ${id}`)),
+  );
   const lists = useLineFocus<HTMLDivElement>();
+  /** What a stored program under the pointer would add. */
+  const [back, setBack] = useState(0);
   /** The last one taken out, as it was. */
   const [removed, setRemoved] = useState<DiveProgram | null>(null);
   const isGone =
@@ -76,7 +85,12 @@ export const LoadoutLists = ({
   return (
     <div className={styles.loadout} ref={lists} data-lines="">
       <div className={styles.capacity}>
-        <Gauge label="Stockage" used={storageUsed(programs)} max={storage} />
+        <Gauge
+          label="Stockage"
+          used={storageUsed(programs)}
+          max={storage}
+          aimed={aimed || back}
+        />
         <p className={styles.cpu}>
           CPU <b>{cpu ?? 'inconnu'}</b>
         </p>
@@ -96,7 +110,12 @@ export const LoadoutLists = ({
               ) : (
                 <ul className={styles.programs}>
                   {shown.map((program) => (
-                    <li key={program.id}>
+                    <li
+                      key={program.id}
+                      data-new={
+                        !atFirst.has(`${location} ${program.id}`) || undefined
+                      }
+                    >
                       <ProgramLine program={program} cpu={cpu} />
                       {actions ? (
                         <span className={styles.actions}>
@@ -104,7 +123,11 @@ export const LoadoutLists = ({
                             data-act="move"
                             aria-label={`${move.label} ${program.name}`}
                             disabled={actions.isBusy?.(program)}
+                            {...(move.to === 'embarque'
+                              ? aimAt(program.class, setBack)
+                              : undefined)}
                             onClick={() => {
+                              setBack(0);
                               setMoved({ id: program.id, location: move.to });
                               actions.onMove(program, move.to);
                             }}

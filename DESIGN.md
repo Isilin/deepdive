@@ -24,8 +24,6 @@ colors:
   live-surface: '#1f170b'
   edge-lit: '#7fa9bd'
   edge-lit-live: '#8f7040'
-  grid-line: '#35525f'
-  grid-line-live: '#4a3f2c'
   veil: 'rgb(2 4 6 / 78%)'
   action-danger: '#c0373d'
   action-danger-hover: '#a82c32'
@@ -161,7 +159,7 @@ components:
 <!-- impeccable:design-map -->
 
 Name: DC DeepDive
-Colors: primary: accent-ice #bfe3f2; live: live #d9a860; neutral: menu-ground #04060a; state: action-danger #c0373d; primary: action-ice #d6eef8; primary: action-ice-hover #ffffff; primary: link-ice #a6d8ee (+26 more in the frontmatter)
+Colors: primary: accent-ice #bfe3f2; live: live #d9a860; neutral: menu-ground #04060a; state: action-danger #c0373d; primary: action-ice #d6eef8; primary: action-ice-hover #ffffff; primary: link-ice #a6d8ee (+24 more in the frontmatter)
 Fonts: Oxanium Variable (gate-title, page-title, sheet-title, panel-title, body, timer, caption, timer-compact, field-touch, menu-label)
 Type sizes: gate-title 1.5rem, page-title 2rem, sheet-title 1.375rem, panel-title 1.125rem, body 0.9375rem, timer 2.375rem, caption 0.8125rem, timer-compact 1.625rem, field-touch 1rem, menu-label 0.75rem
 Spacing: 1 4px, 2 8px, 3 12px, 4 16px, 5 24px, 6 40px
@@ -180,7 +178,7 @@ Don't:
 - Ne pas mettre un panneau dans un panneau.
 - Ne pas imiter un terminal vert, ni ajouter de halo autour d'un élément ou de verre dépoli.
 - Ne pas prendre le sépia pour autre chose qu'une plongée en cours.
-- Ne pas faire tourner en boucle autre chose que des transformations ou l'opacité, ni à pleine cadence : le décor avance par pas (`steps()`, 8 par seconde).
+- Ne rien faire bouger dans le décor, ni dans le coin du regard : un mouvement répond à un geste, là où il a lieu. Seule une attente tourne en boucle, sur ce qu'on a pressé ou à la place de ce qu'on lit.
 
 Do:
 

@@ -125,3 +125,26 @@
   gap: 0 var(--space-3);
   margin: var(--space-3) 0 0;
 }
+
+/* Just taken along, or moved: a light crosses its line once. */
+.programs li[data-new] {
+  background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--accent) 24%, transparent),
+      transparent
+    )
+    no-repeat 200% 0 / 60% 100%;
+  animation: board 620ms var(--ease-out);
+}
+
+@keyframes board {
+  from {
+    background-position: -160% 0;
+    opacity: 0;
+  }
+
+  40% {
+    opacity: 1;
+  }
+}

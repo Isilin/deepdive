@@ -60,24 +60,43 @@
   align-items: center;
   min-height: 38px;
   padding: 0 var(--space-3);
-  border: 1px solid transparent;
   border-radius: var(--small-radius);
   color: var(--text-secondary);
   text-decoration: none;
   transition:
-    background-color var(--duration-color) ease,
-    border-color 240ms ease;
+    color var(--duration-color) ease,
+    background-color var(--duration-color) ease;
 
   &:hover {
     color: var(--text-primary);
     background: var(--surface);
   }
 
+  &:active {
+    background: var(--surface-interactive);
+    transition-duration: 0ms;
+  }
+
   &[aria-current='page'] {
-    border-color: var(--light);
     color: var(--text-strong);
     background: var(--surface);
     font-weight: var(--weight-strong);
+  }
+}
+
+/* Around the current entry; it glides from one to the next (index.css). An
+   outline alone: during the glide, it passes over the words. */
+.mark {
+  position: absolute;
+  inset: 0;
+  display: none;
+  border: 1px solid var(--light);
+  border-radius: var(--small-radius);
+  pointer-events: none;
+
+  [aria-current='page'] > & {
+    display: block;
+    view-transition-name: menu-mark;
   }
 }
 
@@ -168,13 +187,20 @@
     white-space: nowrap;
 
     &[aria-current='page'] {
-      border-color: transparent;
       background: transparent;
 
       & .entryIcon {
         color: var(--light);
       }
     }
+  }
+
+  /* A short line at the edge of the bar. */
+  .mark {
+    inset: -5px calc(50% - 16px) auto;
+    height: 2px;
+    border: 0;
+    background: var(--light);
   }
 
   .entryIcon {

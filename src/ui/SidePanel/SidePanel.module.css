@@ -60,12 +60,34 @@
   color: var(--text-secondary);
   background: transparent;
   cursor: pointer;
+  transition:
+    color var(--duration-color) ease,
+    background-color var(--duration-color) ease,
+    border-color var(--duration-color) ease;
+
+  & svg {
+    transition: rotate var(--duration-answer) var(--ease-out);
+  }
+
+  &:hover svg {
+    rotate: 90deg;
+  }
+
+  &:active svg {
+    scale: 0.8;
+  }
 
   &:hover {
     border-color: var(--border-strong);
     color: var(--text-primary);
     background: var(--surface-interactive);
   }
+}
+
+/* Another line of the list: what it says takes the place of the last. */
+.heading,
+.body {
+  animation: settle 260ms var(--ease-out);
 }
 
 .body {
@@ -84,5 +106,12 @@
 @media (prefers-reduced-motion: reduce) {
   .panel {
     transition: none;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
   }
 }
