@@ -1,8 +1,8 @@
 import { Menu } from '@base-ui/react/menu';
-import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { useResetDive, type FollowedDive } from '../services/live.api';
+import { BriefingDialog } from './BriefingDialog';
 import { CloseDialog } from './CloseButton';
 import { ObserversDialog } from './ObserversDialog';
 import { StartDialog } from './StartDialog';
@@ -16,7 +16,6 @@ import {
   MenuPopup,
   UpDownIcon,
 } from '@/ui';
-import Routes from '@/utils/routes';
 
 /** What those who run the dive can still change once it has started. */
 export const LiveMenu = ({
@@ -32,7 +31,7 @@ export const LiveMenu = ({
   const { id } = live;
   const reset = useResetDive(id);
   const [asking, setAsking] = useState<
-    'close' | 'team' | 'observers' | 'start' | 'reset' | null
+    'close' | 'team' | 'observers' | 'start' | 'briefing' | 'reset' | null
   >(null);
   const close = (open: boolean) => {
     if (!open) {
@@ -74,13 +73,12 @@ export const LiveMenu = ({
           >
             Corriger l’heure de début
           </Menu.Item>
-          <Menu.LinkItem
+          <Menu.Item
             className={menuItemClass}
-            closeOnClick
-            render={<Link to={Routes.editDive} params={{ id }} />}
+            onClick={() => setAsking('briefing')}
           >
             Modifier le briefing
-          </Menu.LinkItem>
+          </Menu.Item>
           <MenuDangerItem
             onClick={() => {
               reset.reset();
@@ -104,6 +102,11 @@ export const LiveMenu = ({
         onOpenChange={close}
       />
       <StartDialog live={live} open={asking === 'start'} onOpenChange={close} />
+      <BriefingDialog
+        id={id}
+        open={asking === 'briefing'}
+        onOpenChange={close}
+      />
       <ConfirmDialog
         open={asking === 'reset'}
         onOpenChange={close}

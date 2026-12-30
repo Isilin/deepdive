@@ -10,6 +10,7 @@ import {
   type DiveErrors,
 } from '../model/dive.draft';
 import { useSaveDive, type DiveDetail } from '../services/dive.api';
+import { BriefingFields } from './BriefingFields';
 import styles from './DiveForm.module.css';
 import { FormerTeam } from './FormerTeam';
 
@@ -24,11 +25,11 @@ import {
   LeaveGuard,
   Panel,
   SelectInput,
-  TextArea,
   TextInput,
 } from '@/ui';
 import { focusFirstError } from '@/utils/form';
 import Routes from '@/utils/routes';
+import { useUnsaved } from '@/utils/unsaved';
 
 interface DiveFormProps {
   dive?: DiveDetail;
@@ -57,13 +58,13 @@ export const DiveForm = ({
   const [openedAt] = useState(dive?.updatedAt);
   const [chosenCrewId, setChosenCrewId] = useState(initialCrewId);
   const [errors, setErrors] = useState<DiveErrors>({});
-  const isDirty = useRef(false);
+  const { isUnsaved, isDirty, touch, settle } = useUnsaved();
   const dateInput = useRef<HTMLInputElement>(null);
   const crew = crews.find(({ id }) => id === chosenCrewId);
   const crewId = crew?.id ?? '';
 
   const change = (part: Partial<DiveDraft>) => {
-    isDirty.current = true;
+    touch();
     setDraft((current) => ({ ...current, ...part }));
     setErrors((current) => {
       const next = { ...current };
@@ -98,7 +99,7 @@ export const DiveForm = ({
           },
       {
         onSuccess: (saved) => {
-          isDirty.current = false;
+          settle();
           void navigate({ to: Routes.dive, params: { id: saved.id } });
         },
       },
@@ -107,7 +108,7 @@ export const DiveForm = ({
 
   return (
     <form className={styles.form} noValidate onSubmit={submit}>
-      <LeaveGuard isDirty={() => isDirty.current} />
+      <LeaveGuard isDirty={isDirty} />
       <Panel title="Plongée">
         <Fields>
           <Field label="Nom" error={errors.name}>
@@ -136,35 +137,7 @@ export const DiveForm = ({
               />
             )}
           </Field>
-          <Field
-            label="Objectif"
-            optional
-            hint="En une phrase : ce que l’équipe doit ramener."
-            error={errors.objective}
-          >
-            {(control) => (
-              <TextInput
-                {...control}
-                value={draft.objective}
-                onChange={(event) => change({ objective: event.target.value })}
-              />
-            )}
-          </Field>
-          <Field
-            label="Briefing"
-            optional
-            hint="Accès, dangers connus, ordre de passage, repli. L’équipe seule le lit."
-            error={errors.briefing}
-          >
-            {(control) => (
-              <TextArea
-                {...control}
-                rows={8}
-                value={draft.briefing}
-                onChange={(event) => change({ briefing: event.target.value })}
-              />
-            )}
-          </Field>
+          <BriefingFields draft={draft} errors={errors} onChange={change} />
           {source ? <FormerTeam dive={source} /> : null}
           {!dive && !source && crews.length > 0 ? (
             <div>
@@ -197,7 +170,7 @@ export const DiveForm = ({
           ) : null}
         </Fields>
       </Panel>
-      <FormActions error={save.error?.message}>
+      <FormActions isUnsaved={isUnsaved} error={save.error?.message}>
         <Button type="submit" variant="primary" isPending={save.isPending}>
           {save.isPending
             ? 'Enregistrement…'

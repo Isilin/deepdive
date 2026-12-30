@@ -18,12 +18,12 @@ const GROUPS: ReadonlyArray<{
       {
         word: 'Stockage',
         meaning:
-          'La place disponible pour embarquer des programmes en plongée. Il dépend des UBA informatiques, en incluant les modifications d’équipement. On compte par «\u00A0classes\u00A0» de programme.',
+          'La place disponible pour embarquer des programmes en plongée. Il dépend des UBA informatiques, en incluant les modifications d’équipement. On compte par «\u00A0classes\u00A0» de programme\u00A0: 3 dès 150 UBA, 4 à 201, puis une de plus tous les 50 UBA, jusqu’à 10 à 501.',
       },
       {
         word: 'CPU',
         meaning:
-          'La puissance de calcul brut de votre clone en plongée. Elle dépend directement de vos UBA naturels.',
+          'La puissance de calcul brut de votre clone en plongée. Elle dépend directement de vos UBA naturels\u00A0: 1 dès 150 UBA, 2 à 180, 3 à 225, 4 à 259.',
       },
       {
         word: 'Profil',
@@ -40,6 +40,16 @@ const GROUPS: ReadonlyArray<{
   {
     title: 'Les programmes',
     words: [
+      {
+        word: 'Implant',
+        meaning:
+          'Il contient les programmes embarqués. Sa place est votre stockage.',
+      },
+      {
+        word: 'Compilateur',
+        meaning:
+          'Il valide les programmes. Un programme qui n’y est pas passé reste expérimental.',
+      },
       {
         word: 'Classe',
         meaning:
@@ -72,7 +82,8 @@ const GROUPS: ReadonlyArray<{
     words: [
       {
         word: 'PV',
-        meaning: 'État de santé du plongeur.',
+        meaning:
+          'État de santé du plongeur, de 3 à 0. À 0 PV, l’app le signale à toute l’équipe, mais ne coupe rien.',
       },
       {
         word: 'Opérateur',

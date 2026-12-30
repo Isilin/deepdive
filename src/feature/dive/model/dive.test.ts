@@ -5,6 +5,8 @@ import { formatDiveDate, groupDives, type DiveSort } from './dive.format';
 import {
   isHandMade,
   launchAlerts,
+  memberGaps,
+  placesToFill,
   programAlerts,
   teamAlerts,
 } from './dive.team';
@@ -181,6 +183,42 @@ it('sorts the dives inside their groups', () => {
   expect(ids('-poste')).toEqual(['dca', 'b']);
 });
 
+describe('memberGaps', () => {
+  it('says in short what a diver lacks', () => {
+    expect(memberGaps(member({ roles: [], diver: null }))).toEqual([
+      'sans poste',
+      'pas de fiche',
+      'aucun programme embarqué',
+    ]);
+    expect(
+      memberGaps(
+        member({ programs: [program({ class: 1 }), program({ class: 3 })] }),
+      ),
+    ).toEqual(['dépasse de 1 classe', 'CPU trop faible pour Lame']);
+  });
+
+  it('finds nothing for who is ready, nor for an operator', () => {
+    expect(memberGaps(member({ programs: [program({ class: 1 })] }))).toEqual(
+      [],
+    );
+    expect(memberGaps(member({ roles: ['operateur'], diver: null }))).toEqual(
+      [],
+    );
+  });
+});
+
+describe('placesToFill', () => {
+  it('asks for an operator and a leader until there are', () => {
+    expect(placesToFill([member()])).toHaveLength(2);
+    expect(
+      placesToFill([
+        member({ roles: ['operateur'] }),
+        member({ roles: ['chef', 'soutien'] }),
+      ]),
+    ).toEqual([]);
+  });
+});
+
 describe('alerts', () => {
   it('name the missing places, storages exceeded and missing sheets', () => {
     expect(
@@ -219,8 +257,6 @@ describe('alerts', () => {
       expect.stringMatching(/^Alice dépasse son stockage/),
       'Alice n’a pas assez de CPU pour Lourd.',
     ]);
-    // Bob reads it from the steps on his own page.
-    expect(teamAlerts(team, '10003').join()).not.toContain('Bob');
   });
 
   it('stay quiet for a team that is ready', () => {

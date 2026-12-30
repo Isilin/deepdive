@@ -81,6 +81,31 @@
   cursor: pointer;
 }
 
+/* As wide as the select it holds; what waits is said under it. */
+.choose {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.toConfirm {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-control);
+  border-radius: var(--small-radius);
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  font-size: var(--type-caption);
+  white-space: nowrap;
+
+  &:empty {
+    display: none;
+  }
+}
+
 .check {
   display: flex;
   gap: var(--space-3);

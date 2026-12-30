@@ -13,12 +13,12 @@
   gap: var(--space-3);
   min-width: 0;
 
-  & > span {
+  & > :first-child {
     color: var(--text-secondary);
   }
 
-  & select {
-    min-width: 0;
+  & > :last-child {
+    flex: 1;
   }
 }
 

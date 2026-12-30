@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import {
@@ -20,7 +19,6 @@ import { ProgramList } from './ProgramList';
 import { useAuthUser } from '@/feature/auth';
 import {
   Button,
-  buttonClass,
   QueryState,
   SelectInput,
   StatePanel,
@@ -242,14 +240,7 @@ const View = ({
 };
 
 const EmptyView = ({ isOwn }: { isOwn: boolean }) => (
-  <StatePanel
-    title={isOwn ? 'Aucun programme à vous' : 'Catalogue vide'}
-    actions={
-      <Link to={Routes.newProgram} className={buttonClass('primary')}>
-        Créer un programme
-      </Link>
-    }
-  >
+  <StatePanel title={isOwn ? 'Aucun programme à vous' : 'Catalogue vide'}>
     {isOwn ? (
       <p>
         Ici se rangent les programmes que vous écrivez et ceux que d’autres

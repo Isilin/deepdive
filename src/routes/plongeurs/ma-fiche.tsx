@@ -9,25 +9,24 @@ import Routes from '@/utils/routes';
 const OwnDiverPage = () => {
   const user = useAuthUser();
   const { plongee } = Route.useSearch();
+  const back = plongee ? (
+    <Link
+      to={Routes.dive}
+      params={{ id: plongee }}
+      className={buttonClass('secondary')}
+    >
+      Retour à la plongée
+    </Link>
+  ) : null;
   return (
     <>
       <PageHeader
         title="Ma fiche"
         subtitle="Les plongeurs inscrits lisent votre poste favori et vos UBA. L’opérateur d’une plongée que vous avez acceptée lit aussi vos profils, et peut corriger la fiche jusqu’à la clôture."
-        actions={
-          plongee ? (
-            <Link
-              to={Routes.dive}
-              params={{ id: plongee }}
-              className={buttonClass('secondary')}
-            >
-              Retour à la plongée
-            </Link>
-          ) : null
-        }
+        actions={back}
       />
       <PageBody>
-        <DiverEditor dreadcastId={user?.dreadcastId ?? ''} isOwn>
+        <DiverEditor dreadcastId={user?.dreadcastId ?? ''} isOwn next={back}>
           <TrustList />
         </DiverEditor>
       </PageBody>

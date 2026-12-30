@@ -5,14 +5,7 @@ import { crewsQuery, type Crew } from '../services/crew.api';
 import styles from './Crew.module.css';
 
 import { useAuthUser } from '@/feature/auth';
-import {
-  buttonClass,
-  ListPanel,
-  QueryState,
-  rowClass,
-  StatePanel,
-  Tag,
-} from '@/ui';
+import { ListPanel, QueryState, rowClass, StatePanel, Tag } from '@/ui';
 import Routes from '@/utils/routes';
 import { DIVE_ROLE_LABELS } from '@server/feature/diver/diver.rules';
 
@@ -44,14 +37,7 @@ export const CrewList = () => {
     <QueryState query={query} loading="Lecture des équipes…">
       {(crews) =>
         crews.length === 0 ? (
-          <StatePanel
-            title="Aucune équipe"
-            actions={
-              <Link to={Routes.newCrew} className={buttonClass('primary')}>
-                Créer une équipe
-              </Link>
-            }
-          >
+          <StatePanel title="Aucune équipe">
             <p>
               Une équipe réunit des plongeurs et leurs postes. Chacun accepte
               une fois, puis entre dans ses plongées sans autre demande. Vous

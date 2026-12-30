@@ -11,6 +11,8 @@ import Routes from '@/utils/routes';
 interface DiverEditorProps {
   dreadcastId: string;
   isOwn: boolean;
+  /** Where to go once the sheet is saved. */
+  next?: ReactNode;
   /** Under the profiles. */
   children?: ReactNode;
 }
@@ -19,6 +21,7 @@ interface DiverEditorProps {
 export const DiverEditor = ({
   dreadcastId,
   isOwn,
+  next,
   children,
 }: DiverEditorProps) => {
   const query = useQuery(diverQuery(dreadcastId));
@@ -27,7 +30,7 @@ export const DiverEditor = ({
       {(sheet) =>
         sheet?.access.edit ? (
           <Columns aside={<DiverChanges changes={sheet.changes} />}>
-            <DiverForm sheet={sheet} isOwn={isOwn} />
+            <DiverForm sheet={sheet} isOwn={isOwn} next={next} />
             {sheet.diver ? (
               <ProfileList
                 dreadcastId={dreadcastId}

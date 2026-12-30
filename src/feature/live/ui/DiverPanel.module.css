@@ -2,6 +2,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  container-type: inline-size;
   min-width: 0;
   padding: var(--space-4);
   border: 1px solid transparent;
@@ -18,28 +19,31 @@
   }
 }
 
+/* The portrait, the name, the wounds; the places run under both of them. */
 .header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-3);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--space-3);
+
+  & > :last-child {
+    grid-row: 1;
+    grid-column: 3;
+  }
 }
 
 .diver {
-  display: flex;
-  flex: 1 1 160px;
-  align-items: flex-start;
-  gap: var(--space-3);
-  min-width: 0;
+  display: contents;
+
+  & > :first-child {
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
 }
 
 .identity {
-  flex: 1 1 100px;
-  /* A long name takes its own line rather than being cut. */
-  min-width: min-content;
-  max-width: 100%;
-  overflow-wrap: break-word;
+  display: contents;
+  overflow-wrap: anywhere;
 
   & h2 {
     margin: 0;
@@ -49,6 +53,8 @@
   }
 
   & p {
+    grid-row: 2;
+    grid-column: 2 / -1;
     margin: 0;
     color: var(--text-secondary);
   }
@@ -324,6 +330,28 @@
 
   & .type {
     display: inline;
+  }
+}
+
+/* No room for a name beside the two buttons: they go under it. */
+@container (max-width: 330px) {
+  .header:has(> :last-child button) > :last-child {
+    grid-row: 3;
+    grid-column: 2 / -1;
+    justify-self: start;
+    margin-top: var(--space-2);
+  }
+}
+
+/* They are larger for a thumb. */
+@media (max-width: 760px), (pointer: coarse) {
+  @container (max-width: 380px) {
+    .header:has(> :last-child button) > :last-child {
+      grid-row: 3;
+      grid-column: 2 / -1;
+      justify-self: start;
+      margin-top: var(--space-2);
+    }
   }
 }
 

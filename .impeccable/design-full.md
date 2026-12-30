@@ -288,6 +288,10 @@ Marque : trois chevrons vers le bas, de plus en plus étroits. Icônes dessinée
 - **StatePanel** : un panneau qui parle à la place des données (vide, en erreur, introuvable), avec l'action qui en sort.
 - **Modal** : seulement pour ce qui mérite d'interrompre. Sur téléphone, ancré en bas, coins hauts arrondis, au-dessus du clavier.
 - **Field, TextInput, TextArea, SelectInput, CheckField, ChoiceGroup** : libellé au-dessus, aide et erreur dessous ; « facultatif » se dit à côté du libellé. L'erreur s'affiche à l'envoi et le premier champ fautif prend le focus. Un formulaire qui ressemble à un écran où tout s'enregistre seul dit « Modifications non enregistrées » au-dessus de son bouton (`isUnsaved`). Texte en 16px sur téléphone, sinon iOS agrandit la page.
+- **ChoiceSelect** : un menu déroulant qui enregistre de lui-même. À la souris, tout de suite ; aux flèches, seulement avec Entrée ou en quittant le champ, et « Entrée pour valider » le dit. Échap annule. Dans un formulaire qui s'envoie, c'est SelectInput.
+- **UndoLine** : prend la place du bouton pressé, six secondes, avec « Annuler ». Pour ce que la personne ne pourrait pas refaire seule (refuser une invitation). Avec `useUndoable`.
+- **ErrorDetail** : le message technique d'une panne, replié, avec de quoi le copier.
+- **Roster** : qui est prêt, une ligne par personne, qui mène à sa carte.
 - **Fields, fieldsClass** : les champs d'un panneau, l'un sous l'autre, à 20px. `fieldsClass` quand le `<form>` est lui-même la pile.
 - **Stack** : des blocs l'un sous l'autre, à 16px.
 - **ErrorText** : pourquoi une action a échoué, en rouge, à côté de ce qu'on a pressé, lu aussitôt à voix haute. On lui passe le message, il ne montre rien sans : `<ErrorText>{change.error?.message}</ErrorText>`. Sous un champ, c'est `error` de Field ; à la fin d'un formulaire, celle de FormActions.

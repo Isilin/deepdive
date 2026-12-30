@@ -6,7 +6,7 @@ import { useChangeDive, type DiveMember } from '../services/dive.api';
 import styles from './ProfileSelect.module.css';
 
 import { diverQuery } from '@/feature/diver';
-import { ConfirmDialog, ErrorText, SelectInput, Tag } from '@/ui';
+import { ChoiceSelect, ConfirmDialog, ErrorText, Tag } from '@/ui';
 import { withDe } from '@/utils/text';
 import { DIVE_ROLE_LABELS } from '@server/feature/diver/diver.rules';
 
@@ -26,6 +26,11 @@ export const ProfileSelect = ({ diveId, member }: ProfileSelectProps) => {
   if (profiles.length === 0) {
     return null;
   }
+  /** Asked for last, shown until the dive says so itself. */
+  const chosen =
+    change.isPending && change.variables.action === 'profile'
+      ? change.variables.profileId
+      : undefined;
   const current = profiles.find(({ id }) => id === profile?.id);
   const apply = (profileId: string) =>
     change.mutate(
@@ -37,16 +42,15 @@ export const ProfileSelect = ({ diveId, member }: ProfileSelectProps) => {
     <div className={styles.profile}>
       <label className={styles.field}>
         <span>Profil</span>
-        <SelectInput
+        <ChoiceSelect
           aria-label={`Profil ${withDe(name)}`}
-          value={current?.id ?? ''}
-          disabled={change.isPending}
-          onChange={({ target }) => {
+          value={chosen ?? current?.id ?? ''}
+          onChoose={(value) => {
             change.reset();
             if (isHandMade(programs, current)) {
-              setAsked(target.value);
+              setAsked(value);
             } else {
-              apply(target.value);
+              apply(value);
             }
           }}
         >
@@ -60,7 +64,7 @@ export const ProfileSelect = ({ diveId, member }: ProfileSelectProps) => {
               {role ? `${label} (${DIVE_ROLE_LABELS[role]})` : label}
             </option>
           ))}
-        </SelectInput>
+        </ChoiceSelect>
       </label>
       {profile && !profile.isFavorite ? (
         <Tag tone="warning">Profil non favori</Tag>

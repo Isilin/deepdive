@@ -8,6 +8,7 @@ import styles from './MemberCard.module.css';
 import { PlaceSelects } from './PlaceSelects';
 import { ProfileSelect } from './ProfileSelect';
 import { RemovalDialog } from './RemovalDialog';
+import { memberCardId } from './Roster';
 
 import { buttonClass, PlayerAvatar, SheetLink, Tag, TextButton } from '@/ui';
 import Routes from '@/utils/routes';
@@ -25,7 +26,13 @@ export const MemberCard = ({ dive, member, isOwn }: MemberCardProps) => {
   const canLoad = isOwn || dive.access.loadAll;
 
   return (
-    <li className={styles.card} aria-label={name}>
+    <li
+      id={memberCardId(dreadcastId)}
+      // The roster leads here.
+      tabIndex={-1}
+      className={styles.card}
+      aria-label={name}
+    >
       <div className={styles.header}>
         <PlayerAvatar name={name} />
         <span className={styles.identity}>

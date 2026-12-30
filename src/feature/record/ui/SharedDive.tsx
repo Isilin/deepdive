@@ -1,7 +1,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 
-import { sharedDiveQuery } from '../services/record.api';
+import {
+  LIVE_REFRESH,
+  sharedDiveQuery,
+  sharedKey,
+} from '../services/record.api';
 import { RecordSheet } from './RecordSheet';
 import { ReportPanel } from './Report';
 import styles from './SharedDive.module.css';
@@ -16,6 +20,7 @@ import {
   QueryState,
   StatePanel,
 } from '@/ui';
+import { useHiddenRefresh } from '@/utils/hidden-refresh';
 import Routes from '@/utils/routes';
 
 /**
@@ -25,6 +30,8 @@ import Routes from '@/utils/routes';
 export const SharedDive = ({ token }: { token: string }) => {
   const query = useQuery(sharedDiveQuery(useQueryClient(), token));
   const { live, record } = query.data ?? {};
+  // The alerts are read on the tab too.
+  useHiddenRefresh(sharedKey(token), LIVE_REFRESH, Boolean(live));
   return (
     <>
       <meta name="robots" content="noindex" />

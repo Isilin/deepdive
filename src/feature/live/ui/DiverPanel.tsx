@@ -10,6 +10,7 @@ import { LoadoutDialog } from './LoadoutDialog';
 import { MemberAvatar } from './MemberAvatar';
 import { PvBadge, PvControl } from './Pv';
 import { useLiveKeys } from './useLiveKeys';
+import { useSlots } from './useSlots';
 
 import { formatClass } from '@/feature/program';
 import {
@@ -65,7 +66,11 @@ export const DiverPanel = ({
   const { act, error } = useLiveAction(diveId);
   const { dreadcastId, programs } = member;
   const name = shownName(member);
-  const loaded = programs.filter(({ location }) => location === 'embarque');
+  const slots = useSlots(
+    `${diveId}.${dreadcastId}`,
+    programs.filter(({ location }) => location === 'embarque'),
+  );
+  const loaded = slots.filter((program) => program !== null);
   const stored = programs.filter(({ location }) => location === 'stocke');
   const activate = (program: LiveProgram, cpu: number | null) =>
     act({ action: 'activation', dreadcastId, programId: program.id, cpu });
@@ -78,7 +83,7 @@ export const DiverPanel = ({
       }
       return;
     }
-    const program = loaded[key.program];
+    const program = slots[key.program];
     if (program) {
       activate(program, program.activeCpu === null ? firstCpu(program) : null);
     }
@@ -136,14 +141,16 @@ export const DiverPanel = ({
       <ErrorText className={styles.error}>{error}</ErrorText>
       {loaded.length > 0 ? (
         <ul className={styles.programs} aria-label="Embarqués">
-          {loaded.map((program, index) => (
+          {loaded.map((program) => (
             <li key={program.id} data-active={program.activeCpu !== null}>
               {canAct ? (
                 <ProgramSwitch
                   program={program}
                   disabled={isLost}
                   shortcut={
-                    hasKeys && index < KEYED ? String(index + 1) : undefined
+                    hasKeys && slots.indexOf(program) < KEYED
+                      ? String(slots.indexOf(program) + 1)
+                      : undefined
                   }
                   onChange={(cpu) => activate(program, cpu)}
                 />

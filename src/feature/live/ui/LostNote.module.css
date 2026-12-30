@@ -1,0 +1,11 @@
+.lost {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--small-radius);
+  color: var(--danger);
+  background: var(--danger-surface);
+
+  &:empty {
+    display: none;
+  }
+}

@@ -1,6 +1,6 @@
 import styles from './RoleSelects.module.css';
 
-import { SelectInput } from '@/ui';
+import { ChoiceSelect } from '@/ui';
 import { isLeader, isOperator, placeOf } from '@server/feature/dive/dive.rules';
 import {
   DIVE_ROLE_LABELS,
@@ -35,15 +35,12 @@ export const RoleSelects = ({
 
   return (
     <span className={styles.roles}>
-      <SelectInput
+      <ChoiceSelect
         aria-label={`Poste de ${name}`}
         value={place ?? ''}
         disabled={disabled}
-        onChange={({ target }) =>
-          change(
-            isLeader(roles),
-            PLACES.find((role) => role === target.value) ?? null,
-          )
+        onChoose={(value) =>
+          change(isLeader(roles), PLACES.find((role) => role === value) ?? null)
         }
       >
         <option value="">Sans poste</option>
@@ -52,7 +49,7 @@ export const RoleSelects = ({
             {DIVE_ROLE_LABELS[role]}
           </option>
         ))}
-      </SelectInput>
+      </ChoiceSelect>
       <label className={styles.lead}>
         <input
           type="checkbox"

@@ -11,8 +11,9 @@ import styles from './Invitations.module.css';
 
 import { CrewPreview } from '@/feature/crew';
 import { formatDiveDate } from '@/feature/dive';
-import { Button, ErrorText, Note, Panel, QueryState } from '@/ui';
+import { Button, ErrorText, Note, Panel, QueryState, UndoLine } from '@/ui';
 import Routes from '@/utils/routes';
+import { useUndoable } from '@/utils/undoable';
 import {
   DIVE_ROLE_LABELS,
   type DiveRole,
@@ -178,6 +179,13 @@ const Invitation = ({
   children: ReactNode;
 }) => {
   const answer = useAnswer();
+  const refusal = useUndoable(() =>
+    answer.mutate(
+      { to, id, accepts: false },
+      { onSuccess: () => onRefused?.() },
+    ),
+  );
+  const isAccepting = answer.isPending && answer.variables.accepts;
   return (
     <li aria-label={name}>
       <div className={styles.what}>
@@ -187,33 +195,37 @@ const Invitation = ({
         </Note>
         {children}
       </div>
-      <div className={styles.answers}>
-        <Button
-          disabled={answer.isPending}
-          aria-label={`Refuser ${name}`}
-          onClick={() =>
-            answer.mutate(
-              { to, id, accepts: false },
-              { onSuccess: () => onRefused?.() },
-            )
-          }
-        >
-          Refuser
-        </Button>
-        <Button
-          variant="primary"
-          disabled={answer.isPending}
-          aria-label={`Accepter ${name}`}
-          onClick={() =>
-            answer.mutate(
-              { to, id, accepts: true },
-              { onSuccess: () => onAccepted?.() },
-            )
-          }
-        >
-          Accepter
-        </Button>
-      </div>
+      {refusal.isWaiting ? (
+        <UndoLine onUndo={refusal.cancel}>Invitation refusée.</UndoLine>
+      ) : (
+        <div className={styles.answers}>
+          <Button
+            isPending={answer.isPending && !isAccepting}
+            disabled={answer.isPending}
+            aria-label={`Refuser ${name}`}
+            onClick={() => {
+              answer.reset();
+              refusal.start();
+            }}
+          >
+            {answer.isPending && !isAccepting ? 'Refus…' : 'Refuser'}
+          </Button>
+          <Button
+            variant="primary"
+            isPending={isAccepting}
+            disabled={answer.isPending}
+            aria-label={`Accepter ${name}`}
+            onClick={() =>
+              answer.mutate(
+                { to, id, accepts: true },
+                { onSuccess: () => onAccepted?.() },
+              )
+            }
+          >
+            {isAccepting ? 'Réponse…' : 'Accepter'}
+          </Button>
+        </div>
+      )}
       <ErrorText className={styles.error}>{answer.error?.message}</ErrorText>
     </li>
   );

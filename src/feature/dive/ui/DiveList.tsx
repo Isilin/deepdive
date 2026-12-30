@@ -14,6 +14,7 @@ import styles from './DiveList.module.css';
 import { OutcomeTag } from './Outcome';
 
 import { useAuthUser } from '@/feature/auth';
+import { useLacksSheet } from '@/feature/diver';
 import {
   buttonClass,
   ListPanel,
@@ -46,21 +47,29 @@ export const DiveList = ({ all = false, sort, onSort }: DiveListProps) => {
   const user = useAuthUser();
   const query = useQuery(divesQuery);
   const [now] = useState(() => Date.now());
+  const lacksSheet = useLacksSheet();
   const groups = useGlide<HTMLDivElement>(sort);
 
   return (
     <QueryState query={query} loading="Lecture des plongées…">
       {(known) => {
         const dives = all ? known : known.filter(({ isOwn }) => isOwn);
-        return dives.length === 0 ? (
+        return dives.length === 0 && lacksSheet ? (
           <StatePanel
-            title="Aucune plongée au journal"
+            title="Commencez par votre fiche"
             actions={
-              <Link to={Routes.newDive} className={buttonClass('primary')}>
-                Préparer une plongée
+              <Link to={Routes.ownDiver} className={buttonClass('primary')}>
+                Créer ma fiche
               </Link>
             }
           >
+            <p>
+              Vos UBA disent combien de programmes vous pouvez embarquer. Les
+              plongées où l’on vous invite s’afficheront ici.
+            </p>
+          </StatePanel>
+        ) : dives.length === 0 ? (
+          <StatePanel title="Aucune plongée au journal">
             <p>
               Fixez une date, réunissez l’équipe, répartissez les postes et les
               programmes. Les plongées où l’on vous invite s’affichent ici

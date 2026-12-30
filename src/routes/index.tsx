@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 
 import { useAuthUser } from '@/feature/auth';
 import { DIVE_COLUMN_KEYS, DiveList, type DiveSort } from '@/feature/dive';
+import { useLacksSheet } from '@/feature/diver';
 import { DiveInvitations } from '@/feature/invitation';
 import { buttonClass, PageBody, PageHeader, Stack, ViewNav } from '@/ui';
 import Routes from '@/utils/routes';
@@ -16,12 +17,17 @@ const DivesPage = () => {
   const { vue, tri } = Route.useSearch();
   const navigate = Route.useNavigate();
   const user = useAuthUser();
+  const lacksSheet = useLacksSheet();
   return (
     <>
       <PageHeader
         title="Plongées"
         actions={
-          <Link to={Routes.newDive} className={buttonClass('primary')}>
+          <Link
+            to={Routes.newDive}
+            // Their sheet comes first: see DiveList.
+            className={buttonClass(lacksSheet ? 'secondary' : 'primary')}
+          >
             Nouvelle plongée
           </Link>
         }

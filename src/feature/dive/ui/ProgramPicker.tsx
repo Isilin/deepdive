@@ -1,4 +1,5 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { useId, useState, type ReactNode } from 'react';
 
 import styles from './ProgramPicker.module.css';
@@ -12,6 +13,7 @@ import {
 import {
   Announcement,
   Button,
+  buttonClass,
   ListPanel,
   Note,
   QueryState,
@@ -25,6 +27,7 @@ import {
 } from '@/ui';
 import { aimAt } from '@/utils/aim';
 import { useLineFocus } from '@/utils/focus';
+import Routes from '@/utils/routes';
 import { matchesSearch } from '@/utils/text';
 import type { ProgramLocation } from '@server/feature/dive/dive.rules';
 import { PROGRAM_TYPES } from '@server/feature/program/program.rules';
@@ -208,7 +211,24 @@ const Catalogue = ({
           donnés aussi. Sinon, c’est au plongeur de les ajouter.
         </Note>
       )}
-      {shown.length === 0 ? (
+      {programs.length === 0 ? (
+        <StatePanel
+          title="Aucun programme à emporter"
+          actions={
+            // Not from a dialog: the page under it would be left.
+            hasSheets && isOwn ? (
+              <Link to={Routes.newProgram} className={buttonClass()}>
+                Créer un programme
+              </Link>
+            ) : null
+          }
+        >
+          <p>
+            Ni le catalogue libre ni les programmes personnels n’en comptent
+            encore.
+          </p>
+        </StatePanel>
+      ) : shown.length === 0 ? (
         <StatePanel
           title="Aucun programme ne répond"
           actions={<Button onClick={clear}>Effacer les filtres</Button>}

@@ -12,6 +12,7 @@ import { applyActions, type LiveAction } from '../model/live.actions';
 
 import { diveQuery, divesQuery, liveKey } from '@/feature/dive';
 import { callApi, type ApiCallOptions } from '@/utils/api-client';
+import { useHiddenRefresh } from '@/utils/hidden-refresh';
 import { createRepositoryErrorClass } from '@/utils/repository-error';
 import type { LiveDive } from '@server/feature/live/live.schema';
 
@@ -34,6 +35,8 @@ const WRITE: ApiCallOptions = {
 };
 
 const POLL = 1_000;
+/** Behind the game, only the title of the tab is read. */
+const HIDDEN_POLL = 2_000;
 /** A silent network never answers: past this, the connection is lost. */
 const TIMEOUT = 6_000;
 
@@ -108,6 +111,7 @@ const actionKey = (id: string) => ['live-action', id] as const;
  */
 export const useLive = (id: string) => {
   const query = useQuery(liveQuery(useQueryClient(), id));
+  useHiddenRefresh(liveKey(id), HIDDEN_POLL);
   const pending = useMutationState({
     filters: { mutationKey: actionKey(id), status: 'pending' },
     select: ({ state }) => state.variables as LiveAction,

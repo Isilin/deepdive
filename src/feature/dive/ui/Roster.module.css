@@ -1,0 +1,39 @@
+.roster {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  & button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px var(--space-3);
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: var(--space-2) 0;
+    border: 0;
+    color: inherit;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover b {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+}
+
+.who {
+  overflow-wrap: anywhere;
+}
+
+.what {
+  grid-column: 1 / -1;
+  color: var(--text-secondary);
+  font-size: var(--type-caption);
+}
