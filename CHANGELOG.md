@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/Isilin/deepdive/compare/v0.6.0...v0.7.0) (2026-12-31)
+
+
+### Features
+
+* keep the clock in sight beside a sheet, and say when the connection is lost ([#45](https://github.com/Isilin/deepdive/issues/45)) ([0f3bfec](https://github.com/Isilin/deepdive/commit/0f3bfecca2b7281f85cdb86eee90ced1611e9737))
+
 ## [0.6.0](https://github.com/Isilin/deepdive/compare/v0.5.0...v0.6.0) (2026-12-30)
 
 
