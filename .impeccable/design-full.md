@@ -287,9 +287,9 @@ Marque : trois chevrons vers le bas, de plus en plus étroits. Icônes dessinée
 - **PageHeader, PageBody** : ouvrent chaque page ; le titre nomme aussi l'onglet du navigateur. Les actions trop larges passent sous le titre.
 - **StatePanel** : un panneau qui parle à la place des données (vide, en erreur, introuvable), avec l'action qui en sort.
 - **Modal** : seulement pour ce qui mérite d'interrompre. Sur téléphone, ancré en bas, coins hauts arrondis, au-dessus du clavier.
-- **Field, TextInput, TextArea, SelectInput, CheckField, ChoiceGroup** : libellé au-dessus, aide et erreur dessous ; « facultatif » se dit à côté du libellé. L'erreur s'affiche à l'envoi et le premier champ fautif prend le focus. Un formulaire qui ressemble à un écran où tout s'enregistre seul dit « Modifications non enregistrées » au-dessus de son bouton (`isUnsaved`). Texte en 16px sur téléphone, sinon iOS agrandit la page.
+- **Field, TextInput, TextArea, SelectInput, CheckField, ChoiceGroup** : libellé au-dessus, aide et erreur dessous ; « facultatif » se dit à côté du libellé. `warning` signale sans refuser (une date passée). L'erreur s'affiche à l'envoi et le premier champ fautif prend le focus. Un formulaire qui ressemble à un écran où tout s'enregistre seul dit « Modifications non enregistrées » au-dessus de son bouton (`isUnsaved`). Texte en 16px sur téléphone, sinon iOS agrandit la page.
 - **ChoiceSelect** : un menu déroulant qui enregistre de lui-même. À la souris, tout de suite ; aux flèches, seulement avec Entrée ou en quittant le champ, et « Entrée pour valider » le dit. Échap annule. Dans un formulaire qui s'envoie, c'est SelectInput.
-- **UndoLine** : prend la place du bouton pressé, six secondes, avec « Annuler ». Pour ce que la personne ne pourrait pas refaire seule (refuser une invitation). Avec `useUndoable`.
+- **UndoLine** : prend la place du bouton pressé, six secondes, avec « Annuler ». Pour ce que la personne ne pourrait pas refaire seule (refuser une invitation) ou qui prévient quelqu'un d'autre (retirer une invitation, un observateur). Avec `useUndoable`.
 - **ErrorDetail** : le message technique d'une panne, replié, avec de quoi le copier.
 - **Roster** : qui est prêt, une ligne par personne, qui mène à sa carte.
 - **Fields, fieldsClass** : les champs d'un panneau, l'un sous l'autre, à 20px. `fieldsClass` quand le `<form>` est lui-même la pile.
@@ -302,7 +302,7 @@ Marque : trois chevrons vers le bas, de plus en plus étroits. Icônes dessinée
 - **Gauge** : une case par classe de programme, en glace, puis en jaune au-delà de la capacité ; le chiffre et « Dépassé de 1 » sont toujours écrits.
 - **RoleSelects** : le poste d'un joueur, puis la case « Chef » en plus du poste, grisée pour l'opérateur.
 - **Avatar, PlayerAvatar** : l'image de la persona, là où elle se montre ; le portrait du jeu partout ailleurs, ou l'initiale.
-- **SidePanel, Sheet, SheetLink** : la fiche d'un programme ou d'un plongeur s'ouvre à droite de la page (520px), qui reste utilisable : une autre ligne remplace la fiche. Sur téléphone, elle couvre tout l'écran. Là où le nom est déjà un interrupteur, une icône « i » ouvre la fiche. Jamais depuis un dialogue : elle s'ouvrirait dessous. Créer et modifier gardent une page entière.
+- **SidePanel, Sheet, SheetLink** : la fiche d'un programme ou d'un plongeur s'ouvre à droite de la page (520px), qui reste utilisable : une autre ligne remplace la fiche. Sur téléphone, elle couvre l'écran. Elle commence sous `--sheet-top`, que le direct pose au bas de son en-tête. La fermer revient en arrière dans l'historique (`state.sheets`). `GlossaryNote` mène au lexique, en 44px au doigt. Là où le nom est déjà un interrupteur, une icône « i » ouvre la fiche. Jamais depuis un dialogue : elle s'ouvrirait dessous. Créer et modifier gardent une page entière.
 - **SortHead, SortMenu** : les titres de colonnes trient, un second clic inverse ; une flèche glacée montre le sens. Sans la place pour des colonnes, une liste « Trier par » et un bouton de sens.
 - **CrewPreview** : les membres d'une équipe, leurs postes et leur réponse, montrés avant de la charger dans une plongée.
 - **FormerTeam** : quand on prépare une plongée comme une autre, qui revient et à quel poste, avec ce qui se passera pour ceux dont il faut l'accord.
@@ -325,7 +325,7 @@ Marque : trois chevrons vers le bas, de plus en plus étroits. Icônes dessinée
 - **Journal** : le plus récent en haut, l'heure puis la phrase ; seules les blessures sont colorées. Relu après coup, il suit l'ordre des faits, au temps de la plongée.
 - **Tag** : un mot sur l'état (« Non validé »), jamais une couleur seule.
 - **Listes** : une ligne par élément, toute la ligne est le lien ; les colonnes se replient quand la liste manque de place, pas seulement l'écran.
-- **ConfirmDialog** : avant ce que d'autres verront ou ce qui ne se rattrape pas ; il dit la conséquence. **LeaveGuard** retient un formulaire modifié.
+- **ConfirmDialog** : avant ce que d'autres verront ou ce qui ne se rattrape pas ; il dit la conséquence. Entrée confirme ; `startsInField` l'ouvre sur son champ, sauf quand confirmer met fin à quelque chose. **LeaveGuard** retient un formulaire modifié.
 - **RemovalDialog** : quelqu'un quitte l'équipe ; s'il la dirigeait, on dit d'abord qui prend la suite.
 - **Announcement** : ce qu'une action vient de faire, pour les lecteurs d'écran seulement. Toujours présent dans la page, vide le reste du temps ; un message déjà visible n'est pas lu deux fois.
 - **QueryState** : lecture en cours, échec avec « Réessayer », ou les données.
