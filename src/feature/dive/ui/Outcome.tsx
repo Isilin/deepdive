@@ -40,17 +40,20 @@ export const OutcomeChoice = ({
   onChange,
 }: {
   outcome: DiveOutcome | null;
-  onChange: (outcome: DiveOutcome) => void;
+  onChange: (outcome: DiveOutcome | null) => void;
 }) => (
-  <ChoiceGroup
+  <ChoiceGroup<DiveOutcome | ''>
     type="radio"
     legend="Issue de la plongée"
-    options={DIVE_OUTCOMES.map((value) => ({
-      value,
-      label: DIVE_OUTCOME_LABELS[value],
-    }))}
-    selected={outcome ? [outcome] : []}
-    onToggle={onChange}
+    options={[
+      { value: '', label: 'À préciser' },
+      ...DIVE_OUTCOMES.map((value) => ({
+        value,
+        label: DIVE_OUTCOME_LABELS[value],
+      })),
+    ]}
+    selected={[outcome ?? '']}
+    onToggle={(value) => onChange(value || null)}
     hint={
       outcome
         ? MEANINGS[outcome]

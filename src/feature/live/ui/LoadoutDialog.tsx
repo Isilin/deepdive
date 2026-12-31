@@ -243,6 +243,18 @@ const Correction = ({
         hasSheets={false}
         isBusy={() => isLost}
         onAim={setAimed}
+        canMove={false}
+        canRemove={canTouch}
+        removalLabel={(programId) => {
+          const program = programs.find(({ id }) => id === programId);
+          return program ? removalLabel(program) : 'Retirer';
+        }}
+        onRemove={(programId) => {
+          const program = programs.find(({ id }) => id === programId);
+          if (program) {
+            remove(program);
+          }
+        }}
         onLoad={(program, location) =>
           act({
             action: 'load',

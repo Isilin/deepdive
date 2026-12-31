@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vite-plus/test';
 
-import { checkDiveDraft, toDiveDraft, toLocalInput } from './dive.draft';
+import {
+  checkDiveDraft,
+  isPastDate,
+  toDiveDraft,
+  toLocalInput,
+} from './dive.draft';
 import { formatDiveDate, groupDives, type DiveSort } from './dive.format';
 import {
   isHandMade,
@@ -27,6 +32,7 @@ const summary = (id: string, scheduledAt: string | null): DiveSummary => ({
   outcome: null,
   isOwn: true,
   isObserved: false,
+  isCreator: false,
   objective: '',
   members: [],
 });
@@ -310,4 +316,11 @@ describe('alerts', () => {
       programAlerts(program({ validated: false, usable: false }), 4),
     ).toEqual(['Repris par son auteur', 'Non validé']);
   });
+});
+
+it('notices a date behind us, not a missing one', () => {
+  const now = new Date('2026-12-31T12:00').getTime();
+  expect(isPastDate('2026-12-31T11:59', now)).toBe(true);
+  expect(isPastDate('2026-12-31T12:30', now)).toBe(false);
+  expect(isPastDate('', now)).toBe(false);
 });

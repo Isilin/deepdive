@@ -32,6 +32,26 @@
   overflow-wrap: anywhere;
 }
 
+.steps {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+
+  & h3 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--type-body);
+    font-weight: var(--weight-strong);
+  }
+
+  & ul {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    color: var(--text-secondary);
+    list-style: none;
+  }
+}
+
 .what {
   grid-column: 1 / -1;
   color: var(--text-secondary);

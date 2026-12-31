@@ -37,7 +37,7 @@ test('a player keeps their sheet, and everyone reads it but the persona', async 
     page.getByText('2 sur 5').filter({ visible: true }).first(),
   ).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Stocker Raven' }),
+    page.getByRole('button', { name: 'Stocker Raven' }).first(),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Enregistrer le profil' }).click();
   const profiles = page.getByRole('list', { name: 'Profils' });

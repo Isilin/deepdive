@@ -3,9 +3,10 @@ import type { ReactNode } from 'react';
 
 import { formatPlaces, hasNothingLoaded } from '../model/dive.team';
 import type { DiveDetail, DiveMember } from '../services/dive.api';
+import { EquipmentNote, lacksEquipment } from './EquipmentNote';
 import styles from './ReadySteps.module.css';
 
-import { buttonClass, CheckIcon, Panel, SheetLink } from '@/ui';
+import { buttonClass, CheckIcon, GlossaryNote, Panel } from '@/ui';
 import Routes from '@/utils/routes';
 
 /**
@@ -36,7 +37,11 @@ export const ReadySteps = ({
             </Link>
           }
         >
-          Vos UBA disent combien de programmes vous pouvez embarquer.
+          {lacksEquipment(own) ? (
+            <EquipmentNote diveId={dive.id} member={own} />
+          ) : (
+            'Vos UBA disent combien de programmes vous pouvez embarquer.'
+          )}
         </Step>
         <Step
           title="Vos programmes"
@@ -63,9 +68,7 @@ export const ReadySteps = ({
               : 'Celui qui organise la plongée vous le donne.'}
         </Step>
       </ol>
-      <p className={styles.words}>
-        Un mot vous échappe ? <SheetLink glossary>Ouvrir le lexique</SheetLink>
-      </p>
+      <GlossaryNote className={styles.words} />
     </Panel>
   );
 };

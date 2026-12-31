@@ -113,6 +113,8 @@
 @media (max-width: 760px), (pointer: coarse) {
   /* A name takes the thumb around it, and no more room. */
   .name a {
+    /* Over the line under it, which would take its lower part. */
+    position: relative;
     margin-block: -12px;
     padding-block: 12px;
   }

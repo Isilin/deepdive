@@ -1,4 +1,9 @@
-import { capacityOf, formatPlaces, memberGaps } from '../model/dive.team';
+import {
+  capacityOf,
+  formatPlaces,
+  memberGaps,
+  placesToFill,
+} from '../model/dive.team';
 import type { DiveMember } from '../services/dive.api';
 import styles from './Roster.module.css';
 
@@ -18,6 +23,7 @@ const goToCard = (dreadcastId: string) => {
 /** "Are we ready?", answered before the cards: a line for each. */
 export const Roster = ({ members }: { members: ReadonlyArray<DiveMember> }) => {
   const user = useAuthUser();
+  const steps = placesToFill(members);
   const ready = members.filter((member) => memberGaps(member).length === 0);
   return (
     <Panel title={`Prêts : ${ready.length} sur ${members.length}`}>
@@ -56,6 +62,16 @@ export const Roster = ({ members }: { members: ReadonlyArray<DiveMember> }) => {
           );
         })}
       </ul>
+      {steps.length > 0 ? (
+        <div className={styles.steps}>
+          <h3>Reste à faire</h3>
+          <ul>
+            {steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </Panel>
   );
 };

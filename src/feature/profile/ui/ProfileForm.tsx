@@ -49,6 +49,8 @@ interface ProfileFormProps {
   profile?: DiverProfile;
   /** The first profile is the favorite, whatever is ticked. */
   isFirst: boolean;
+  /** Where to go once it is saved, rather than to the sheet. */
+  diveId?: string;
 }
 
 /** A profile, and the catalogue to fill it from. Saved as a whole. */
@@ -58,6 +60,7 @@ export const ProfileForm = ({
   diver,
   profile,
   isFirst,
+  diveId,
 }: ProfileFormProps) => {
   const navigate = useNavigate();
   const formId = useId();
@@ -88,9 +91,11 @@ export const ProfileForm = ({
       {
         onSuccess: () => {
           settle();
-          void (isOwn
-            ? navigate({ to: Routes.ownDiver })
-            : navigate({ to: Routes.editDiver, params: { dreadcastId } }));
+          void (diveId
+            ? navigate({ to: Routes.dive, params: { id: diveId } })
+            : isOwn
+              ? navigate({ to: Routes.ownDiver })
+              : navigate({ to: Routes.editDiver, params: { dreadcastId } }));
         },
       },
     );
@@ -235,6 +240,9 @@ export const ProfileForm = ({
           isBusy={() => false}
           onLoad={(program, location) =>
             change({ programs: withProgram(programs, program, location) })
+          }
+          onRemove={(programId) =>
+            change({ programs: programs.filter(({ id }) => id !== programId) })
           }
           onAim={setAimed}
           status={

@@ -45,7 +45,7 @@
     color: var(--text-secondary);
   }
 
-  & a {
+  & > a {
     margin-top: var(--space-3);
   }
 }
@@ -56,6 +56,5 @@
 }
 
 .words {
-  margin: var(--space-4) 0 0;
-  color: var(--text-secondary);
+  margin-top: var(--space-4);
 }

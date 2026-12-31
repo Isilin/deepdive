@@ -336,6 +336,7 @@ export const makeDiveRepo = (db: Db, caller: Caller): DiveRepo => ({
           outcome: dive.outcome,
           isOwn: sql<boolean>`private.is_in_dive(${dive.id}) OR private.is_observer(${dive.id})`,
           isObserved: sql<boolean>`private.is_observer(${dive.id})`,
+          isCreator: sql<boolean>`${dive.created_by} IS NOT DISTINCT FROM ${caller.dreadcastId}`,
         })
         .from(dive)
         .orderBy(asc(dive.scheduled_at), asc(dive.created_at));

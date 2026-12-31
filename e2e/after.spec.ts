@@ -318,7 +318,7 @@ test('a dive is prepared like another one', async ({
   await loadout.getByLabel('Chercher un programme').fill('Raven');
   await loadout.getByRole('button', { name: 'Stocker Raven' }).click();
   await expect(
-    loadout.getByRole('button', { name: /^Retirer Raven/ }),
+    loadout.getByRole('button', { name: /^Retirer Raven/ }).first(),
   ).toBeVisible();
 
   await close(page);

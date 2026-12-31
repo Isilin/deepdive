@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { formatDiveDate } from '../model/dive.format';
-import { isUnready, placesToFill } from '../model/dive.team';
+import { isUnready } from '../model/dive.team';
 import {
   useChangeDive,
   useDeleteDive,
@@ -31,6 +31,7 @@ import {
   StatePanel,
 } from '@/ui';
 import { useLineFocus } from '@/utils/focus';
+import { useMediaQuery } from '@/utils/media';
 import Routes from '@/utils/routes';
 
 /** A dive being prepared: its briefing, its team, what each takes along. */
@@ -40,7 +41,10 @@ export const DiveSheet = ({ dive }: { dive: DiveDetail }) => {
   const isOwn = ({ dreadcastId }: { dreadcastId: string }) =>
     dreadcastId === user?.dreadcastId;
   const own = dive.members.find(isOwn);
-  const unready = own && isUnready(own) ? own : undefined;
+  const isStacked = useMediaQuery('(max-width: 1040px)');
+  // The next step of a newcomer: on a phone, before all there is to read.
+  const steps =
+    own && isUnready(own) ? <ReadySteps dive={dive} own={own} /> : null;
   // One's own card first, the others in the order they joined.
   const members = [
     ...dive.members.filter(isOwn),
@@ -50,6 +54,7 @@ export const DiveSheet = ({ dive }: { dive: DiveDetail }) => {
   return (
     <div className={styles.sheet}>
       <div className={styles.info}>
+        {isStacked ? steps : null}
         {members.length > 0 ? <Roster members={members} /> : null}
         <Briefing dive={dive} />
       </div>
@@ -59,7 +64,7 @@ export const DiveSheet = ({ dive }: { dive: DiveDetail }) => {
         </div>
       ) : null}
       <div className={styles.team} ref={team}>
-        {unready ? <ReadySteps dive={dive} own={unready} /> : null}
+        {isStacked ? null : steps}
         {members.length > 0 ? (
           <ul
             className={styles.members}
@@ -91,42 +96,27 @@ export const DiveSheet = ({ dive }: { dive: DiveDetail }) => {
   );
 };
 
-const Briefing = ({ dive }: { dive: DiveDetail }) => {
-  const steps = placesToFill(dive.members);
-  return (
-    <Panel title="Briefing">
-      <Facts
-        items={[
-          { label: 'Prévue', value: formatDiveDate(dive.scheduledAt) },
-          ...(dive.creator
-            ? [{ label: 'Créée par', value: dive.creator.name }]
-            : []),
-        ]}
-      />
-      {dive.objective ? (
-        <p className={styles.objective}>{dive.objective}</p>
-      ) : null}
-      {dive.briefing ? (
-        <p className={styles.briefing}>{dive.briefing}</p>
-      ) : null}
-      {dive.objective || dive.briefing ? null : (
-        <Note className={styles.nothing}>
-          Ni objectif ni briefing pour l’instant.
-        </Note>
-      )}
-      {steps.length > 0 ? (
-        <div className={styles.steps}>
-          <h3>Reste à faire</h3>
-          <ul>
-            {steps.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-    </Panel>
-  );
-};
+const Briefing = ({ dive }: { dive: DiveDetail }) => (
+  <Panel title="Briefing">
+    <Facts
+      items={[
+        { label: 'Prévue', value: formatDiveDate(dive.scheduledAt) },
+        ...(dive.creator
+          ? [{ label: 'Créée par', value: dive.creator.name }]
+          : []),
+      ]}
+    />
+    {dive.objective ? (
+      <p className={styles.objective}>{dive.objective}</p>
+    ) : null}
+    {dive.briefing ? <p className={styles.briefing}>{dive.briefing}</p> : null}
+    {dive.objective || dive.briefing ? null : (
+      <Note className={styles.nothing}>
+        Ni objectif ni briefing pour l’instant.
+      </Note>
+    )}
+  </Panel>
+);
 
 /** Asking someone to come, and who has not answered: what comes first. */
 const InvitePanel = ({ dive }: { dive: DiveDetail }) => {
@@ -208,6 +198,7 @@ const EndPanel = ({ dive, own }: { dive: DiveDetail; own?: DiveMember }) => {
       ) : null}
       {isCreator ? (
         <Button
+          className={styles.remove}
           onClick={() => {
             remove.reset();
             setAsking('delete');
