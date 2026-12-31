@@ -133,6 +133,11 @@ const Details = ({ program }: { program: ProgramDetail }) => {
 
   return (
     <Stack>
+      {/* In the middle of a dive, that is the question. */}
+      <Panel title="Ce qu’il fait">
+        <Texts version={current} />
+        <Illustration key={program.imageUrl} program={program} />
+      </Panel>
       <Panel title="Caractéristiques">
         <Facts
           items={[
@@ -160,10 +165,6 @@ const Details = ({ program }: { program: ProgramDetail }) => {
               : []),
           ]}
         />
-      </Panel>
-      <Panel title="Ce qu’il fait">
-        <Illustration key={program.imageUrl} program={program} />
-        <Texts version={current} />
       </Panel>
       <Panel title="Versions">
         <ol className={styles.versions}>

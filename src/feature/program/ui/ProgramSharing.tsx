@@ -148,6 +148,11 @@ const AuthorList = ({ program }: { program: ProgramDetail }) => {
   const setAuthors = useSetAuthors(program.id);
   const [name, setName] = useState('');
   const [leaving, setLeaving] = useState<Author | null>(null);
+  /** Chosen, not an author yet. */
+  const [joining, setJoining] = useState<Pick<
+    Author,
+    'name' | 'dreadcastId'
+  > | null>(null);
   const { authors } = program;
 
   const save = (next: ReadonlyArray<Author>, onSuccess?: () => void) =>
@@ -197,12 +202,10 @@ const AuthorList = ({ program }: { program: ProgramDetail }) => {
             hint="Un auteur peut tout modifier, comme vous."
             excluded={authors.flatMap(({ dreadcastId }) => dreadcastId ?? [])}
             disabled={setAuthors.isPending}
-            onPick={(player) =>
-              save([
-                ...authors,
-                { name: player.name, dreadcastId: player.dreadcastId },
-              ])
-            }
+            onPick={({ name: player, dreadcastId }) => {
+              setAuthors.reset();
+              setJoining({ name: player, dreadcastId });
+            }}
           />
           <form className={styles.byName} onSubmit={addName}>
             <Field label="Ou un nom, sans compte">
@@ -221,11 +224,34 @@ const AuthorList = ({ program }: { program: ProgramDetail }) => {
           </form>
         </>
       ) : null}
-      {setAuthors.error && !leaving ? (
+      {setAuthors.error && !leaving && !joining ? (
         <ErrorText className={styles.error}>
           {setAuthors.error.message}
         </ErrorText>
       ) : null}
+      <ConfirmDialog
+        open={joining !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setJoining(null);
+          }
+        }}
+        title={`Ajouter ${joining?.name ?? ''} aux auteurs ?`}
+        confirmLabel="Ajouter"
+        pendingLabel="Enregistrement…"
+        isPending={setAuthors.isPending}
+        error={setAuthors.error?.message}
+        onConfirm={() => {
+          if (joining) {
+            save([...authors, joining], () => setJoining(null));
+          }
+        }}
+      >
+        <p>
+          {joining?.name} pourra tout modifier dans {program.name}, comme vous :
+          ses versions, ses auteurs, et jusqu’à le supprimer.
+        </p>
+      </ConfirmDialog>
       <ConfirmDialog
         open={leaving !== null}
         onOpenChange={(open) => {
