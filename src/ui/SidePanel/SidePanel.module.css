@@ -1,6 +1,6 @@
 .panel {
   position: fixed;
-  inset: 0 0 0 auto;
+  inset: var(--sheet-top, 0px) 0 0 auto;
   z-index: var(--z-panel);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -100,6 +100,13 @@
   .panel {
     width: 100vw;
     border-left: 0;
+  }
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+  /* A link in a sentence takes the thumb around it, and no more room. */
+  .glossary {
+    padding-block: 14px;
   }
 }
 

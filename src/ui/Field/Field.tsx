@@ -14,6 +14,8 @@ interface FieldProps {
   hint?: ReactNode;
   /** Problem and way out, under the control. */
   error?: string;
+  /** Worth a second look; nothing is refused. */
+  warning?: string;
   /** Said after the label: most fields of a form are required. */
   optional?: boolean;
   /** Receives what ties the control to its label, hint and error. */
@@ -24,14 +26,18 @@ export const Field = ({
   label,
   hint,
   error,
+  warning,
   optional,
   children,
 }: FieldProps) => {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
+  const warningId = `${id}-warning`;
   const describedBy =
-    [error && errorId, hint && hintId].filter(Boolean).join(' ') || undefined;
+    [error && errorId, warning && warningId, hint && hintId]
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   return (
     <div className={styles.field}>
@@ -47,6 +53,11 @@ export const Field = ({
       {error ? (
         <p className={styles.error} id={errorId}>
           {error}
+        </p>
+      ) : null}
+      {warning ? (
+        <p className={styles.warning} id={warningId}>
+          {warning}
         </p>
       ) : null}
       {hint ? (

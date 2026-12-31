@@ -1,7 +1,13 @@
 import { Link, useSearch } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
-import { diverSheet, glossarySheet, programSheet } from '@/utils/sheets';
+import {
+  diverSheet,
+  glossarySheet,
+  hasSheet,
+  programSheet,
+  sheetsAfter,
+} from '@/utils/sheets';
 
 type SheetLinkProps = {
   className?: string;
@@ -32,6 +38,10 @@ export const SheetLink = ({
     <Link
       to="."
       search={(current) => ({ ...current, ...sheet })}
+      state={(current) => ({
+        ...current,
+        sheets: sheetsAfter(current.sheets, hasSheet(open)),
+      })}
       resetScroll={false}
       className={className}
       aria-label={label}

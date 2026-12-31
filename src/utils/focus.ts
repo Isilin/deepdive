@@ -31,6 +31,7 @@ const linesOf = (list: HTMLElement) =>
 interface Held {
   button: HTMLButtonElement;
   list: HTMLElement;
+  line: HTMLElement | null;
   /** Of its line; -1: it is beside them. */
   index: number;
   /** By mouse or by thumb: the page must not move under it. */
@@ -41,12 +42,19 @@ interface Held {
 
 /** The same button on the line that took this place, or on the last one. */
 const nextTo = (
-  { button, list, index }: Held,
+  { button, list, line, index }: Held,
   holder: HTMLElement,
 ): HTMLElement | null => {
   // Gone with its last line: the panel around it is left.
   if (!list.isConnected) {
     return holder.closest('section')?.querySelector<HTMLElement>(TITLE) ?? null;
+  }
+  // Taken back where it was given: its line offers it again.
+  if (button.dataset.act === 'remove' && line?.isConnected) {
+    const again = line.querySelector<HTMLElement>('[data-act]');
+    if (again) {
+      return again;
+    }
   }
   const title = list.matches('[tabindex]')
     ? list
@@ -118,6 +126,7 @@ export const useLineFocus = <T extends HTMLElement>(): RefCallback<T> => {
           ? {
               button,
               list,
+              line: line ?? null,
               index: line ? linesOf(list).indexOf(line) : -1,
               isPointer: !button.matches(':focus-visible'),
               wasDisabled: false,

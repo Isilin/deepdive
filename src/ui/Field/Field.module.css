@@ -31,11 +31,16 @@
 }
 
 .hint,
+.warning,
 .error {
   max-width: var(--measure);
   margin: 0;
   color: var(--text-secondary);
   font-size: var(--type-caption);
+}
+
+.warning {
+  color: var(--warning);
 }
 
 .error {
@@ -81,7 +86,7 @@
   cursor: pointer;
 }
 
-/* As wide as the select it holds; what waits is said under it. */
+/* As wide as the select it holds; what waits is said above it. */
 .choose {
   position: relative;
   display: block;
@@ -89,11 +94,12 @@
 }
 
 .toConfirm {
+  /* Above it: what is under is the next thing to read. */
   position: absolute;
-  top: 100%;
-  left: 0;
+  right: 0;
+  bottom: calc(100% + 2px);
   z-index: 1;
-  padding: var(--space-1) var(--space-2);
+  padding: 0 var(--space-2);
   border: 1px solid var(--border-control);
   border-radius: var(--small-radius);
   color: var(--text-primary);

@@ -64,6 +64,8 @@ const liveQuery = (queryClient: QueryClient, id: string) =>
   queryOptions({
     queryKey: liveKey(id),
     staleTime: 0,
+    // See utils/lost.ts.
+    meta: { saysLost: true },
     // Offline, it must fail and say so rather than wait in silence.
     networkMode: 'always',
     // One missed answer is a hiccup, two are a lost connection.

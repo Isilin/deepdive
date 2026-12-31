@@ -1,3 +1,8 @@
+/* Its content and its footer are laid out by the dialog. */
+.form {
+  display: contents;
+}
+
 .text p {
   margin: 0;
 }
