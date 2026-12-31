@@ -29,6 +29,8 @@ export const Journal = ({
       <div
         className={styles.lines}
         role="log"
+        // The alerts are said on their own: see NewAlerts.
+        aria-live="off"
         aria-label="Journal"
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrolls with the keyboard
         tabIndex={0}

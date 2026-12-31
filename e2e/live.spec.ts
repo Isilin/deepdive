@@ -183,7 +183,7 @@ test('a dive is lived by its operator and a diver', async ({
   await expect(own.getByRole('switch', { name: /Neon Edge/ })).toHaveCount(0);
   await expect(
     journal(page).getByText(
-      `${operator.name} échange Neon Edge contre Raven pour ${diver.player.name}`,
+      `${operator.name} échange Neon Edge contre Raven pour ${persona} (${diver.player.name})`,
     ),
   ).toBeVisible();
 
@@ -271,14 +271,14 @@ test('what was forgotten is corrected during the dive', async ({
     .getByRole('button', { name: `Corriger le chargement d’${persona}` })
     .click();
   await load(page, 'Neon Edge', 'Embarquer');
-  await dialog.getByRole('button', { name: 'Retirer Raven' }).click();
+  await dialog.getByRole('button', { name: 'Retirer Raven' }).first().click();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(own.getByRole('switch', { name: /Neon Edge/ })).toBeVisible();
   await expect(own.getByText('Raven')).toHaveCount(0);
   await expect(
     journal(page).getByText(
-      `${operator.name} retire Raven du chargement de ${late.player.name}`,
+      `${operator.name} retire Raven du chargement d’${persona} (${late.player.name})`,
     ),
   ).toBeVisible();
 
@@ -290,6 +290,7 @@ test('what was forgotten is corrected during the dive', async ({
     .click();
   await dialog
     .getByRole('button', { name: 'Couper et retirer Neon Edge' })
+    .first()
     .click();
   await expect(
     dialog.getByRole('status').filter({
@@ -310,6 +311,11 @@ test('what was forgotten is corrected during the dive', async ({
   await expect(
     late.page.getByRole('dialog', { name: 'Neon Edge' }),
   ).toBeVisible();
+  // The clock stays in sight.
+  await expect(
+    // On a phone the sheet is modal: the clock is seen, not reached.
+    late.page.locator('[role="timer"]').filter({ visible: true }),
+  ).toBeInViewport({ ratio: 1 });
   await late.page.goBack();
   await expect(late.page.getByRole('dialog')).toHaveCount(0);
 

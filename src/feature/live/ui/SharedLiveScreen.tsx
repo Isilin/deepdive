@@ -2,6 +2,7 @@ import { DiverPanel } from './DiverPanel';
 import { Journal } from './Journal';
 import { LiveLayout } from './LiveLayout';
 
+import { GlossaryNote } from '@/ui';
 import type { SharedLive } from '@server/feature/record/record.schema';
 
 interface SharedLiveScreenProps {
@@ -49,6 +50,7 @@ export const SharedLiveScreen = ({
           isLost={false}
         />
       )}
+      note={<GlossaryNote />}
       aside={<Journal events={live.events} />}
     />
   );

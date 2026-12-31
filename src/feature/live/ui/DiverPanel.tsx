@@ -1,5 +1,5 @@
 import { Menu } from '@base-ui/react/menu';
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 import { formatRoles, shownName } from '../model/live.format';
 import { KEYED } from '../model/live.keys';
@@ -75,18 +75,46 @@ export const DiverPanel = ({
   const activate = (program: LiveProgram, cpu: number | null) =>
     act({ action: 'activation', dreadcastId, programId: program.id, cpu });
 
+  // The button of a swap leaves with its line: the keyboard goes on from the
+  // program that came in.
+  const programsList = useRef<HTMLUListElement>(null);
+  const entered = useRef<string | null>(null);
+  useEffect(() => {
+    if (!entered.current) {
+      return;
+    }
+    const line = programsList.current?.querySelector(
+      `[data-program="${entered.current}"]`,
+    );
+    if (!line) {
+      return;
+    }
+    entered.current = null;
+    // Once the menu has closed, and given up on its own button.
+    const timer = window.setTimeout(() => {
+      if (document.activeElement === document.body) {
+        line.querySelector('input')?.focus({ preventScroll: true });
+      }
+    }, 50);
+    return () => window.clearTimeout(timer);
+  });
+
   useLiveKeys(hasKeys && canAct && !isLost, (key) => {
+    if ('panel' in key) {
+      return false;
+    }
     if ('pv' in key) {
       const pv = member.pv + key.pv;
       if (pv >= 0 && pv <= PV_MAX) {
         act({ action: 'pv', dreadcastId, pv });
       }
-      return;
+      return true;
     }
     const program = slots[key.program];
     if (program) {
       activate(program, program.activeCpu === null ? firstCpu(program) : null);
     }
+    return true;
   });
 
   return (
@@ -140,9 +168,17 @@ export const DiverPanel = ({
       </div>
       <ErrorText className={styles.error}>{error}</ErrorText>
       {loaded.length > 0 ? (
-        <ul className={styles.programs} aria-label="Embarqués">
+        <ul
+          className={styles.programs}
+          aria-label="Embarqués"
+          ref={programsList}
+        >
           {loaded.map((program) => (
-            <li key={program.id} data-active={program.activeCpu !== null}>
+            <li
+              key={program.id}
+              data-program={program.id}
+              data-active={program.activeCpu !== null}
+            >
               {canAct ? (
                 <ProgramSwitch
                   program={program}
@@ -192,14 +228,15 @@ export const DiverPanel = ({
                       loaded={loaded}
                       memberName={name}
                       disabled={isLost}
-                      onSwap={(leaving) =>
+                      onSwap={(leaving) => {
+                        entered.current = program.id;
                         act({
                           action: 'swap',
                           dreadcastId,
                           entering: program.id,
                           leaving,
-                        })
-                      }
+                        });
+                      }}
                     />
                   ) : null}
                 </li>
@@ -212,8 +249,15 @@ export const DiverPanel = ({
   );
 };
 
-/** Where the bar of a phone leads. */
-export const panelId = (dreadcastId: string) => `plongeur-${dreadcastId}`;
+const panelId = (dreadcastId: string) => `plongeur-${dreadcastId}`;
+
+/** Just under the bar that stays above it; false: it is not on the page. */
+export const goToPanel = (dreadcastId: string): boolean => {
+  const panel = document.getElementById(panelId(dreadcastId));
+  panel?.scrollIntoView();
+  panel?.focus({ preventScroll: true });
+  return panel !== null;
+};
 
 /** The CPU it takes, when its class does not say it. */
 const cpuNote = ({
