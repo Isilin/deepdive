@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from 'react';
 
 import {
   checkDiveDraft,
+  isPastDate,
   toDiveDraft,
   toSimilarDraft,
   type DiveDraft,
@@ -56,6 +57,7 @@ export const DiveForm = ({
   // Read once: the dive refreshes behind the form, which must be refused if
   // someone else changed it meanwhile.
   const [openedAt] = useState(dive?.updatedAt);
+  const [now] = useState(() => Date.now());
   const [chosenCrewId, setChosenCrewId] = useState(initialCrewId);
   const [errors, setErrors] = useState<DiveErrors>({});
   const { isUnsaved, isDirty, touch, settle } = useUnsaved();
@@ -125,6 +127,9 @@ export const DiveForm = ({
             optional
             hint="À l’heure de votre appareil. Chacun la verra dans la sienne."
             error={errors.date}
+            warning={
+              isPastDate(draft.date, now) ? 'Cette date est passée.' : undefined
+            }
           >
             {(control) => (
               <TextInput
@@ -154,7 +159,10 @@ export const DiveForm = ({
                   <SelectInput
                     {...control}
                     value={crewId}
-                    onChange={(event) => setChosenCrewId(event.target.value)}
+                    onChange={(event) => {
+                      touch();
+                      setChosenCrewId(event.target.value);
+                    }}
                   >
                     <option value="">Aucune</option>
                     {crews.map(({ id, name }) => (

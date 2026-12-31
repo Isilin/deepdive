@@ -50,6 +50,14 @@ interface ProgramPickerProps {
   places?: ReadonlyArray<ProgramLocation>;
   isBusy: (programId: string) => boolean;
   onLoad: (program: ProgramSummary, location: ProgramLocation) => void;
+  /** Takes it back, on its own line. */
+  onRemove: (programId: string) => void;
+  /** During the dive, the implant is the operator's. */
+  canRemove?: (location: ProgramLocation) => boolean;
+  /** "Retirer", or more when the program runs. */
+  removalLabel?: (programId: string) => string;
+  /** During the dive, going from one place to the other is a swap. */
+  canMove?: boolean;
   /**
    * What the program under the pointer would take of the implant, 0 once it
    * has left: for the gauge to show.
@@ -93,6 +101,10 @@ const Catalogue = ({
   places = ['embarque', 'stocke'],
   isBusy,
   onLoad,
+  onRemove,
+  canRemove = () => true,
+  removalLabel = () => 'Retirer',
+  canMove = true,
   onAim,
   hasSheets = true,
   status,
@@ -290,20 +302,23 @@ const Catalogue = ({
                     </span>
                   ) : null}
                 </span>
-                {location ? (
-                  <span
-                    className={
-                      taken?.id === program.id ? styles.taken : undefined
-                    }
-                  >
-                    <Tag tone="success">
-                      {location === 'embarque' ? 'Embarqué' : 'Stocké'}
-                    </Tag>
-                  </span>
-                ) : (
+                <span className={styles.end}>
+                  {location ? (
+                    <span
+                      className={
+                        taken?.id === program.id ? styles.taken : undefined
+                      }
+                    >
+                      <Tag tone="success">
+                        {location === 'embarque' ? 'Embarqué' : 'Stocké'}
+                      </Tag>
+                    </span>
+                  ) : null}
                   <span className={styles.actions}>
-                    {PLACES.filter((place) =>
-                      places.includes(place.location),
+                    {PLACES.filter(
+                      (place) =>
+                        places.includes(place.location) &&
+                        (!location || (canMove && place.location !== location)),
                     ).map((place) => (
                       <TextButton
                         key={place.location}
@@ -322,8 +337,21 @@ const Catalogue = ({
                         {place.label}
                       </TextButton>
                     ))}
+                    {location && canRemove(location) ? (
+                      <TextButton
+                        data-act="remove"
+                        aria-label={`${removalLabel(program.id)} ${program.name}`}
+                        disabled={isBusy(program.id)}
+                        onClick={() => {
+                          setTaken(null);
+                          onRemove(program.id);
+                        }}
+                      >
+                        {removalLabel(program.id)}
+                      </TextButton>
+                    ) : null}
                   </span>
-                )}
+                </span>
               </li>
             );
           })}

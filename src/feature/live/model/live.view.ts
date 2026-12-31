@@ -84,6 +84,12 @@ export const barMembers = (
 export const isInAlert = (member: LiveMember): boolean =>
   isDown(member) || cpuOver(member) > 0;
 
+/** In an alert, one is not called by one's own name. */
+export const alertName = (
+  member: Pick<LiveMember, 'dreadcastId' | 'name' | 'persona'>,
+  ownId: string | undefined,
+): string => (member.dreadcastId === ownId ? 'vous' : shownName(member));
+
 /** Named by an alert; beyond, they are counted. */
 export const NAMED = 2;
 
@@ -91,11 +97,15 @@ export const NAMED = 2;
 export const liveTitle = (
   name: string,
   members: ReadonlyArray<LiveMember>,
+  ownId?: string,
 ): string =>
   [
     ...liveAlerts(members).map(({ label, members: concerned }) => {
       const more = concerned.length - NAMED;
-      const names = concerned.slice(0, NAMED).map(shownName).join(', ');
+      const names = concerned
+        .slice(0, NAMED)
+        .map((member) => alertName(member, ownId))
+        .join(', ');
       return `${label}\u00A0: ${names}${more > 0 ? ` +${more}` : ''}`;
     }),
     name,
@@ -104,11 +114,12 @@ export const liveTitle = (
 /** Each alert of each diver, to tell those that are new. */
 export const alertsOf = (
   members: ReadonlyArray<LiveMember>,
+  ownId?: string,
 ): ReadonlyMap<string, string> =>
   new Map(
     members.flatMap((member) => {
       const { dreadcastId } = member;
-      const name = shownName(member);
+      const name = alertName(member, ownId);
       return [
         ...(isDown(member)
           ? [[`pv ${dreadcastId}`, `0 PV\u00A0: ${name}`] as const]

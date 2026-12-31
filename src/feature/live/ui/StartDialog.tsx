@@ -36,6 +36,8 @@ export const StartDialog = ({ live, open, onOpenChange }: StartDialogProps) => {
       title="Corriger l’heure de début"
       confirmLabel="Corriger"
       pendingLabel="Correction…"
+      startsInField
+      isReady={isHour}
       isPending={setStart.isPending}
       error={setStart.error?.message}
       onConfirm={() => {

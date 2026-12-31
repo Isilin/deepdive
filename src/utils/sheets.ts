@@ -32,6 +32,22 @@ export const diverSheet = (dreadcastId: string): OpenSheet => ({
 });
 export const glossarySheet: OpenSheet = { ...NO_SHEET, lexique: true };
 
+declare module '@tanstack/react-router' {
+  interface HistoryState {
+    /** Sheets opened one after the other since the page was alone. */
+    sheets?: number;
+  }
+}
+
+/**
+ * How many steps back the page is alone again; none when the address was
+ * reached another way, with its sheet already open.
+ */
+export const sheetsAfter = (
+  opened: number | undefined,
+  isAnyOpen: boolean,
+): number | undefined => (isAnyOpen ? opened && opened + 1 : 1);
+
 /** One sheet at a time, whatever the address holds. */
 export const parseSheet = ({
   programme,
@@ -47,3 +63,6 @@ export const parseSheet = ({
   }
   return lexique === true ? { lexique } : {};
 };
+
+export const hasSheet = (search: OpenSheet): boolean =>
+  Object.keys(parseSheet(search)).length > 0;

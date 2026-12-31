@@ -115,10 +115,25 @@
   color: var(--text-secondary);
 }
 
+/* Where it is, then what can be done about it. */
+.end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0 var(--space-4);
+}
+
 .actions {
   display: flex;
   flex: none;
   gap: var(--space-4);
+}
+
+@media (max-width: 760px) {
+  .end {
+    flex-direction: column;
+    align-items: end;
+  }
 }
 
 /* What takes the focus stops under the search. */

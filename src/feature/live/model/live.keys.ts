@@ -1,11 +1,11 @@
 /** Programs with a key of their own. */
 export const KEYED = 9;
 
-export type LiveKey = { program: number } | { pv: -1 | 1 };
+export type LiveKey = { program: number } | { pv: -1 | 1 } | { panel: -1 | 1 };
 
 /**
  * What a key asks for: 1 to 9, the program at that place; B or −, one PV
- * less; S or +, one more. Digits go by their key: on a French keyboard they
+ * less; S or +, one more; an arrow, the panel before or after. Digits go by their key: on a French keyboard they
  * need Shift, and what 6 types without it is a minus.
  */
 export const readKey = ({
@@ -23,6 +23,10 @@ export const readKey = ({
     return null;
   }
   switch (key.toLowerCase()) {
+    case 'arrowleft':
+      return { panel: -1 };
+    case 'arrowright':
+      return { panel: 1 };
     case 'b':
     case '-':
       return { pv: -1 };

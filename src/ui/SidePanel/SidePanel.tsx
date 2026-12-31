@@ -14,7 +14,8 @@ interface SidePanelProps {
 
 /**
  * A sheet beside the page, which stays in use: another line of a list
- * replaces the sheet. On a phone it covers the page.
+ * replaces the sheet. On a phone it covers the page. It starts under what the
+ * page keeps in sight (`--sheet-top`): the clock and the alerts of a dive.
  */
 export const SidePanel = ({ open, onClose, children }: SidePanelProps) => {
   const coversPage = useMediaQuery('(max-width: 760px)');
@@ -27,10 +28,16 @@ export const SidePanel = ({ open, onClose, children }: SidePanelProps) => {
         }
       }}
       modal={coversPage}
-      disablePointerDismissal
+      // On a phone, all that shows around it is what it must not hide.
+      disablePointerDismissal={!coversPage}
     >
       <Dialog.Portal>
-        <Dialog.Popup className={styles.panel}>{children}</Dialog.Popup>
+        <Dialog.Popup
+          className={styles.panel}
+          data-beside={!coversPage || undefined}
+        >
+          {children}
+        </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
   );

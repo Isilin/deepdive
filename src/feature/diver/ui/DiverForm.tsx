@@ -130,8 +130,8 @@ export const DiverForm = ({ sheet, isOwn, next }: DiverFormProps) => {
           label="UBA naturels"
           hint={
             <>
-              Race et implants, sans l’équipement. CPU :{' '}
-              {diverCpu({ naturalUba: naturalUba ?? 0 })}.{' '}
+              Race et implants. L’équipement se note ensuite, dans un profil.
+              CPU : {diverCpu({ naturalUba: naturalUba ?? 0 })}.{' '}
               <SheetLink glossary className={styles.words}>
                 Voir le lexique
               </SheetLink>

@@ -19,15 +19,29 @@ interface ProfilePageProps {
   dreadcastId: string;
   /** Absent: a new one. */
   profileId?: string;
+  /** Where to go back to, rather than to the sheet. */
+  diveId?: string;
 }
 
 /** A profile of the player, or of someone whose sheet they may change. */
-export const ProfilePage = ({ dreadcastId, profileId }: ProfilePageProps) => {
+export const ProfilePage = ({
+  dreadcastId,
+  profileId,
+  diveId,
+}: ProfilePageProps) => {
   const query = useQuery(diverQuery(dreadcastId));
   const isOwn = useAuthUser()?.dreadcastId === dreadcastId;
   const sheet = query.data;
   const profile = sheet?.profiles.find(({ id }) => id === profileId);
-  const back = (
+  const back = diveId ? (
+    <Link
+      to={Routes.dive}
+      params={{ id: diveId }}
+      className={buttonClass('secondary')}
+    >
+      Retour à la plongée
+    </Link>
+  ) : (
     <Link
       to={isOwn ? Routes.ownDiver : Routes.editDiver}
       params={{ dreadcastId }}
@@ -53,6 +67,7 @@ export const ProfilePage = ({ dreadcastId, profileId }: ProfilePageProps) => {
                 key={profileId}
                 dreadcastId={dreadcastId}
                 isOwn={isOwn}
+                diveId={diveId}
                 diver={read.diver}
                 profile={profile}
                 isFirst={read.profiles.length === 0}

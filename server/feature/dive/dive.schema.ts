@@ -152,6 +152,8 @@ export const DiveSummary = z
     isOwn: z.boolean(),
     /** They only watch it. */
     isObserved: z.boolean(),
+    /** They run it, whatever their place in the team. */
+    isCreator: z.boolean(),
     members: z.array(
       z.object({
         dreadcastId: z.string(),

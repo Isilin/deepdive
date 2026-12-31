@@ -114,3 +114,43 @@ test('a refused sign-in says so and lets try again', async ({ page }) => {
     page.getByRole('heading', { ...heading, name: 'Plongées' }),
   ).toBeVisible();
 });
+
+test('a closed sheet is not met again by going back', async ({
+  page,
+  context,
+  request,
+}) => {
+  await signInAsNewPlayer(context, request);
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Programmes' }).click();
+  await page.getByRole('link', { name: /^Raven/ }).click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  await expect(page).toHaveURL(/\/programmes$/);
+  await page.goBack();
+  await expect(sheet).toHaveCount(0);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Plongées' }),
+  ).toBeVisible();
+});
+
+test('a lost connection is said on any page, then forgotten', async ({
+  page,
+  context,
+  request,
+}) => {
+  await signInAsNewPlayer(context, request);
+  await page.goto('/plongees/nouvelle');
+  await page.getByLabel('Nom', { exact: true }).fill('Coupure');
+  await page.getByRole('button', { name: 'Créer la plongée' }).click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Coupure' }),
+  ).toBeVisible();
+  await page.route('**/api/dives/*', (route) => route.abort());
+  const lost = page.getByText('Connexion perdue.');
+  await expect(lost).toBeVisible({ timeout: 15_000 });
+  await page.unroute('**/api/dives/*');
+  await expect(lost).toHaveCount(0, { timeout: 15_000 });
+});

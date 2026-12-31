@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 
 import {
   checkProgramDraft,
@@ -31,6 +31,7 @@ import {
 import { focusFirstError } from '@/utils/form';
 import Routes from '@/utils/routes';
 import { programSheet } from '@/utils/sheets';
+import { useUnsaved } from '@/utils/unsaved';
 import {
   CLASS_MAX,
   PROGRAM_SCOPE_LABELS,
@@ -74,10 +75,10 @@ export const ProgramForm = ({ mode, program }: ProgramFormProps) => {
   const submitProgram = useSubmitProgram();
   const [draft, setDraft] = useState(() => toProgramDraft(mode, program));
   const [errors, setErrors] = useState<ProgramErrors>({});
-  const isDirty = useRef(false);
+  const { isUnsaved, isDirty, touch, settle } = useUnsaved();
 
   const change = (part: Partial<ProgramDraft>) => {
-    isDirty.current = true;
+    touch();
     setDraft((current) => ({ ...current, ...part }));
     setErrors((current) => {
       const next = { ...current };
@@ -102,7 +103,7 @@ export const ProgramForm = ({ mode, program }: ProgramFormProps) => {
     }
     submitProgram.mutate(toSubmission(draft, mode, program), {
       onSuccess: (saved) => {
-        isDirty.current = false;
+        settle();
         void navigate(sheetIn(saved));
       },
     });
@@ -121,7 +122,7 @@ export const ProgramForm = ({ mode, program }: ProgramFormProps) => {
 
   return (
     <form className={styles.form} noValidate onSubmit={submit}>
-      <LeaveGuard isDirty={() => isDirty.current} />
+      <LeaveGuard isDirty={isDirty} />
       {mode === 'publish' ? null : (
         <Panel title="Identité">
           <Fields>
@@ -375,7 +376,7 @@ export const ProgramForm = ({ mode, program }: ProgramFormProps) => {
         </Fields>
       </Panel>
 
-      <FormActions error={submitProgram.error?.message}>
+      <FormActions isUnsaved={isUnsaved} error={submitProgram.error?.message}>
         <Button
           type="submit"
           variant="primary"

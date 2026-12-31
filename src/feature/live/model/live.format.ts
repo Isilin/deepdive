@@ -43,6 +43,29 @@ export const shownName = ({
   persona,
 }: Pick<LiveMember, 'name' | 'persona'>): string => persona ?? name;
 
+/**
+ * The journal of who reads the personas: both names, as on the panels. One's
+ * own lines keep the name the team says.
+ */
+export const withPersonas = (
+  event: LiveEvent,
+  members: ReadonlyArray<Pick<LiveMember, 'dreadcastId' | 'name' | 'persona'>>,
+  readerId: string | undefined,
+): LiveEvent => {
+  const both = (id: string | null, name: string) => {
+    const persona =
+      id !== null && id !== readerId
+        ? members.find(({ dreadcastId }) => dreadcastId === id)?.persona
+        : null;
+    return persona ? `${persona} (${name})` : name;
+  };
+  return {
+    ...event,
+    actorName: both(event.actorId, event.actorName),
+    memberName: event.memberName && both(event.memberId, event.memberName),
+  };
+};
+
 export interface JournalLine {
   text: string;
   /** Wounds that leave little: 2 PV, then 1 and 0. */

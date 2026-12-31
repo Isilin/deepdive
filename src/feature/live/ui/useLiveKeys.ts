@@ -4,14 +4,20 @@ import { readKey, type LiveKey } from '../model/live.keys';
 
 import { useMediaQuery } from '@/utils/media';
 
-/** What takes the keys for itself: a field, an open menu, a dialog. */
+/**
+ * What takes the keys for itself: a field, an open menu, a dialog. A sheet
+ * read beside the dive does not.
+ */
 const BUSY =
-  'input:not([type="checkbox"]), textarea, select, [contenteditable], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]';
+  'input:not([type="checkbox"]), textarea, select, [contenteditable], [role="dialog"]:not([data-beside]), [role="alertdialog"], [role="menu"], [role="listbox"]';
 
-/** Calls back with what a key of the live asks for, wherever the page is. */
+/**
+ * Calls back with what a key of the live asks for, wherever the page is.
+ * `false`: it was not for them.
+ */
 export const useLiveKeys = (
   isEnabled: boolean,
-  onKey: (key: LiveKey) => void,
+  onKey: (key: LiveKey) => boolean,
 ) => {
   useEffect(() => {
     if (!isEnabled) {
@@ -30,9 +36,8 @@ export const useLiveKeys = (
         return;
       }
       const key = readKey(event);
-      if (key) {
+      if (key && onKey(key)) {
         event.preventDefault();
-        onKey(key);
       }
     };
     document.addEventListener('keydown', listen);

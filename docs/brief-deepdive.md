@@ -157,7 +157,7 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 ## Listes et panneaux (décidés le 2026-12-27)
 
 - Le catalogue, les plongeurs et les plongées se trient par colonne ; l'adresse garde le tri. À valeur égale, l'ordre des noms ; les lignes sans valeur restent en bas dans les deux sens. Les plongées restent groupées par état et se trient dans chaque groupe.
-- Une fiche ouverte est dans l'adresse (`?programme=`, `?plongeur=`), sur n'importe quelle page. Revenir en arrière la ferme. Les anciens liens `/programmes/<id>` et `/plongeurs/<id>` ouvrent la liste avec la fiche.
+- Une fiche ouverte est dans l'adresse (`?programme=`, `?plongeur=`), sur n'importe quelle page. Revenir en arrière la ferme, et la fermer revient en arrière : on ne la retrouve pas au retour suivant. Pendant le direct, elle s'ouvre sous le chronomètre et les alertes, qui restent en vue. Les anciens liens `/programmes/<id>` et `/plongeurs/<id>` ouvrent la liste avec la fiche.
 - Choisir une équipe pour une plongée montre ses membres et leurs postes, et qui est déjà là.
 
 ## Équipes et invitations (décidés le 2026-12-27)
@@ -204,7 +204,7 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 
 - Un plongeur à 0 PV marque tout son panneau, pas seulement la pastille. À côté du timer, l'écran nomme qui est à 0 PV et qui dépasse son CPU, jusqu'à deux noms, puis « +1 » ; un nom mène au panneau. Pour l'opérateur, le vrai nom suit la persona, puisque le journal ne connaît que lui. La barre du téléphone montre « CPU +1 » sous le nom. Une alerte qui apparaît ne déplace rien.
 - Les mêmes alertes passent devant le nom de la plongée dans le titre de l'onglet : elles se lisent quand DeepDive est derrière le jeu. Aucun son.
-- Le direct signale les programmes non validés et donne accès aux fiches que le lecteur a le droit d'ouvrir, par un bouton à côté du nom : le nom reste l'interrupteur. Un lien de partage n'ouvre aucune fiche.
+- Le direct signale les programmes non validés et donne accès aux fiches que le lecteur a le droit d'ouvrir, par un bouton à côté du nom : le nom reste l'interrupteur. Un lien de partage n'ouvre aucune fiche, seulement le lexique.
 - Retirer un programme actif se dit « Couper et retirer ». Le dernier retrait s'annule tant que la fenêtre est ouverte : le programme revient à sa place, et reprend s'il était actif. Un programme personnel que l'opérateur ne peut pas lire est signalé avant : il ne pourrait pas le remettre.
 - Avant de lancer, l'app nomme les plongeurs invités qui n'ont pas répondu et propose « Rejoindre en cours » sur place. Elle nomme aussi qui n'a pas de poste, pas de fiche, rien d'embarqué ou pas assez de CPU pour un programme embarqué. Rien de cela n'empêche de lancer.
 - En préparation et dans un profil, le dernier retrait d'un programme s'annule aussi, sauf s'il est personnel à quelqu'un d'autre.
@@ -242,3 +242,15 @@ Chaque étape se termine par une version utilisable en preview, avec ses tests.
 - Les dialogues s'ancrent en bas de l'écran et remontent au-dessus du clavier.
 - Pour qui organise, seule l'invitation d'un plongeur vient avant les cartes de l'équipe ; les équipes enregistrées et les observateurs viennent après.
 - La recherche reste visible en parcourant les programmes à emporter ; le stockage la rejoint quand le chargement a défilé. Sur ordinateur, le chargement entier reste à côté de la liste. Un profil se compose de la même façon. Dans le catalogue, les filtres se replient sous « Filtres », qui dit combien sont réglés.
+
+## Seconde critique (décidé le 2026-12-31)
+
+- Une connexion perdue se dit sur toutes les pages, en bas, avec l'heure de ce qui est affiché. Le direct garde son propre bandeau, posé par-dessus la page : rien ne bouge quand il vient ou s'en va.
+- Dans le journal, qui a le droit de lire les personas lit « Persona (joueur) », sauf sur ses propres lignes. Sa propre alerte dit « vous ».
+- Au clavier, ← et → passent d'un plongeur à l'autre dans la vue de l'équipe. Une fiche ouverte à côté du direct ne prend plus les touches.
+- Un nom dans les alertes mène à son panneau, même depuis « Mon panneau » : la vue passe à l'équipe.
+- Un membre déjà prêt tient sur une ligne, avec « Voir le chargement ». Sur téléphone, « Pour être prêt » passe avant le reste.
+- Un plongeur dont la fiche n'a ni équipement ni profil l'apprend sur la plongée, avec le lien pour l'ajouter, qui ramène à la plongée.
+- Une date passée est signalée, pas refusée.
+- Dans la liste, une plongée clôturée sans issue porte « Issue à préciser », pour ceux qui l'organisent seulement.
+- Retirer une invitation ou un observateur s'annule pendant six secondes. Ajouter un auteur à un programme se confirme : il a tous les droits.

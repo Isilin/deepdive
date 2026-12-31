@@ -9,6 +9,7 @@ import {
   type DiveColumn,
   type DiveSort,
 } from '../model/dive.format';
+import { managesDive } from '../model/dive.team';
 import { divesQuery, type DiveSummary } from '../services/dive.api';
 import styles from './DiveList.module.css';
 import { OutcomeTag } from './Outcome';
@@ -127,6 +128,11 @@ const DiveRow = ({ dive }: { dive: DiveSummary }) => {
   const own = dive.members.find(
     ({ dreadcastId }) => dreadcastId === user?.dreadcastId,
   );
+  // For those who can say it: the report still waits.
+  const lacksOutcome =
+    dive.endedAt !== null &&
+    dive.outcome === null &&
+    (dive.isCreator || (own !== undefined && managesDive(own.roles)));
   return (
     <li data-live={isLive(dive) || undefined}>
       <Link
@@ -139,7 +145,9 @@ const DiveRow = ({ dive }: { dive: DiveSummary }) => {
             <span className={styles.name} data-subject="">
               {dive.name}
             </span>
-            {dive.outcome ? <OutcomeTag outcome={dive.outcome} /> : null}
+            {dive.outcome || lacksOutcome ? (
+              <OutcomeTag outcome={dive.outcome} />
+            ) : null}
           </span>
           <span className={styles.objective}>{dive.objective}</span>
         </span>

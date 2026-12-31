@@ -48,6 +48,11 @@ export const toSimilarDraft = (source: DiveDetail): DiveDraft => ({
   date: '',
 });
 
+/** A date behind us: a slip, or a dive noted late. */
+export const isPastDate = (date: string, now: number): boolean =>
+  // Not a date yet: never smaller.
+  new Date(date).getTime() < now;
+
 const tooLong = (max: number) => `Raccourcissez : ${max} caractères au plus.`;
 
 export const checkDiveDraft = (

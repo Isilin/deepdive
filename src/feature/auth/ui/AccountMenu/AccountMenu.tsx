@@ -1,13 +1,13 @@
 import { Menu } from '@base-ui/react/menu';
 import { signOut } from '@isilin/dc-auth-client/browser';
-import { Link } from '@tanstack/react-router';
+import { Link, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import styles from './AccountMenu.module.css';
 
 import { useAuthUser } from '@/feature/auth/model';
 import { menuItemClass, MenuPopup, UpDownIcon } from '@/ui';
-import { glossarySheet } from '@/utils/sheets';
+import { glossarySheet, hasSheet, sheetsAfter } from '@/utils/sheets';
 
 /** dc-auth's page of the account (password), shared by the Dreadcast tools. */
 const DC_AUTH_ACCOUNT_URL = 'https://dc-auth.isilinbn.fr/compte';
@@ -16,6 +16,7 @@ const DC_AUTH_ACCOUNT_URL = 'https://dc-auth.isilinbn.fr/compte';
 export const AccountMenu = () => {
   const user = useAuthUser();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const isSheetOpen = hasSheet(useSearch({ strict: false }));
 
   if (!user) {
     return null;
@@ -42,6 +43,10 @@ export const AccountMenu = () => {
             <Link
               to="."
               search={(current) => ({ ...current, ...glossarySheet })}
+              state={(current) => ({
+                ...current,
+                sheets: sheetsAfter(current.sheets, isSheetOpen),
+              })}
               resetScroll={false}
             />
           }

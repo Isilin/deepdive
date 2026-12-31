@@ -76,6 +76,20 @@
   margin-top: 20px;
 }
 
+.folded {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.equipment {
+  margin-bottom: var(--space-3);
+}
+
 @media (max-width: 760px) {
   .card {
     padding: var(--space-4);

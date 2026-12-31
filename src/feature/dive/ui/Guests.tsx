@@ -4,7 +4,8 @@ import { waitingGuests } from '../model/dive.team';
 import { useChangeDive, type DiveDetail } from '../services/dive.api';
 import styles from './Guests.module.css';
 
-import { ErrorText, Switch, Tag, TextButton } from '@/ui';
+import { ErrorText, Switch, Tag, TextButton, UndoLine } from '@/ui';
+import { useUndoable } from '@/utils/undoable';
 import { DIVE_ROLE_LABELS } from '@server/feature/diver/diver.rules';
 
 const STATUS = {
@@ -38,49 +39,83 @@ export const GuestList = ({
         data-lines=""
         tabIndex={-1}
       >
-        {guests.map(({ dreadcastId, name, roles, status }) => (
-          <li key={dreadcastId} aria-label={name}>
-            <span className={styles.who}>
-              <b>{name}</b>
-              {roles.length > 0 ? (
-                <span className={styles.muted}>
-                  {roles.map((role) => DIVE_ROLE_LABELS[role]).join(', ')}
-                </span>
-              ) : null}
-              <Tag tone={STATUS[status].tone}>{STATUS[status].label}</Tag>
-            </span>
-            <span className={styles.actions}>
-              {status === 'pending' ? null : (
-                <TextButton
-                  data-act="invite"
-                  aria-label={`Inviter ${name} de nouveau`}
-                  disabled={change.isPending}
-                  onClick={() =>
-                    change.mutate({
-                      action: observers ? 'observer' : 'add',
-                      dreadcastId,
-                    })
-                  }
-                >
-                  Inviter de nouveau
-                </TextButton>
-              )}
-              <TextButton
-                data-act="uninvite"
-                aria-label={`Retirer l’invitation de ${name}`}
-                disabled={change.isPending}
-                onClick={() =>
-                  change.mutate({ action: 'uninvite', dreadcastId })
-                }
-              >
-                Retirer
-              </TextButton>
-            </span>
-          </li>
+        {guests.map((guest) => (
+          <GuestLine
+            key={guest.dreadcastId}
+            guest={guest}
+            isBusy={change.isPending}
+            onInvite={() =>
+              change.mutate({
+                action: observers ? 'observer' : 'add',
+                dreadcastId: guest.dreadcastId,
+              })
+            }
+            onRemove={() =>
+              change.mutate({
+                action: 'uninvite',
+                dreadcastId: guest.dreadcastId,
+              })
+            }
+          />
         ))}
       </ul>
       <ErrorText>{change.error?.message}</ErrorText>
     </>
+  );
+};
+
+const GuestLine = ({
+  guest: { name, roles, status },
+  isBusy,
+  onInvite,
+  onRemove,
+}: {
+  guest: DiveDetail['guests'][number];
+  isBusy: boolean;
+  onInvite: () => void;
+  onRemove: () => void;
+}) => {
+  const removal = useUndoable(onRemove);
+  return (
+    <li aria-label={name}>
+      {removal.isWaiting ? (
+        <UndoLine act="uninvite" onUndo={removal.cancel}>
+          Invitation de {name} retirée.
+        </UndoLine>
+      ) : (
+        <>
+          <span className={styles.who}>
+            <b>{name}</b>
+            {roles.length > 0 ? (
+              <span className={styles.muted}>
+                {roles.map((role) => DIVE_ROLE_LABELS[role]).join(', ')}
+              </span>
+            ) : null}
+            <Tag tone={STATUS[status].tone}>{STATUS[status].label}</Tag>
+          </span>
+          <span className={styles.actions}>
+            {status === 'pending' ? null : (
+              <TextButton
+                data-act="invite"
+                aria-label={`Inviter ${name} de nouveau`}
+                disabled={isBusy}
+                onClick={onInvite}
+              >
+                Inviter de nouveau
+              </TextButton>
+            )}
+            <TextButton
+              data-act="uninvite"
+              aria-label={`Retirer l’invitation de ${name}`}
+              disabled={isBusy}
+              onClick={removal.start}
+            >
+              Retirer
+            </TextButton>
+          </span>
+        </>
+      )}
+    </li>
   );
 };
 

@@ -1,5 +1,5 @@
 import { Dialog } from '@base-ui/react/dialog';
-import { useState, type PropsWithChildren } from 'react';
+import { useState, type ComponentProps, type PropsWithChildren } from 'react';
 
 import { buttonClass } from '../Button';
 import { CloseIcon } from '../Icon';
@@ -16,6 +16,8 @@ interface ModalProps {
    * table or a list of builds.
    */
   size?: ModalSize;
+  /** What takes the focus as it opens; the first button otherwise. */
+  initialFocus?: ComponentProps<typeof Dialog.Popup>['initialFocus'];
 }
 
 /** Only while the dialog is open. */
@@ -25,12 +27,17 @@ const AboveKeyboard = () => {
 };
 
 /** Mounted as the dialog opens: it comes out of what was just pressed. */
-const Popup = ({ size, children }: PropsWithChildren<ModalProps>) => {
+const Popup = ({
+  size,
+  initialFocus,
+  children,
+}: PropsWithChildren<ModalProps>) => {
   const [transformOrigin] = useState(originOfLastPress);
   return (
     <Dialog.Popup
       className={styles.popup}
       data-size={size}
+      initialFocus={initialFocus}
       style={{ transformOrigin }}
     >
       <AboveKeyboard />
@@ -41,12 +48,15 @@ const Popup = ({ size, children }: PropsWithChildren<ModalProps>) => {
 
 export const Modal = ({
   size = 'md',
+  initialFocus,
   children,
 }: PropsWithChildren<ModalProps>) => {
   return (
     <Dialog.Portal>
       <Dialog.Backdrop className={styles.backdrop} />
-      <Popup size={size}>{children}</Popup>
+      <Popup size={size} initialFocus={initialFocus}>
+        {children}
+      </Popup>
     </Dialog.Portal>
   );
 };

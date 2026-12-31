@@ -44,20 +44,15 @@ export const Observers = ({ dive }: { dive: DiveDetail }) => {
           tabIndex={-1}
         >
           {dive.observers.map(({ dreadcastId, name }) => (
-            <li key={dreadcastId}>
-              <b>{name}</b>
-              <TextButton
-                data-act="remove"
-                aria-label={`Retirer l’observateur ${name}`}
-                disabled={remove.isPending}
-                onClick={() => {
-                  change.reset();
-                  remove.mutate(dreadcastId);
-                }}
-              >
-                Retirer
-              </TextButton>
-            </li>
+            <ObserverLine
+              key={dreadcastId}
+              name={name}
+              isBusy={remove.isPending}
+              onRemove={() => {
+                change.reset();
+                remove.mutate(dreadcastId);
+              }}
+            />
           ))}
         </ul>
       ) : null}
@@ -82,6 +77,39 @@ export const Observers = ({ dive }: { dive: DiveDetail }) => {
       <ErrorText>{error?.message}</ErrorText>
       <ShareLink dive={dive} />
     </div>
+  );
+};
+
+const ObserverLine = ({
+  name,
+  isBusy,
+  onRemove,
+}: {
+  name: string;
+  isBusy: boolean;
+  onRemove: () => void;
+}) => {
+  const removal = useUndoable(onRemove);
+  return (
+    <li>
+      {removal.isWaiting ? (
+        <UndoLine act="remove" onUndo={removal.cancel}>
+          {name} n’observe plus.
+        </UndoLine>
+      ) : (
+        <>
+          <b>{name}</b>
+          <TextButton
+            data-act="remove"
+            aria-label={`Retirer l’observateur ${name}`}
+            disabled={isBusy}
+            onClick={removal.start}
+          >
+            Retirer
+          </TextButton>
+        </>
+      )}
+    </li>
   );
 };
 

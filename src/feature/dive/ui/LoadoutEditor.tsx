@@ -61,6 +61,9 @@ export const LoadoutEditor = ({ dive, member, isOwn }: LoadoutEditorProps) => {
             location,
           })
         }
+        onRemove={(programId) =>
+          change.mutate({ action: 'unload', dreadcastId, programId })
+        }
         onAim={setAimed}
         status={
           <div className={styles.gauge} data-shown={isPast}>

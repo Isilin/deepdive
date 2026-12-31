@@ -5,6 +5,7 @@ import {
   formatElapsed,
   isOwnEvent,
   journalLine,
+  withPersonas,
   startFrom,
 } from './live.format';
 import { readKey } from './live.keys';
@@ -94,6 +95,8 @@ describe('alertsOf', () => {
       ['pv a', '0 PV\u00A0: a'],
       ['cpu b', 'CPU dépassé\u00A0: b'],
     ]);
+    expect(alertsOf([down], 'a').get('pv a')).toBe('0 PV\u00A0: vous');
+    expect(liveTitle('Assaut', [down], 'a')).toBe('0 PV\u00A0: vous · Assaut');
   });
 });
 
@@ -349,6 +352,38 @@ describe('journalLine', () => {
   });
 });
 
+describe('withPersonas', () => {
+  const kern = { dreadcastId: 'kern', name: 'Kern', persona: 'Lucarne' };
+  const event: LiveEvent = {
+    id: 1,
+    at: '2026-12-24T20:20:00Z',
+    kind: 'blessure',
+    actorId: 'v4r',
+    actorName: 'v4r',
+    memberId: 'kern',
+    memberName: 'Kern',
+    programName: null,
+    otherProgramName: null,
+    value: 0,
+    roles: null,
+  };
+
+  it('gives both names to who reads the personas', () => {
+    expect(withPersonas(event, [kern], 'v4r')).toMatchObject({
+      actorName: 'v4r',
+      memberName: 'Lucarne (Kern)',
+    });
+  });
+
+  it('leaves one’s own name, and those without a known persona', () => {
+    expect(withPersonas(event, [kern], 'kern').memberName).toBe('Kern');
+    expect(
+      withPersonas(event, [{ ...kern, persona: null }], 'v4r').memberName,
+    ).toBe('Kern');
+    expect(withPersonas(event, [], 'v4r').memberName).toBe('Kern');
+  });
+});
+
 describe('the keys of the live', () => {
   const press = (code: string, key: string) => readKey({ code, key });
 
@@ -365,6 +400,11 @@ describe('the keys of the live', () => {
     expect(press('KeyS', 'S')).toEqual({ pv: 1 });
     expect(press('NumpadSubtract', '-')).toEqual({ pv: -1 });
     expect(press('Equal', '+')).toEqual({ pv: 1 });
+  });
+
+  it('goes from a panel to the next with the arrows', () => {
+    expect(press('ArrowRight', 'ArrowRight')).toEqual({ panel: 1 });
+    expect(press('ArrowLeft', 'ArrowLeft')).toEqual({ panel: -1 });
   });
 
   it('leaves the others alone', () => {

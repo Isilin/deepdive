@@ -1,0 +1,13 @@
+/* Over the page: nothing moves as it comes, nor as it goes. */
+.lost {
+  position: fixed;
+  bottom: calc(var(--bottom-bar, 0px) + var(--space-4));
+  z-index: var(--z-nav);
+  max-width: calc(100vw - 2 * var(--space-4));
+  margin-inline: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  color: var(--danger);
+  background: var(--danger-surface);
+}

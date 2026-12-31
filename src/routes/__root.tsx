@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { Outlet, createRootRoute, useMatches } from '@tanstack/react-router';
 
-import { Sheets } from './-sheets';
+import { LostNotice } from './-lost';
+import { PublicSheets, Sheets } from './-sheets';
 
 import { AccountMenu, SessionGate, TestAccountSwitcher } from '@/feature/auth';
 import { invitationsQuery } from '@/feature/invitation';
@@ -49,7 +50,10 @@ const Root = () => {
     <>
       <Scene />
       {isPublic ? (
-        <Outlet />
+        <>
+          <Outlet />
+          <PublicSheets />
+        </>
       ) : (
         <SessionGate>
           <Shell />
@@ -78,6 +82,7 @@ const Shell = () => {
       }
     >
       <Outlet />
+      <LostNotice />
       <Sheets />
     </AppShell>
   );

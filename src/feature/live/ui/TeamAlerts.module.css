@@ -31,18 +31,10 @@
 
   /* Long names share the room; the label and the count stay whole. */
   & button,
-  & .name,
-  & button span,
-  & .name span {
+  & button span {
     overflow: hidden;
     min-width: 0;
     text-overflow: ellipsis;
-  }
-
-  & button,
-  & .name {
-    display: flex;
-    gap: var(--space-1);
   }
 
   /* The panel gives it too: the first to be cut. */
@@ -52,6 +44,8 @@
   }
 
   & button {
+    display: flex;
+    gap: var(--space-1);
     align-items: center;
     height: 24px;
     padding: 0;
@@ -76,7 +70,7 @@
 }
 
 /* On a line of their own, under the title: see LiveScreen. */
-@media (min-width: 761px) and (max-width: 1100px) and (min-height: 501px) {
+[data-lines='2'] {
   .alerts {
     display: flex;
     flex: 1 1 320px;
